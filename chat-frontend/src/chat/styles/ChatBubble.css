@@ -1,0 +1,45 @@
+.chat-bubble-container {
+    --delay: 0s;
+    --initial-delay: calc(var(--delay) + 0s);
+/* 
+animation: fadeIn 0.5s calc(--initial-delay + 0.5s) ease-in-out both, grow-bubble 0.5s calc(var(--initial-delay) + 1.5s) ease-in-out both;
+
+*/
+    .chat-header {
+        & > span, & > time {
+            opacity: 0;
+            animation: fadeIn 1s var(--initial-delay) ease-in-out both;
+        }
+
+        & > time {
+            animation-delay: calc(var(--initial-delay) + 0.5s);
+        }
+    }
+
+    .chat-bubble {
+
+        opacity: 0;
+        animation-name: fadeIn, grow-bubble;
+
+        animation-duration: 0.5s, 0.5s;
+        animation-timing-function: ease-in-out, ease-in-out;
+        animation-delay: calc(var(--initial-delay) + 0.5s), calc(var(--initial-delay) + 1s);
+        animation-fill-mode: both, both;
+
+        transform-origin: left;
+
+        & > * {
+            opacity: 0;
+            animation: fadeIn 1s calc(var(--initial-delay) + 1.5s) ease-in-out both;
+        }
+    }
+}
+
+@keyframes grow-bubble {
+    0% {
+        transform: scaleX(0.2);
+    }
+    100% {
+        transform: scaleX(1);
+    }
+}

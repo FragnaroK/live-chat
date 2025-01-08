@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "es6",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "outDir": "build",
+    "sourceMap": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "types": ["node", "jest"],
+    "plugins": [
+      {
+        "transform": "typescript-transform-paths"
+      },
+      {
+        "transform": "typescript-transform-paths",
+        "afterDeclarations": true
+      }
+    ],
+    "paths": {
+      "@/*": ["src/*"],
+      "@Models/*": ["src/models/*"],
+      "@Controllers/*": ["src/controllers/*"],
+      "@Routes/*": ["src/routes/*"],
+      "@Types": ["src/types.ts"],
+      "@Utils/*": ["src/utils/*"]
+    }
+  },
+
+  "include": ["process.env.d.ts", "./**/*.ts"],
+  "exclude": ["node_modules"]
+}
