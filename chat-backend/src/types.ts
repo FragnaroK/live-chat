@@ -2,15 +2,15 @@ import type { Request } from 'express';
 
 // Request related types --------------------------------------------
 export interface ChatMessageSchema {
-  user: ChatUserSchema;
-  message: string;
-  timestamp: string;
+    user: ChatUserSchema;
+    message: string;
+    timestamp: string;
 }
 
 export interface ChatUserSchema {
-  username: string;
-  userId: string;
-  color: string;
+    username: string;
+    userId: string;
+    color: string;
 }
 
 export interface ChatMessageRequest extends Request<Record<string, unknown>, any, Omit<ChatMessageSchema, 'timestamp'>> {}
@@ -21,21 +21,21 @@ export interface ChatUserRequest extends Request<Record<string, unknown>, any, O
 // Express related types --------------------------------------------
 
 export interface ServerConfigOptions {
-  disableLogs?: boolean;
+    disableLogs?: boolean;
 }
 
 export interface ServerConfig {
-  port: number | string;
-  mongoURI: string;
-  middlewares: any[];
-  limiter: LimiterConfig;
-  options?: ServerConfigOptions;
+    port: number | string;
+    mongoURI: string;
+    middlewares: any[];
+    limiter: LimiterConfig;
+    options?: ServerConfigOptions;
 }
 
 export interface LimiterConfig {
-  waitTime: number;
-  maxMessages: number;
-  maxUsernameLength: number;
-  maxUserMessages: number;
-  maxMessageLength: number;
+    waitTime: number;
+    maxMessages: number;
+    maxUsernameLength: number;
+    maxUserMessages: number;
+    maxMessageLength: number;
 }

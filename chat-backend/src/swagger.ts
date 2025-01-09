@@ -1,11 +1,11 @@
 import swaggerAutogen from 'swagger-autogen';
 
 const doc = {
-  info: {
-    title: 'Live Chat API',
-    description: 'Live Chat API Documentation',
-  },
-  host: 'localhost:5000/chat',
+    info: {
+        title: 'Live Chat API',
+        description: 'Live Chat API Documentation',
+    },
+    host: 'localhost:5000/chat',
 };
 
 const outputFile = './build/src/apidoc.json';

@@ -1,11 +1,11 @@
 declare global {
-  namespace NodeJS {
-    interface ProcessEnv {
-      [key: string]: string | undefined;
-      PORT: string;
-      LOGGING: string;
+    namespace NodeJS {
+        interface ProcessEnv {
+            [key: string]: string | undefined;
+            PORT: string;
+            LOGGING: string;
+        }
     }
-  }
 }
 
 export {};

@@ -3,11 +3,11 @@
 import type { ChatUserSchema } from '@Types';
 
 export default function isUnique(uuid: string, users: ChatUserSchema[]): boolean {
-  for (const element of users) {
-    if (element.userId === uuid) {
-      return false;
+    for (const element of users) {
+        if (element.userId === uuid) {
+            return false;
+        }
     }
-  }
 
-  return true;
+    return true;
 }
