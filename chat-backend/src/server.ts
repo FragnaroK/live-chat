@@ -8,10 +8,10 @@ import type { Server } from 'http';
 
 export class ChatServer {
     public CONFIG: ServerConfig;
-
+    public isActive: boolean = false;
     public readonly app: express.Application = express();
 
-    private closeInstance: Server | null = null;
+    private serverInstance: Server | null = null;
     private readonly LIMITER: LimiterConfig = {
         waitTime: 1000,
         maxMessages: 200,
@@ -26,29 +26,41 @@ export class ChatServer {
     }
 
     async start() {
-        this.optionsHandler();
-        console.log('Starting server with env:', process.env.NODE_ENV);
+        if (this.isActive) return this;
 
+        this.optionsHandler();
         await this.connect_to_mongo();
         this.init_middlewares();
         this.init_routes();
 
-        this.closeInstance = this.app.listen(this.CONFIG.port, () => {
+        console.log('Starting server with env:', process.env.NODE_ENV);
+        this.serverInstance = this.app.listen(this.CONFIG.port, () => {
             console.log(`ChatServer is running on port ${this.CONFIG.port}`);
+            this.init_listeners();
         });
+
+        this.isActive = true;
 
         return this;
     }
 
     async stop() {
         try {
-            if (!this.closeInstance) throw new Error('closeInstance is undefined');
-            this.closeInstance.closeIdleConnections();
-            this.closeInstance.closeAllConnections();
-            this.closeInstance.close();
-            this.closeInstance = null;
-            await this.discconect_from_mongo();
+            if (!this.serverInstance) throw new Error('serverInstance is undefined');
+            if (!this.isActive) return false;
+
+            this.serverInstance.close(() => {
+                console.log('Server connections closed.');
+            });
+            this.serverInstance.closeIdleConnections();
+            this.serverInstance.closeAllConnections();
+
             this.app.removeAllListeners();
+
+            this.serverInstance = null;
+            this.isActive = false;
+
+            await this.discconect_from_mongo();
             console.log('Server stopped!');
             return true;
         } catch (err) {
@@ -82,14 +94,27 @@ export class ChatServer {
 
     private async discconect_from_mongo() {
         try {
-            if (!mongoose.STATES.connected) console.error('MongoDB is not connected');
-            else {
+            if (mongoose.connection.readyState !== 1) {
+                console.warn('MongoDB connection is not active.');
+            } else {
                 await mongoose.disconnect();
-                console.log('Connected to MongoDB');
+                console.log('Disconnected from MongoDB');
             }
         } catch (error) {
             console.error('Error disconnecting from MongoDB:', error);
-            process.exit(1);
+        }
+    }
+
+    private init_listeners() {
+        try {
+            this.serverInstance?.on('error', (err: any) => {
+                if (err.code === 'EADDRINUSE') {
+                    console.error(`Port ${this.CONFIG.port} is already in use.`);
+                    process.exit(1);
+                }
+            });
+        } catch (err) {
+            console.error('Could not init server listeners');
         }
     }
 
