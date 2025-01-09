@@ -41,16 +41,19 @@ export class ChatServer {
     }
 
     async stop() {
-        if (this.closeInstance) {
+        try {
+            if (!this.closeInstance) throw new Error('closeInstance is undefined');
             this.closeInstance.closeIdleConnections();
             this.closeInstance.closeAllConnections();
             this.closeInstance.close();
+            this.closeInstance = null;
             await this.discconect_from_mongo();
             this.app.removeAllListeners();
             console.log('Server stopped!');
-            return null;
-        } else {
-            console.error('Server did not stop, closeInstance undefined!');
+            return true;
+        } catch (err) {
+            console.error(`Server did not stop: ${err}`);
+            return false;
         }
     }
 
@@ -97,7 +100,6 @@ export class ChatServer {
     }
 
     private init_routes() {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
         this.app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
         this.app.use('/chat', router(this.CONFIG));
     }
