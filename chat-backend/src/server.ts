@@ -72,9 +72,12 @@ export class ChatServer {
     }
 
     private initializeHttpServer(): void {
-        this.serverInstance = this.app.listen(this.CONFIG.port, () => {
-            console.log(`ChatServer is running on port ${this.CONFIG.port}`);
-        });
+        this.serverInstance = this.CONFIG.options?.serverless
+            ? new HttpServer(this.app)
+            : this.app.listen(this.CONFIG.port, () => {
+                  console.log(`ChatServer is running on port ${this.CONFIG.port}`);
+              });
+
         this.io = new SocketIOServer(this.serverInstance, {
             cors: {
                 origin: 'http://192.168.0.242:5173',
