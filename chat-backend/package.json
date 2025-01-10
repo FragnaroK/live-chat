@@ -5,11 +5,11 @@
     "main": "index.js",
     "scripts": {
         "start": "cross-env NODE_ENV=production node ./build/src/index.js",
-        "build": "pnpm i && swc src --out-dir build && tsc-alias && pnpm swagger",
+        "build": " swc src --out-dir build && tsc-alias && pnpm swagger",
         "dev": "pnpm preany && cross-env NODE_ENV=development node ./build/src/index.js",
         "dev::watch": "pnpm preany && cross-env NODE_ENV=development nodemon -r tsconfig-paths/register ./build/src/index.js",
         "test": "jest --coverage=true -w=1 --forceExit --detectOpenHandles --watchAll=false --testPathPattern=src/__tests__ --testPathIgnorePatterns=build",
-        "preany": "pnpm format && pnpm build",
+        "preany": "pnpm i && && pnpm test && pnpm format && pnpm build",
         "lint": "eslint ./src/**/*.ts --fix",
         "format": "prettier --write ./**/*.{ts,json}",
         "swagger": "node ./build/src/swagger.js"
