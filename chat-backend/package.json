@@ -5,7 +5,7 @@
     "main": "index.js",
     "scripts": {
         "start": "cross-env NODE_ENV=production node ./build/src/index.js",
-        "build": "swc src --out-dir build && tsc-alias && pnpm swagger",
+        "build": "pnpm i && swc src --out-dir build && tsc-alias && pnpm swagger",
         "dev": "pnpm preany && cross-env NODE_ENV=development node ./build/src/index.js",
         "dev::watch": "pnpm preany && cross-env NODE_ENV=development nodemon -r tsconfig-paths/register ./build/src/index.js",
         "test": "jest --coverage=true -w=1 --forceExit --detectOpenHandles --watchAll=false --testPathPattern=src/__tests__ --testPathIgnorePatterns=build",
