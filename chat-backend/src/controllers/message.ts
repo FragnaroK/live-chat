@@ -32,6 +32,7 @@ const postMessage = (io: SocketIOServer, maxUsernameLength: number, maxMessageLe
             const chatMessage = await MessageModelUtils.create(user, message);
 
             // Emit the new message to all connected clients
+            // Avoids having to retrieve all messages from db
             io.emit('newMessage', chatMessage);
 
             res.status(201).json(chatMessage);

@@ -17,13 +17,12 @@
 	.chat-bubble {
 		position: relative;
 		opacity: 0;
-		border: 1px solid red;
 
-		animation-name: fadeIn, grow-bubble, fadeOutBorders;
-		animation-duration: 0.5s, 0.5s, 0.5;
-		animation-timing-function: ease-in-out, ease-in-out, ease-in-out;
-		animation-delay: calc(var(--initial-delay) + 0.5s), calc(var(--initial-delay) + 1s), calc(var(--initial-delay) + 1s);
-		animation-fill-mode: both, both, both;
+		animation-name: fadeIn, grow-bubble;
+		animation-duration: 0.5s, 0.5s, 0.5s;
+		animation-timing-function: ease-in-out, ease-in-out;
+		animation-delay: calc(var(--initial-delay) + 0.5s), calc(var(--initial-delay) + 1s);
+		animation-fill-mode: both, both;
 
 		transform-origin: left;
 
@@ -36,14 +35,10 @@
 
 @keyframes grow-bubble {
 	0% {
-		width: 10%;
+		transform: scaleX(0.1);
 	}
 	100% {
-		width: 100%;
+		transform: scaleX(1);
 	}
 }
-@keyframes fadeOutBorders {
-	to {
-		border-color: transparent;
-	}
-}
+

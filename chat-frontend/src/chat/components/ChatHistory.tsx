@@ -9,17 +9,17 @@ const ChatHistory: FC<DefaultProps> = ({ user }) => {
   const { messages } = useChatService(user)
 
   return (
-    <section className='chat-history'>
+    <section className='chat-history w-full'>
       {messages.length === 0 && <p>No messages yet</p>}
-      <ul>
-        {messages.length > 0 && messages.map((message, i) => (
+      {messages.length > 0 && messages.map((message, i) => (
           <ChatBubble 
           message={message} 
           index={i} 
           total={messages.length}
-          key={message._id} />
+          key={message._id}
+          pos={message.user.userId === user.userId ? 'end' : 'start'}
+          />
         ))}
-      </ul>
     </section>
   )
 }

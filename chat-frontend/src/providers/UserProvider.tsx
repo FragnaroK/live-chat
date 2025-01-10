@@ -4,7 +4,7 @@ import useUserService from '../hooks/useUserService';
 import useMountEffect from '../hooks/useMountEffect';
 
 interface UserContextProps {
-  user: ChatUser;
+  user: ChatUser | null;
 }
 
 const UserContext = createContext<UserContextProps | undefined>(undefined);
@@ -31,15 +31,13 @@ const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   useMountEffect(() => {
     async function checkUser() {
       const storage = localStorage.getItem(localStorageSpace);
-      try {
-        if (storage && storage !== "null") {
-          const { userId } = JSON.parse(storage);
-          await fetchUser(userId);
-        } else {
+      if (storage && storage !== "null") {
+        const { userId } = JSON.parse(storage);
+        await fetchUser(userId).catch((err) => {
+          console.error('Error fetching user:', err);
           newUser();
-        }
-      } catch (error) {
-        console.error('Error fetching user:', error);
+        });
+      } else {
         newUser();
       }
     }
