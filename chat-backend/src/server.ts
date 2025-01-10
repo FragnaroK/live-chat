@@ -4,15 +4,18 @@ import swaggerUi from 'swagger-ui-express';
 import swaggerDocument from './apidoc.json';
 import type { LimiterConfig, ServerConfig } from '@Types';
 import router from './routes';
-import type { Server } from 'http';
+import { Server as HttpServer } from 'http';
+import { Server as SocketIOServer, Socket } from 'socket.io';
 
 export class ChatServer {
     public CONFIG: ServerConfig;
     public isActive: boolean = false;
     public readonly app: express.Application = express();
 
-    private serverInstance: Server | null = null;
-    private readonly LIMITER: LimiterConfig = {
+    private serverInstance: HttpServer | null = null;
+    private io: SocketIOServer | null = null;
+
+    private readonly DEFAULT_LIMITER: LimiterConfig = {
         waitTime: 1000,
         maxMessages: 200,
         maxUsernameLength: 40,
@@ -21,55 +24,44 @@ export class ChatServer {
     };
 
     constructor(config: ServerConfig) {
-        const limiter = { ...this.LIMITER, ...config.limiter };
+        const limiter = { ...this.DEFAULT_LIMITER, ...config.limiter };
         this.CONFIG = { ...config, limiter };
     }
 
-    async start() {
+    async start(): Promise<this> {
         if (this.isActive) return this;
 
-        this.optionsHandler();
-        await this.connect_to_mongo();
-        this.init_middlewares();
-        this.init_routes();
-
-        console.log('Starting server with env:', process.env.NODE_ENV);
-        this.serverInstance = this.app.listen(this.CONFIG.port, () => {
-            console.log(`ChatServer is running on port ${this.CONFIG.port}`);
-            this.init_listeners();
-        });
+        this.configureOptions();
+        this.initializeHttpServer();
+        await this.connectToMongoDB();
+        this.setupMiddlewares();
+        this.setupRoutes();
+        this.setupSocketIO();
 
         this.isActive = true;
-
         return this;
     }
 
-    async stop() {
+    async stop(): Promise<boolean> {
+        if (!this.isActive || !this.serverInstance) return false;
+
         try {
-            if (!this.serverInstance) throw new Error('serverInstance is undefined');
-            if (!this.isActive) return false;
-
-            this.serverInstance.close(() => {
-                console.log('Server connections closed.');
-            });
-            this.serverInstance.closeIdleConnections();
-            this.serverInstance.closeAllConnections();
-
+            this.serverInstance.close(() => console.log('Server connections closed.'));
             this.app.removeAllListeners();
-
             this.serverInstance = null;
+
+            await this.disconnectFromMongoDB();
             this.isActive = false;
 
-            await this.discconect_from_mongo();
             console.log('Server stopped!');
             return true;
-        } catch (err) {
-            console.error(`Server did not stop: ${err}`);
+        } catch (error) {
+            console.error(`Failed to stop server: ${error}`);
             return false;
         }
     }
 
-    private optionsHandler() {
+    private configureOptions(): void {
         if (this.CONFIG.options?.disableLogs) {
             console.log = () => {};
             console.debug = () => {};
@@ -79,53 +71,78 @@ export class ChatServer {
         }
     }
 
-    private async connect_to_mongo() {
+    private initializeHttpServer(): void {
+        this.serverInstance = this.app.listen(this.CONFIG.port, () => {
+            console.log(`ChatServer is running on port ${this.CONFIG.port}`);
+        });
+        this.io = new SocketIOServer(this.serverInstance, {
+            cors: {
+                origin: 'http://192.168.0.242:5173',
+                methods: ['GET', 'POST'],
+            },
+        });
+        this.setupErrorListeners();
+    }
+
+    private async connectToMongoDB(): Promise<void> {
+        if (!process.env.MONGO_URI) {
+            throw new Error('MONGO_URI is not defined');
+        }
         try {
-            if (!process.env.MONGO_URI) throw new Error('MONGO_URI is not defined');
-            else {
-                await mongoose.connect(process.env.MONGO_URI);
-                console.log('Connected to MongoDB');
-            }
+            await mongoose.connect(process.env.MONGO_URI);
+            console.log('Connected to MongoDB');
         } catch (error) {
-            console.error('Error connecting to MongoDB:', error);
+            console.error('Failed to connect to MongoDB:', error);
             process.exit(1);
         }
     }
 
-    private async discconect_from_mongo() {
-        try {
-            if (mongoose.connection.readyState !== 1) {
-                console.warn('MongoDB connection is not active.');
-            } else {
+    private async disconnectFromMongoDB(): Promise<void> {
+        if (mongoose.connection.readyState === 1) {
+            try {
                 await mongoose.disconnect();
                 console.log('Disconnected from MongoDB');
+            } catch (error) {
+                console.error('Failed to disconnect from MongoDB:', error);
             }
-        } catch (error) {
-            console.error('Error disconnecting from MongoDB:', error);
+        } else {
+            console.warn('MongoDB connection is not active.');
         }
     }
 
-    private init_listeners() {
-        try {
-            this.serverInstance?.on('error', (err: any) => {
-                if (err.code === 'EADDRINUSE') {
-                    console.error(`Port ${this.CONFIG.port} is already in use.`);
-                    process.exit(1);
-                }
-            });
-        } catch (err) {
-            console.error('Could not init server listeners');
-        }
+    private setupMiddlewares(): void {
+        this.CONFIG.middlewares.forEach((middleware) => this.app.use(middleware));
     }
 
-    private init_middlewares() {
-        this.CONFIG.middlewares.forEach((middleware) => {
-            this.app.use(middleware);
-        });
-    }
+    private setupRoutes(): void {
+        if (!this.io) throw new Error('Socket.IO instance is not initialized');
 
-    private init_routes() {
         this.app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-        this.app.use('/chat', router(this.CONFIG));
+        this.app.use('/chat', router(this.CONFIG, this.io));
+    }
+
+    private setupSocketIO(): void {
+        if (!this.io) throw new Error('Socket.IO instance is not initialized');
+
+        this.io.on('connection', (socket: Socket) => {
+            console.log(`Client connected: ${socket.id}`);
+
+            socket.on('disconnect', (reason) => {
+                console.log(`Client disconnected: ${socket.id} (${reason})`);
+            });
+        });
+
+        console.log('Socket.IO initialized');
+    }
+
+    private setupErrorListeners(): void {
+        this.serverInstance?.on('error', (error: NodeJS.ErrnoException) => {
+            if (error.code === 'EADDRINUSE') {
+                console.error(`Port ${this.CONFIG.port} is already in use.`);
+                process.exit(1);
+            } else {
+                console.error('Server encountered an error:', error);
+            }
+        });
     }
 }

@@ -3,8 +3,9 @@ import rateLimit from 'express-rate-limit';
 import asyncHandler from '@Utils/asyncHandler';
 import ChatController from '@Controllers/message';
 import type { ServerConfig } from '@Types';
+import { Server as SocketIOServer } from 'socket.io';
 
-export default function chatRoutes(config: ServerConfig) {
+export default function messageRoutes(config: ServerConfig, io: SocketIOServer) {
     const router = Router();
     const { maxMessages, maxUsernameLength, maxMessageLength } = config.limiter;
 
@@ -18,7 +19,7 @@ export default function chatRoutes(config: ServerConfig) {
     router
         .route('/')
         .get(asyncHandler(ChatController.getAllMessages(maxMessages)))
-        .post(limiter, asyncHandler(ChatController.postMessage(maxUsernameLength, maxMessageLength)));
+        .post(limiter, asyncHandler(ChatController.postMessage(io, maxUsernameLength, maxMessageLength)));
 
     return router;
 }

@@ -1,7 +1,7 @@
 import ChatMessage, { MessageModelUtils } from '@Models/message';
 import type { ChatMessageRequest } from '@Types';
+import { Server as SocketIOServer } from 'socket.io';
 import { errorResponse } from '../utils/responseHelpers';
-
 /**
  * Fetches messages from the database, limited by the maxMessages parameter.
  */
@@ -18,7 +18,7 @@ const getAllMessages = (maxMessages: number) =>
 /**
  * Creates a new ChatMessage instance and saves it to the database.
  */
-const postMessage = (maxUsernameLength: number, maxMessageLength: number) =>
+const postMessage = (io: SocketIOServer, maxUsernameLength: number, maxMessageLength: number) =>
     async function postMessageController(req: ChatMessageRequest, res: any) {
         try {
             const { user, message } = req.body;
@@ -30,6 +30,9 @@ const postMessage = (maxUsernameLength: number, maxMessageLength: number) =>
             }
 
             const chatMessage = await MessageModelUtils.create(user, message);
+
+            // Emit the new message to all connected clients
+            io.emit('newMessage', chatMessage);
 
             res.status(201).json(chatMessage);
         } catch (error: any) {

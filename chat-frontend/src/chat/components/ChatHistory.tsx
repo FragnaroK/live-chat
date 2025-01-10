@@ -1,4 +1,4 @@
-import React, { FC } from 'react'
+import { FC } from 'react'
 import { DefaultProps } from '../../types'
 import useChatService from '../../hooks/useChatService'
 import ChatBubble from './ChatBubble'
