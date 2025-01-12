@@ -14,7 +14,7 @@ function commonPinoOptions(name: string): pino_pretty.PrettyOptions {
                 const now = new Date(); // Get the current date and time
                 const hour = now.getHours(); // Get the hour in 24-hour format
                 const icon = hour > 5 && hour < 20 ? '🔆' : '🌙';
-                return `${icon}`;
+                return `${icon} [${timestamp}]`;
             },
             level: (logLevel, key, log, { label, labelColorized, colors }) => {
                 const customName = name !== '' ? colors.gray(`[${name}]`) : '';
