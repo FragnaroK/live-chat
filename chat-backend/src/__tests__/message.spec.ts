@@ -49,7 +49,12 @@ describe('Messages API', () => {
                 },
             };
 
-            const response = await request(serverInstance.app).post(endpoint).send(payload).set('Content-Type', 'application/json').set('Accept', 'application/json').expect(201);
+            const response = await request(serverInstance.app)
+                .post(endpoint)
+                .send(payload)
+                .set('Content-Type', 'application/json')
+                .set('Accept', 'application/json')
+                .expect(201);
 
             const messageSent = response.body;
 
@@ -59,7 +64,12 @@ describe('Messages API', () => {
         test('should reject invalid payload', async () => {
             const invalidPayload = { message: 'This is a message' }; // Missing `username`
 
-            const response = await request(serverInstance.app).post(endpoint).send(invalidPayload).set('Content-Type', 'application/json').set('Accept', 'application/json').expect(400);
+            const response = await request(serverInstance.app)
+                .post(endpoint)
+                .send(invalidPayload)
+                .set('Content-Type', 'application/json')
+                .set('Accept', 'application/json')
+                .expect(400);
 
             expect(response.body).toHaveProperty('error');
         });

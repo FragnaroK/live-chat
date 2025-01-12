@@ -38,7 +38,14 @@ describe('USER ~ Concurrent Requests', () => {
         }));
 
         // Send all POST requests concurrently
-        const postPromises = users.map((payload) => request(serverInstance.app).post(endpoint).send(payload).set('Content-Type', 'application/json').set('Accept', 'application/json').expect(201));
+        const postPromises = users.map((payload) =>
+            request(serverInstance.app)
+                .post(endpoint)
+                .send(payload)
+                .set('Content-Type', 'application/json')
+                .set('Accept', 'application/json')
+                .expect(201),
+        );
 
         const postResponses = await Promise.all(postPromises);
 

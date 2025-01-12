@@ -21,7 +21,7 @@ export interface ChatUserRequest extends Request<Record<string, unknown>, any, O
 // Express related types --------------------------------------------
 
 export interface ServerConfigOptions {
-    disableLogs?: boolean;
+    logs?: boolean;
     serverless?: boolean;
 }
 

@@ -40,7 +40,14 @@ describe('MESSAGES - Concurrent Requests', () => {
             },
         }));
 
-        const postPromises = messages.map((payload) => request(serverInstance.app).post(endpoint).send(payload).set('Content-Type', 'application/json').set('Accept', 'application/json').expect(201));
+        const postPromises = messages.map((payload) =>
+            request(serverInstance.app)
+                .post(endpoint)
+                .send(payload)
+                .set('Content-Type', 'application/json')
+                .set('Accept', 'application/json')
+                .expect(201),
+        );
 
         const postResponses = await Promise.all(postPromises);
 

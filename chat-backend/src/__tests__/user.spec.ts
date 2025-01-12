@@ -42,7 +42,12 @@ describe('Users API', () => {
 
     describe(`POST ~ ${endpoint}`, () => {
         test('should create a user', async () => {
-            const response = await request(serverInstance.app).post(endpoint).send(validPayload).set('Content-Type', 'application/json').set('Accept', 'application/json').expect(201);
+            const response = await request(serverInstance.app)
+                .post(endpoint)
+                .send(validPayload)
+                .set('Content-Type', 'application/json')
+                .set('Accept', 'application/json')
+                .expect(201);
 
             const createdUser = response.body;
 
@@ -54,7 +59,12 @@ describe('Users API', () => {
         test('should reject invalid payload', async () => {
             const invalidPayload = { color: '#000000' }; // Missing `username`
 
-            const response = await request(serverInstance.app).post(endpoint).send(invalidPayload).set('Content-Type', 'application/json').set('Accept', 'application/json').expect(400);
+            const response = await request(serverInstance.app)
+                .post(endpoint)
+                .send(invalidPayload)
+                .set('Content-Type', 'application/json')
+                .set('Accept', 'application/json')
+                .expect(400);
 
             expect(response.body).toHaveProperty('error');
         });
@@ -62,7 +72,12 @@ describe('Users API', () => {
 
     describe(`GET ~ ${endpoint}/:userId`, () => {
         test('should fetch an existing user', async () => {
-            const responsePOST = await request(serverInstance.app).post(endpoint).send(validPayload).set('Content-Type', 'application/json').set('Accept', 'application/json').expect(201);
+            const responsePOST = await request(serverInstance.app)
+                .post(endpoint)
+                .send(validPayload)
+                .set('Content-Type', 'application/json')
+                .set('Accept', 'application/json')
+                .expect(201);
 
             const createdUser = responsePOST.body;
 

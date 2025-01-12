@@ -1,7 +1,7 @@
 import { Schema, model, type Document } from 'mongoose';
 import type { ChatUserSchema } from '@/types';
 
-interface IChatUser extends Document, ChatUserSchema {}
+export interface IChatUser extends Document, ChatUserSchema {}
 
 const chatUserSchema = new Schema<IChatUser>({
     username: { type: String, required: true },
