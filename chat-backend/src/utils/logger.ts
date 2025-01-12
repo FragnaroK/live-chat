@@ -11,25 +11,8 @@ function commonPinoOptions(name: string): pino_pretty.PrettyOptions {
         // @ts-ignore
         customPrettifiers: {
             time: (timestamp) => {
-                const is24HourFormat = !/AM|PM/i.test(`${timestamp}`);
-                let hour;
-
-                if (is24HourFormat) {
-                    // Extract hour from a 24-hour format (e.g., "17:35:28.992")
-                    hour = parseInt(`${timestamp}`.split(':')[0], 10);
-                } else {
-                    // Extract hour from a 12-hour format (e.g., "January 12 10:37 PM")
-                    const timePart = `${timestamp}`.match(/(\d{1,2}):/)![1];
-                    hour = parseInt(timePart, 10);
-                    const isPM = /PM/i.test(`${timestamp}`);
-                    // Convert to 24-hour format for consistent comparison
-                    if (isPM && hour !== 12) {
-                        hour += 12;
-                    } else if (!isPM && hour === 12) {
-                        hour = 0;
-                    }
-                }
-
+                const now = new Date(); // Get the current date and time
+                const hour = now.getHours(); // Get the hour in 24-hour format
                 const icon = hour > 5 && hour < 20 ? '🔆' : '🌙';
                 return `${icon}`;
             },
