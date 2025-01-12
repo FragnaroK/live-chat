@@ -11,10 +11,17 @@ function commonPinoOptions(name: string): pino_pretty.PrettyOptions {
         // @ts-ignore
         customPrettifiers: {
             time: (timestamp) => {
-                const now = new Date(); // Get the current date and time
-                const hour = now.getHours(); // Get the hour in 24-hour format
+                const now = new Date();
+                const brisbaneTime = new Intl.DateTimeFormat('en-AU', {
+                    timeZone: 'Australia/Brisbane',
+                    hour: 'numeric',
+                    hour12: false, // Ensure 24-hour format
+                }).formatToParts(now);
+
+                const hour = parseInt(brisbaneTime.find((part) => part.type === 'hour')?.value!, 10);
+
                 const icon = hour > 5 && hour < 20 ? '🔆' : '🌙';
-                return `${icon} [${timestamp}]`;
+                return `${icon}`;
             },
             level: (logLevel, key, log, { label, labelColorized, colors }) => {
                 const customName = name !== '' ? colors.gray(`[${name}]`) : '';
