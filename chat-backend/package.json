@@ -8,7 +8,7 @@
         "build": "pnpm preany && swc src --out-dir build && tsc-alias && pnpm swagger",
         "dev": "pnpm i && swc src --out-dir build && tsc-alias && pnpm swagger && cross-env NODE_ENV=development node ./build/src/index.js",
         "dev::watch": "pnpm preany && cross-env NODE_ENV=development nodemon -r tsconfig-paths/register ./build/src/index.js",
-        "test": "NODE_ENV=test jest --coverage=true -w=1 --forceExit --detectOpenHandles --watchAll=false --testPathPattern=src/__tests__ --testPathIgnorePatterns=build",
+        "test": "NODE_ENV=test AUTH_BYPASS=true jest --coverage=true -w=1 --forceExit --detectOpenHandles --watchAll=false --testPathPattern=src/__tests__ --testPathIgnorePatterns=build",
         "preany": "pnpm i && pnpm test && pnpm format",
         "lint": "eslint ./src/**/*.ts --fix",
         "format": "prettier --write ./**/*.{ts,json}",
