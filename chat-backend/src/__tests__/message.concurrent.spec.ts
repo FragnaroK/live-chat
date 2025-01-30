@@ -1,8 +1,7 @@
 import request from 'supertest';
-import ChatMessage from '@Models/message';
+import ChatMessage from '@Model/message';
 import server from '@/index';
-import type { ChatMessageSchema } from '@Types';
-import formatDate from '@Utils/formatDate';
+import type { ChatMessageSchema } from '@Interface/schemas';
 import type { ChatServer } from '@/server';
 
 describe('MESSAGES - Concurrent Requests', () => {
@@ -30,9 +29,8 @@ describe('MESSAGES - Concurrent Requests', () => {
 
     test('should handle multiple message creations', async () => {
         const messageCount = 50;
-        const messages: ChatMessageSchema[] = Array.from({ length: messageCount }, (_, index) => ({
+        const messages: Partial<ChatMessageSchema>[] = Array.from({ length: messageCount }, (_, index) => ({
             message: `Message ${index + 1}`,
-            timestamp: formatDate(new Date().toString()),
             user: {
                 color: `#${Math.floor(Math.random() * 16777215)}`,
                 userId: crypto.randomUUID(),
@@ -66,11 +64,10 @@ describe('MESSAGES - Concurrent Requests', () => {
                 expect.arrayContaining([
                     expect.objectContaining({
                         message: message.message,
-                        timestamp: message.timestamp,
                         user: expect.objectContaining({
-                            color: message.user.color,
-                            userId: message.user.userId,
-                            username: message.user.username,
+                            color: message?.user?.color,
+                            userId: message?.user?.userId,
+                            username: message?.user?.username,
                         }),
                     }),
                 ]),

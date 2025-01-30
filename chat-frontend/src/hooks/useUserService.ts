@@ -1,68 +1,54 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { ChatUser } from "../types";
+import ChatApi from "../services/ChatApi"; // Adjust the import path as needed
+import Logger from "node-logger-web";
 
 interface UserService {
 	user: ChatUser | null;
 	fetchUser: (userId: string) => Promise<void>;
-	createUser: (username: string, color: string) => Promise<ChatUser | undefined>;
+	createUser: (username: string, color: string) => Promise<ChatUser | undefined | null>;
+	setUser: (user: ChatUser) => void;
 }
 
-const useUserService = (): UserService => {
-	const API = `${import.meta.env.VITE_API_URL}/${import.meta.env.VITE_API_USER_ENDPOINT}`;
+const log = new Logger('Hook<useUserService>', import.meta.env.DEV);
+
+const useUserService = (): UserService => { 
 	const [user, setUser] = useState<ChatUser | null>(null);
+
+	const chatApi = useMemo(() => new ChatApi(import.meta.env.VITE_API_URL, user), [user]);
 
 	const fetchUser = async (userId: string): Promise<void> => {
 		try {
-			console.debug("Environment:", import.meta.env, import.meta.env.DEV);
-			console.log(`Fetching user from ${API}`);
-
-			const response = await fetch(`${API}/${userId}`);
-			if (!response.ok) {
-				throw new Error("Network response was not ok");
+			log.d("Fetching user with ChatApi...");
+			const fetchedUser = await chatApi.fetchUser(userId);
+			if (fetchedUser) {
+				setUser(fetchedUser);
 			}
-
-			const data = await response.json();
-			setUser(data);
 		} catch (error) {
-			console.error("Error fetching user:", error);
-			throw new Error("Error fetching user");
+			log.e("Error fetching user:", error);
 		}
 	};
 
-	const createUser = async (username: string, color: string): Promise<ChatUser | undefined> => {
-		if (!username || !color) return;
-
-		const newUser = { username, color };
-
+	const createUser = async (username: string, color: string): Promise<ChatUser | undefined | null> => {
 		try {
-			const response = await fetch(API, {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify(newUser),
-			});
-
-			if (!response.ok) {
-				throw new Error("Network response was not ok");
+			log.d("Creating user with ChatApi...");
+			const newUser = await chatApi.createUser(username, color);
+			if (newUser) {
+				setUser(newUser);
 			}
-
-			const createdUser = await response.json();
-			console.debug("User created:", createdUser);
-			setUser(createdUser);
-			return createdUser;
+			return newUser;
 		} catch (error) {
-			console.error("Error creating user:", error);
+			log.e("Error creating user:", error);
 		}
 	};
 
 	useEffect(() => {
 		if (user) {
-			console.log("User:", user);
+			log.i("User state updated:", user);
 		}
 	}, [user]);
 
-	return { user, fetchUser, createUser };
+	return { user, fetchUser, createUser, setUser };
 };
 
 export default useUserService;

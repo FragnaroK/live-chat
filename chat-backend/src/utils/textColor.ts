@@ -1,6 +1,6 @@
 import { Colorette } from 'colorette';
 
-export function getColorizedMethod(type: string, method: string | null | undefined, colors: Colorette) {
+export default function getColorizedMethod(type: string, method: string | null | undefined, colors: Colorette) {
     if (method === null || method === undefined) return null;
     switch (type) {
         case 'INFO':

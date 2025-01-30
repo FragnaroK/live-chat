@@ -1,9 +1,9 @@
 import request from 'supertest';
-import ChatMessage from '@Models/message';
+import ChatMessage from '@Model/message';
 import server from '@/index';
-import type { ChatMessageSchema } from '@Types';
-import formatDate from '@Utils/formatDate';
+import type { ChatMessageSchema } from '@Interface/schemas';
 import type { ChatServer } from '@/server';
+import { MissingValues } from '@/classes/error';
 
 describe('Messages API', () => {
     const endpoint = '/chat/messages';
@@ -41,7 +41,7 @@ describe('Messages API', () => {
         test('should POST a message', async () => {
             const payload: ChatMessageSchema = {
                 message: 'This is a test message',
-                timestamp: formatDate(new Date().toString()), // Use ISO format for consistency
+                timestamp: new Date().toString(), // Use ISO format for consistency
                 user: {
                     color: '#000000',
                     userId: crypto.randomUUID(),
@@ -71,7 +71,8 @@ describe('Messages API', () => {
                 .set('Accept', 'application/json')
                 .expect(400);
 
-            expect(response.body).toHaveProperty('error');
+            expect(response.body).toHaveProperty('code');
+            expect(response.body.code).toBe(new MissingValues().code);
         });
     });
 });

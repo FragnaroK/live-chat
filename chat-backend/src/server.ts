@@ -1,50 +1,55 @@
-import express from 'express';
-import mongoose from 'mongoose';
+import type { ServerConfig } from '@Config';
 import swaggerUi from 'swagger-ui-express';
 import swaggerDocument from './apidoc.json';
-import type { LimiterConfig, ServerConfig } from '@Types';
-import router from './routes';
-import { Server as HttpServer } from 'http';
-import { Server as SocketIOServer, Socket } from 'socket.io';
 import pinoHttp from 'pino-http';
-import logger from '@Utils/logger';
-import { Logger } from 'pino';
+import Logger from '@Util/logger';
+import express from 'express';
+import { Server as HttpServer } from 'http';
+import { Server as SocketIOServer } from 'socket.io';
+import router from './routes';
+import constants from '@Util/constants';
+import MongoConnection from './db/mongo/connection';
+import cors from 'cors';
+import auth from '@Middleware/http/auth';
+import responseHelpers from '@Middleware/http/response';
 
 export class ChatServer {
-    public readonly app: express.Application = express();
-    private logger: Logger<never, boolean> = logger('internal', false, 'INTERNAL');
+    private readonly mongoInstance: MongoConnection;
+    private readonly middlewares;
+    private readonly log = process.env.LOGGING === 'true' ? Logger('internal', process.env.DEBUG === 'true', 'CHAT_SERVER') : undefined;
+    private readonly loggerMiddleware =
+        process.env.LOGGING === 'true' ? [pinoHttp({ logger: Logger('middleware', process.env.DEBUG === 'true', 'API') })] : [];
 
     private serverInstance: HttpServer | null = null;
-    private io: SocketIOServer | null = null;
+    private socketInstance: SocketIOServer | null = null;
 
-    public CONFIG: ServerConfig;
+    public readonly app: express.Application = express();
+    public readonly CONFIG: ServerConfig;
+
     public isActive: boolean = false;
 
-    private readonly DEFAULT_LIMITER: LimiterConfig = {
-        waitTime: 1000,
-        maxMessages: 200,
-        maxUsernameLength: 40,
-        maxUserMessages: 5,
-        maxMessageLength: 200,
-    };
-
     constructor(config: ServerConfig) {
-        const limiter = { ...this.DEFAULT_LIMITER, ...config.limiter };
+        const limiter = { ...constants.DEFAULT_LIMITER, ...config.limiter };
+        this.mongoInstance = new MongoConnection(config.mongoURI);
         this.CONFIG = { ...config, limiter };
-        this.logger = logger('internal', this.CONFIG.options?.logs ?? false, 'INTERNAL');
+        this.middlewares = [
+            ...this.loggerMiddleware,
+            cors(constants.CORS_SETTINGS),
+            express.urlencoded({ extended: true }),
+            express.json(),
+            responseHelpers(this.log),
+            auth(this.log),
+        ];
     }
 
     async start(): Promise<this> {
         if (this.isActive) return this;
 
-        this.configureOptions();
-        this.initializeHttpServer();
-        await this.connectToMongoDB();
-        this.setupMiddlewares();
-        this.setupRoutes();
-        this.setupSocketIO();
+        await this.mongoInstance.connect(() => {
+            this.initServer();
+            this.isActive = true;
+        });
 
-        this.isActive = true;
         return this;
     }
 
@@ -52,108 +57,49 @@ export class ChatServer {
         if (!this.isActive || !this.serverInstance) return false;
 
         try {
-            this.serverInstance.close(() => this.logger.info('Server connections closed.'));
+            this.serverInstance.close(() => this.log?.i('Server connections closed.'));
             this.app.removeAllListeners();
             this.serverInstance = null;
 
-            await this.disconnectFromMongoDB();
+            this.mongoInstance?.close((err) => {
+                this.log?.e('Failed to disconnect from MongoDB:', err);
+                throw new Error('Failed to disconenct from MongoDB');
+            });
+
             this.isActive = false;
 
-            this.logger.info('Server stopped!');
+            this.log?.i('Server stopped!');
             return true;
         } catch (error) {
-            this.logger.error(`Failed to stop server: ${error}`);
+            this.log?.e(`Failed to stop server: ${error}`);
             return false;
         }
     }
 
-    private configureOptions(): void {
-        if (!this.CONFIG.options?.logs) {
-            console.log = () => {};
-            console.debug = () => {};
-            console.error = () => {};
-            console.warn = () => {};
-            console.info = () => {};
-        }
-    }
+    private initServer(): void {
+        // Setup Middlewares
+        this.middlewares.forEach((middleware) => this.app.use(middleware));
 
-    private initializeHttpServer(): void {
-        this.serverInstance = this.CONFIG.options?.serverless
-            ? new HttpServer(this.app)
-            : this.app.listen(this.CONFIG.port, () => {
-                  this.logger?.info(`ChatServer is running on port ${this.CONFIG.port}`);
-              });
-
-        this.io = new SocketIOServer(this.serverInstance, {
-            cors: {
-                origin: 'http://192.168.0.242:5173',
-                methods: ['GET', 'POST'],
-            },
+        // Start Servers
+        this.serverInstance = this.app.listen(this.CONFIG.port, () => {
+            this.log?.info(`ChatServer is running on port ${this.CONFIG.port}`);
         });
-        this.setupErrorListeners();
-    }
 
-    private async connectToMongoDB(): Promise<void> {
-        if (!process.env.MONGO_URI) {
-            throw new Error('MONGO_URI is not defined');
-        }
-        try {
-            await mongoose.connect(process.env.MONGO_URI);
-            this.logger.info('Connected to MongoDB');
-        } catch (error) {
-            this.logger.error('Failed to connect to MongoDB:', error);
-            process.exit(1);
-        }
-    }
+        this.socketInstance = new SocketIOServer(this.serverInstance, {
+            cors: constants.CORS_SETTINGS,
+        });
 
-    private async disconnectFromMongoDB(): Promise<void> {
-        if (mongoose.connection.readyState === 1) {
-            try {
-                await mongoose.disconnect();
-                this.logger.info('Disconnected from MongoDB');
-            } catch (error) {
-                this.logger.error('Failed to disconnect from MongoDB:', error);
-            }
-        } else {
-            this.logger.info('MongoDB connection is not active.');
-        }
-    }
-
-    private setupMiddlewares(): void {
-        // Setup logger
-        this.app.use(pinoHttp({ logger: logger('middleware', this.CONFIG.options?.logs ?? false, 'API') }));
-        // Setup previous specified middlewares
-        this.CONFIG.middlewares.forEach((middleware) => this.app.use(middleware));
-    }
-
-    private setupRoutes(): void {
-        if (!this.io) throw new Error('Socket.IO instance is not initialized');
-
+        // Setup routes
         this.app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-        this.app.use('/chat', router(this.CONFIG, this.io));
-    }
+        this.app.use('/chat', router(this.CONFIG, 'chat', this.socketInstance));
 
-    private setupSocketIO(): void {
-        if (!this.io) throw new Error('Socket.IO instance is not initialized');
-
-        this.io.on('connection', (socket: Socket) => {
-            console.log(`Client connected: ${socket.id}`);
-
-            socket.on('disconnect', (reason) => {
-                console.log(`Client disconnected: ${socket.id} (${reason})`);
-            });
-        });
-
-        console.log('Socket.IO initialized');
-    }
-
-    private setupErrorListeners(): void {
-        this.serverInstance?.on('error', (error: NodeJS.ErrnoException) => {
+        // Server error listener
+        this.serverInstance.on('error', (error: NodeJS.ErrnoException) => {
             if (error.code === 'EADDRINUSE') {
-                this.logger.error(`Port ${this.CONFIG.port} is already in use.`);
+                this.log?.e(`Port ${this.CONFIG.port} is already in use.`);
                 process.exit(1);
             } else {
-                this.logger.error('Server encountered an error:', error);
+                this.log?.e('Server encountered an error:', error);
             }
         });
     }

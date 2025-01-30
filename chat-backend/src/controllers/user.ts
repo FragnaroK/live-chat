@@ -1,45 +1,51 @@
-import type { ChatUserRequest, ChatUserSchema } from '@Types';
-import ChatUser, { UserModelUtils } from '@Models/user';
-import { errorResponse } from '@Utils/responseHelpers';
+import ChatUtil from '@/classes/chatUtil';
+import { ApplicationError, InvalidUserName, MissingValues, NotFoundError } from '@/classes/error';
+import { AsyncControllerFunction } from '@/interfaces/controller';
+import type { IChatUserRequest } from '@Interface/request';
+import type { ChatUserSchema } from '@Interface/schemas';
+import ChatUser from '@Model/user';
 
-const getAllUsers = async (req: unknown, res: any) => {
+const getAllUsers: AsyncControllerFunction = async (req, res) => {
     try {
         const users = await ChatUser.find();
-        res.status(200).json(users);
+        return res.ok(users);
     } catch (error) {
-        errorResponse(res, 500, 'Internal Server Error');
+        return res.error(new ApplicationError());
     }
 };
 
-const getUser = async (req: any, res: any) => {
+const getUser: AsyncControllerFunction<ChatUserSchema> = async (req, res) => {
     try {
-        const { userId } = req.params as ChatUserSchema;
+        const { userId } = req.params;
         const user = await ChatUser.findOne({ userId });
 
         if (!user) {
-            return errorResponse(res, 404, 'User not found');
+            return res.error(new NotFoundError('User not found'));
         }
 
-        res.status(200).json(user);
+        return res.ok(user);
     } catch (error) {
-        errorResponse(res, 500, 'Internal Server Error');
+        return res.error(new ApplicationError());
     }
 };
 
-const createUser = async (req: ChatUserRequest, res: any) => {
+const createUser: (maxUsernameLength: number) => AsyncControllerFunction<IChatUserRequest> = (maxUsernameLength) => async (req, res) => {
     try {
         const { username, color } = req.body;
 
         if (!username || !color) {
-            return errorResponse(res, 400, 'Username and color are required');
+            return res.error(new MissingValues('Username and color are required'));
         }
 
-        const chatUser = await UserModelUtils.createUserObject(username, color);
-        await chatUser.save();
+        if (!ChatUtil.user.isValidUsername(username, maxUsernameLength)) {
+            return res.error(new InvalidUserName(`Invalid username. Must be alphanumeric and no longer than ${maxUsernameLength} characters.`));
+        }
 
-        res.status(201).json(chatUser);
+        const chatUser = await ChatUtil.user.create(username, color);
+
+        return res.ok(chatUser, undefined, 201);
     } catch (error) {
-        errorResponse(res, 500, 'Internal Server Error');
+        return res.error(new ApplicationError());
     }
 };
 

@@ -21,11 +21,16 @@
         ],
         "paths": {
             "@/*": ["src/*"],
-            "@Models/*": ["src/models/*"],
-            "@Controllers/*": ["src/controllers/*"],
-            "@Routes/*": ["src/routes/*"],
-            "@Types": ["src/types.ts"],
-            "@Utils/*": ["src/utils/*"]
+            "@Model/*": ["src/models/*"],
+            "@Controller/*": ["src/controllers/*"],
+            "@Route/*": ["src/routes/*"],
+            "@Types/*": ["src/types/*"],
+            "@Util/*": ["src/utils/*"],
+            "@Interface/*": ["src/interfaces/*"],
+            "@Config": ["src/config/config.ts"],
+            "@Service/*": ["src/services/*"],
+            "@Class/*": ["src/classes/*"],
+            "@Middleware/*": ["src/middlewares/*"]
         }
     },
 

@@ -1,8 +1,12 @@
-import pino from 'pino';
+import pino, { Logger } from 'pino';
 import pino_pretty from 'pino-pretty';
-import { getColorizedMethod } from './textColor';
+import getColorizedMethod from './textColor';
 
 type LoggerType = 'middleware' | 'internal';
+interface Log extends Logger<never, boolean> {
+    i: Logger['info'];
+    e: Logger['error'];
+}
 
 function commonPinoOptions(name: string): pino_pretty.PrettyOptions {
     return {
@@ -59,18 +63,23 @@ const middlewarePinoOptions: pino_pretty.PrettyOptions = {
 
 const internalPinoOptions: pino_pretty.PrettyOptions = {};
 
-const pretty_logger = (type: LoggerType, logging: boolean, name: string = '') => {
-    if (logging) console.debug('Logger debug enabled');
-    return pino(
+const pretty_logger = (type: LoggerType, debug: boolean, name: string = ''): Log => {
+    if (debug) console.debug(`⚙️ [${name}][DEBUG] Logger debug enabled`);
+
+    const logger = pino(
         pino_pretty({
-            hideObject: !logging,
+            hideObject: !debug,
             ...commonPinoOptions(name ?? ''),
             ...(type === 'middleware' ? middlewarePinoOptions : internalPinoOptions),
         }),
     );
+
+    (logger as Log).i = logger.info;
+    (logger as Log).e = logger.error;
+
+    return logger as Log;
 };
 
-// const logger = pretty_logger('internal', logging, 'API');
-// const logger_middleware = pretty_logger('middleware', true, 'INTERNAL');
+export { Log };
 
 export default pretty_logger;

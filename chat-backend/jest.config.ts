@@ -15,10 +15,14 @@ const config: JestConfigWithTsJest = {
     moduleNameMapper: {
         '^(\\.{1,2}/.*)\\.js$': '$1',
         '@/(.*)': ['<rootDir>/src/$1'],
-        '^@Utils/(.*)$': '<rootDir>/src/utils/$1',
-        '^@Controllers/(.*)$': '<rootDir>/src/controllers/$1',
+        '^@Util/(.*)$': '<rootDir>/src/utils/$1',
+        '^@Controller/(.*)$': '<rootDir>/src/controllers/$1',
         '^@Types/(.*)$': '<rootDir>/src/types/$1',
-        '^@Models/(.*)$': '<rootDir>/src/models/$1',
+        '^@Model/(.*)$': '<rootDir>/src/models/$1',
+        '^@Interface/(.*)$': '<rootDir>/src/interfaces/$1',
+        '^@Middleware/(.*)$': '<rootDir>/src/middlewares/$1',
+        '^@Config/(.*)$': '<rootDir>/src/config/$1',
+        '^@Listener/(.*)$': '<rootDir>/src/listeners/$1',
     },
 };
 

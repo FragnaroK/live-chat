@@ -1,8 +1,9 @@
 import request from 'supertest';
 import server from '@/index';
-import type { ChatUserSchema } from '@Types';
-import ChatUser from '@Models/user';
+import type { ChatUserSchema } from '@Interface/schemas';
+import ChatUser from '@Model/user';
 import type { ChatServer } from '@/server';
+import { MissingValues, NotFoundError } from '@/classes/error';
 
 describe('Users API', () => {
     let serverInstance: ChatServer;
@@ -66,7 +67,8 @@ describe('Users API', () => {
                 .set('Accept', 'application/json')
                 .expect(400);
 
-            expect(response.body).toHaveProperty('error');
+            expect(response.body).toHaveProperty('code');
+            expect(response.body.code).toBe(new MissingValues().code);
         });
     });
 
@@ -92,7 +94,8 @@ describe('Users API', () => {
 
             const response = await request(serverInstance.app).get(`${endpoint}/${invalidUserId}`).expect(404);
 
-            expect(response.body).toHaveProperty('error');
+            expect(response.body).toHaveProperty('code');
+            expect(response.body.code).toBe(new NotFoundError().code);
         });
     });
 });

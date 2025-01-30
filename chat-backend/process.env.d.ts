@@ -4,6 +4,8 @@ declare global {
             [key: string]: string | undefined;
             PORT: string;
             LOGGING: string;
+            DEBUG: string;
+            AUTH_BYPASS: string;
         }
     }
 }

@@ -1,9 +1,9 @@
-import type { Request, Response, NextFunction } from 'express';
+import { AsyncControllerFunction } from '@Interface/controller';
 
-const asyncHandler = (fn: (req: Request, res: Response, next: NextFunction) => Promise<void>) => {
-    return (req: Request, res: Response, next: NextFunction) => {
+const asyncHandler = (fn: AsyncControllerFunction) => {
+    return ((req, res, next) => {
         fn(req, res, next).catch(next);
-    };
+    }) as AsyncControllerFunction;
 };
 
 export default asyncHandler;

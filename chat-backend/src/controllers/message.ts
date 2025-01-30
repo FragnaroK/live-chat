@@ -1,43 +1,41 @@
-import ChatMessage, { MessageModelUtils } from '@Models/message';
-import type { ChatMessageRequest } from '@Types';
-import { Server as SocketIOServer } from 'socket.io';
-import { errorResponse } from '../utils/responseHelpers';
+import ChatMessage from '@Model/message';
+import type { IChatMessageRequest } from '@Interface/request';
+import { Namespace } from 'socket.io';
+import { ApplicationError, MissingValues } from '@/classes/error';
+import { AsyncControllerFunction } from '@/interfaces/controller';
+import ChatUtil from '@/classes/chatUtil';
 /**
  * Fetches messages from the database, limited by the maxMessages parameter.
  */
-const getAllMessages = (maxMessages: number) =>
-    async function getAllMessagesController(req: ChatMessageRequest, res: any) {
+const getAllMessages = (maxMessages: number): AsyncControllerFunction<IChatMessageRequest> =>
+    async function getAllMessagesController(req, res) {
         try {
-            const messages = await ChatMessage.find().limit(maxMessages);
-            res.status(200).json(messages);
+            const messages = await ChatMessage.find().sort({ timestamp: -1 });
+            return res.ok(messages);
         } catch (error) {
-            errorResponse(res, 500, 'Internal Server Error');
+            return res.error(new ApplicationError());
         }
     };
 
 /**
  * Creates a new ChatMessage instance and saves it to the database.
  */
-const postMessage = (io: SocketIOServer, maxUsernameLength: number, maxMessageLength: number) =>
-    async function postMessageController(req: ChatMessageRequest, res: any) {
+const postMessage = (socketNamespace: Namespace, maxMessageLength: number): AsyncControllerFunction<IChatMessageRequest> =>
+    async function postMessageController(req, res) {
         try {
             const { user, message } = req.body;
 
-            const validationError = MessageModelUtils.validateMessage(maxUsernameLength, maxMessageLength, user, message);
+            if (!user || !message) return res.error(new MissingValues('User or message missing!'));
 
-            if (validationError) {
-                return errorResponse(res, 400, validationError);
-            }
-
-            const chatMessage = await MessageModelUtils.create(user, message);
+            const chatMessage = await ChatUtil.message.create(user, message, maxMessageLength);
 
             // Emit the new message to all connected clients
             // Avoids having to retrieve all messages from db
-            io.emit('newMessage', chatMessage);
+            socketNamespace.emit('newMessage', chatMessage);
 
-            res.status(201).json(chatMessage);
+            return res.ok(chatMessage, undefined, 201);
         } catch (error: any) {
-            errorResponse(res, 500, `Internal Server Error: ${error}`);
+            return res.error(new ApplicationError(`Internal Server Error: ${error}`));
         }
     };
 

@@ -1,12 +1,15 @@
 import { Router } from 'express';
-import type { ServerConfig } from '@Types';
-import asyncHandler from '@Utils/asyncHandler';
-import UserController from '@Controllers/user';
+import type { ServerConfig } from '@Config';
+import asyncHandler from '@Util/asyncHandler';
+import UserController from '@Controller/user';
 
 export default function userRoutes(config: ServerConfig) {
     const router = Router({ mergeParams: true });
 
-    router.route('/').get(asyncHandler(UserController.getAllUsers)).post(asyncHandler(UserController.createUser));
+    router
+        .route('/')
+        .get(asyncHandler(UserController.getAllUsers))
+        .post(asyncHandler(UserController.createUser(config.limiter.maxUsernameLength)));
 
     router.get('/:userId', asyncHandler(UserController.getUser));
 

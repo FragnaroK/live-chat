@@ -1,95 +1,62 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { ChatMessage, ChatUser } from "../types";
+import ChatApi from "../services/ChatApi";
 import { isEqual } from "../utils/isEqual";
-import { io, Socket } from "socket.io-client";
+import useMountEffect from "./useMountEffect";
+import Logger from "node-logger-web";
 
 interface ChatServiceOptions {
 	disableFetch?: boolean;
 }
 
+const log = new Logger("Hook<useChatService>", import.meta.env.DEV);
+
 export default function useChatService(user: ChatUser, opt: ChatServiceOptions = {}) {
-	const API = `${import.meta.env.VITE_API_URL}/${import.meta.env.VITE_API_MSG_ENDPOINT}`;
-	const SOCKET_URL = import.meta.env.VITE_API_SOCKET; // Define the Socket.IO URL
+	const chatApi = useMemo(() => new ChatApi(import.meta.env.VITE_API_URL, user), [user]);
 
 	const [messages, setMessages] = useState<ChatMessage[]>([]);
-	const [socket, setSocket] = useState<Socket | null>(null);
+	const [, setSocket] = useState<ReturnType<typeof chatApi.streamMessages> | null>(null);
 
-	// Initialize the Socket.IO connection
-	const initializeSocket = () => {
-		const newSocket = io(SOCKET_URL);
-		setSocket(newSocket);
-
-		newSocket.on("connect", () => {
-			console.log("Connected to message stream through socket");
+	const initMessageStream = () => {
+		const socketInstance = chatApi.streamMessages({
+			onMessage: (newMessage) => {
+				log.d("New message received via Socket.IO:", newMessage);
+				setMessages((prevMessages) => [newMessage, ...prevMessages]);
+			},
 		});
 
-		newSocket.on("disconnect", () => {
-			console.log("Disconnected from message stream socket");
-		});
-
-		newSocket.on("newMessage", (newMessage: ChatMessage) => {
-			console.log("New message received via Socket.IO:", newMessage);
-			setMessages((prevMessages) => [...prevMessages, newMessage]);
-		});
-
-		return newSocket;
+		setSocket(socketInstance);
+		return socketInstance;
 	};
 
-	// Fetch messages from the API (for initial load)
 	const fetchMessages = async () => {
 		try {
-			console.debug("Environment:", import.meta.env, import.meta.env.DEV);
-			console.log(`Fetching messages from ${API}`);
-
-			const response = await fetch(API);
-			const data = await response.json();
-
-			if (!isEqual(messages, data)) {
-				setMessages(data);
-			}
+			const data = await chatApi.getAllMessages();
+			setMessages((prevMessages) => (isEqual(prevMessages, data) ? prevMessages : data));
 		} catch (error) {
-			console.error("Error fetching messages:", error);
+			log.e("Error fetching messages:", error);
 		}
 	};
 
-	// Send a new message via POST request
-	const sendMessage = async (message: string) => {
-		if (!message.trim()) return;
-
-		const newMessage: Omit<ChatMessage, "_id" | "timestamp"> = {
-			user,
-			message,
-		};
-
+	const sendMessage = async (message: string, onSent: () => void = () => {}) => {
 		try {
-			const response = await fetch(API, {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify(newMessage),
-			});
-
-			if (!response.ok) {
-				throw new Error("Network response was not ok");
-			}
+			await chatApi.sendMessage(message, onSent);
 		} catch (error) {
-			console.error("Error sending message:", error);
+			log.e("Error sending message:", error);
 		}
 	};
 
-	// Handle side effects
-	useEffect(() => {
+	useMountEffect(() => {
 		if (opt.disableFetch) return;
 
-		const socketInstance = initializeSocket();
+		const socketInstance = initMessageStream();
 		fetchMessages();
 
 		return () => {
 			socketInstance.disconnect();
 			setSocket(null);
 		};
-	}, [opt.disableFetch, SOCKET_URL]);
+	}, [opt.disableFetch]);
 
 	return { messages, sendMessage };
 }

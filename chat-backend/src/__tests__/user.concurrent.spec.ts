@@ -1,7 +1,7 @@
 import request from 'supertest';
-import ChatUser from '@Models/user';
+import ChatUser from '@Model/user';
 import server from '@/index';
-import type { ChatUserSchema } from '@Types';
+import type { ChatUserSchema } from '@Interface/schemas';
 import type { ChatServer } from '@/server';
 
 describe('USER ~ Concurrent Requests', () => {

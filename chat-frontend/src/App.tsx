@@ -1,15 +1,15 @@
 import './App.css'
-import ChatRoom from './chat/components/ChatRoom'
+import ChatRoom from './components/ChatRoom'
 import { UserProvider } from './providers/UserProvider'
 
 function App() {
 
   return (
-    <div className="App">
+    <article className="App size-full">
       <UserProvider>
         <ChatRoom />
       </UserProvider>
-    </div>
+    </article>
   )
 }
 
