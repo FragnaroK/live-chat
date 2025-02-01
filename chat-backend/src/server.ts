@@ -80,6 +80,9 @@ export class ChatServer {
     }
 
     private initServer(): void {
+        // Render extra setup: set trust proxy to true
+        this.app.set('trust proxy', true);
+
         // Setup Middlewares
         this.middlewares.forEach((middleware) => this.app.use(middleware));
 
