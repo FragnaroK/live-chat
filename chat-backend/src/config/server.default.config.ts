@@ -1,8 +1,9 @@
 import { LimiterConfig } from '@/interfaces/config';
+import getEnv from '@/utils/getEnv';
 import cors from 'cors';
 
-const DEFAULT_PORT = process.env.PORT ?? 5000;
-const DEFAULT_MONGO_URI = process.env.MONGO_URI ?? '';
+const DEFAULT_PORT = getEnv<number>(process.env.PORT, 5000);
+const DEFAULT_MONGO_URI = getEnv(process.env.MONGO_URI);
 
 const DEFAULT_LIMITER: LimiterConfig = {
     waitTime: 1000,

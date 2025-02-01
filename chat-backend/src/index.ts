@@ -1,13 +1,14 @@
 import { ChatServer } from './server';
 import dotenv from 'dotenv';
+import getEnv from './utils/getEnv';
 
 dotenv.config({ path: ['.env', `.env.${process.env.NODE_ENV}`] });
 
 const server = new ChatServer({
-    port: process.env.PORT ?? 5000,
-    mongoURI: process.env.MONGO_URI ?? '',
+    port: getEnv(process.env.PORT),
+    mongoURI: getEnv(process.env.MONGO_URI),
     cors: {
-        origin: process.env.ORIGIN.split(',') ?? '',
+        origin: getEnv(process.env.ORIGIN).split(','),
     },
     options: {
         limiter: {

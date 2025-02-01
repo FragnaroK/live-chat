@@ -13,13 +13,15 @@ import cors from 'cors';
 import auth from '@Middleware/http/auth';
 import responseHelpers from '@Middleware/http/response';
 import deepMerge from '@Util/deepMerge';
+import getEnv from './utils/getEnv';
 
 export class ChatServer {
     private readonly mongoInstance: MongoConnection;
     private readonly middlewares;
-    private readonly log = process.env.LOGGING === 'true' ? Logger('internal', process.env.DEBUG === 'true', 'CHAT_SERVER') : undefined;
+    private readonly log =
+        getEnv(process.env.LOGGING) === 'true' ? Logger('internal', getEnv(process.env.DEBUG) === 'true', 'CHAT_SERVER') : undefined;
     private readonly loggerMiddleware =
-        process.env.LOGGING === 'true' ? [pinoHttp({ logger: Logger('middleware', process.env.DEBUG === 'true', 'API') })] : [];
+        getEnv(process.env.LOGGING) === 'true' ? [pinoHttp({ logger: Logger('middleware', getEnv(process.env.DEBUG) === 'true', 'API') })] : [];
 
     private serverInstance: HttpServer | null = null;
     private socketInstance: SocketIOServer | null = null;

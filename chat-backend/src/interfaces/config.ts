@@ -16,6 +16,6 @@ export interface LimiterConfig {
 export interface ServerConfig {
     port: number | string;
     mongoURI: string;
-    cors?: cors.CorsOptions;
-    options?: ServerConfigExtras;
+    cors: cors.CorsOptions;
+    options: ServerConfigExtras;
 }

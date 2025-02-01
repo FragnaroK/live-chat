@@ -6,17 +6,20 @@ import type { ServerConfig } from '@/interfaces/config';
 import { Namespace } from 'socket.io';
 import ChatSocket from '@/services/socket';
 import Logger from '@Util/logger';
+import getEnv from '@/utils/getEnv';
 
 export default function messageRoutes(config: ServerConfig, socketNamespace: Namespace) {
     const router = Router();
-    const socketLogger = process.env.LOGGING === 'true' ? Logger('internal', process.env.DEBUG === 'true', 'CHAT_STREAM') : undefined;
-    const { maxMessages, maxMessageLength } = config.limiter;
+    const socketLogger = getEnv<boolean>(process.env.LOGGING, false)
+        ? Logger('internal', getEnv<boolean>(process.env.DEBUG), 'CHAT_STREAM')
+        : undefined;
+    const { maxMessages, maxMessageLength } = config.options.limiter;
 
     // Rate Limiter Middleware
     const limiter = rateLimit({
-        windowMs: config.limiter.waitTime,
-        max: config.limiter.maxUserMessages,
-        message: `Too many messages, please try again in ${config.limiter.waitTime / 1000} seconds`,
+        windowMs: config.options?.limiter.waitTime,
+        max: config.options?.limiter.maxUserMessages,
+        message: `Too many messages, please try again in ${config.options?.limiter.waitTime / 1000} seconds`,
     });
 
     const socket = new ChatSocket(socketNamespace, socketLogger);

@@ -9,7 +9,7 @@ export default function userRoutes(config: ServerConfig) {
     router
         .route('/')
         .get(asyncHandler(UserController.getAllUsers))
-        .post(asyncHandler(UserController.createUser(config.limiter.maxUsernameLength)));
+        .post(asyncHandler(UserController.createUser(config.options.limiter.maxUsernameLength)));
 
     router.get('/:userId', asyncHandler(UserController.getUser));
 
