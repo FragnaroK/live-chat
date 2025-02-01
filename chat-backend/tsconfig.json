@@ -27,7 +27,7 @@
             "@Types/*": ["src/types/*"],
             "@Util/*": ["src/utils/*"],
             "@Interface/*": ["src/interfaces/*"],
-            "@Config": ["src/config/config.ts"],
+            "@Config": ["src/interfaces/config.ts"],
             "@Service/*": ["src/services/*"],
             "@Class/*": ["src/classes/*"],
             "@Middleware/*": ["src/middlewares/*"]

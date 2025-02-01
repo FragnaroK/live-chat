@@ -6,6 +6,8 @@ declare global {
             LOGGING: string;
             DEBUG: string;
             AUTH_BYPASS: string;
+            MONGO_URI: string;
+            ORIGIN: string;
         }
     }
 }

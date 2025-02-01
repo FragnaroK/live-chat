@@ -1,7 +1,7 @@
 import express from 'express';
 import messageRoutes from './message';
 import userRoutes from './user';
-import type { ServerConfig } from '@Config';
+import type { ServerConfig } from '@/interfaces/config';
 import { Server as SocketIOServer } from 'socket.io';
 
 export default function rootRoute(CONFIG: ServerConfig, root: string, io: SocketIOServer) {

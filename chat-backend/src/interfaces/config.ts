@@ -1,6 +1,8 @@
+import cors from 'cors';
 export interface ServerConfigExtras {
     logs?: boolean;
     serverless?: boolean;
+    limiter: LimiterConfig;
 }
 
 export interface LimiterConfig {
@@ -14,6 +16,6 @@ export interface LimiterConfig {
 export interface ServerConfig {
     port: number | string;
     mongoURI: string;
-    limiter: LimiterConfig;
+    cors?: cors.CorsOptions;
     options?: ServerConfigExtras;
 }

@@ -1,4 +1,4 @@
-import type { ServerConfig } from '@Config';
+import type { ServerConfig } from '@Interface/config';
 import swaggerUi from 'swagger-ui-express';
 import swaggerDocument from './apidoc.json';
 import pinoHttp from 'pino-http';
@@ -7,11 +7,12 @@ import express from 'express';
 import { Server as HttpServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
 import router from './routes';
-import constants from '@Util/constants';
+import DEFAULT_SERVER_SETTINGS from '@/config/server.default.config';
 import MongoConnection from './db/mongo/connection';
 import cors from 'cors';
 import auth from '@Middleware/http/auth';
 import responseHelpers from '@Middleware/http/response';
+import deepMerge from '@Util/deepMerge';
 
 export class ChatServer {
     private readonly mongoInstance: MongoConnection;
@@ -28,13 +29,13 @@ export class ChatServer {
 
     public isActive: boolean = false;
 
-    constructor(config: ServerConfig) {
-        const limiter = { ...constants.DEFAULT_LIMITER, ...config.limiter };
+    constructor(c: Partial<ServerConfig>) {
+        const config = deepMerge<ServerConfig>(DEFAULT_SERVER_SETTINGS, c);
         this.mongoInstance = new MongoConnection(config.mongoURI);
-        this.CONFIG = { ...config, limiter };
+        this.CONFIG = config;
         this.middlewares = [
             ...this.loggerMiddleware,
-            cors(constants.CORS_SETTINGS),
+            cors(config.cors),
             express.urlencoded({ extended: true }),
             express.json(),
             responseHelpers(this.log),
@@ -86,7 +87,7 @@ export class ChatServer {
         });
 
         this.socketInstance = new SocketIOServer(this.serverInstance, {
-            cors: constants.CORS_SETTINGS,
+            cors: this.CONFIG.cors,
         });
 
         // Setup routes

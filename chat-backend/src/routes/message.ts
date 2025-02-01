@@ -2,7 +2,7 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import asyncHandler from '@Util/asyncHandler';
 import ChatController from '@Controller/message';
-import type { ServerConfig } from '@Config';
+import type { ServerConfig } from '@/interfaces/config';
 import { Namespace } from 'socket.io';
 import ChatSocket from '@/services/socket';
 import Logger from '@Util/logger';
