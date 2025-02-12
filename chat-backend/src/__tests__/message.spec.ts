@@ -1,9 +1,9 @@
 import request from 'supertest';
 import ChatMessage from '@Model/message';
-import server from '@/index';
+import server from '@Server/index';
 import type { ChatMessageSchema } from '@Interface/schemas';
-import type { ChatServer } from '@/server';
-import { MissingValues } from '@/classes/error';
+import type { ChatServer } from '@Server';
+import { MissingValues } from '@Class/error';
 
 describe('Messages API', () => {
     const endpoint = '/chat/messages';

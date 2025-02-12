@@ -6,13 +6,19 @@
 	--input-size: 90px;
 }
 
+* {
+	/* Workaround for ghost scrollbar when modal shows up */
+	scrollbar-gutter: unset !important;
+}
+
 *:before,
 *:after {
 	font-family: "Font Awesome 6 Free";
 	font-weight: 900;
 }
 
-html {
+
+html, body {
 	overflow: hidden;
 }
 
@@ -109,55 +115,41 @@ label {
 	&:focus {
 		outline: none !important;
 	}
+} 
+
+.disableAnimations *,
+.disableAnimations *:hover,
+.disableAnimations *:hover svg,
+.disableAnimations *::after,
+.disableAnimations *::before {
+	transition: none !important;
+	animation: none !important;
 }
 
-input[type="checkbox"] {
-	position: relative;
+.rotate-icn-on-hover:hover > svg {
+	animation: rotate 5s normal both infinite linear;
+}
 
-	&:after,
-	&:before {
-		content: "";
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		width: var(--size);
-		height: var(--size);
-		border-radius: 2.5px;
-		transform: translate(-50%, -50%);
-		background-color: var(--color);
-	}
-
-	&:before {
-		--size: 110%;
-		--color: oklch(var(--b1));
-	}
-
-	&:checked:after {
-		--size: 90%;
-		--color: transparent;
-		content: "\f00c";
-		font-size: x-small;
-		color: oklch(var(--a));
+@keyframes rotate {
+	to {
+		transform: rotate(360deg);
 	}
 }
 
 @keyframes fadeIn {
-	0% {
+	from {
 		opacity: 0;
 	}
-	100% {
+	to {
 		opacity: 1;
 	}
 }
 
 @keyframes grow-bubble {
-	0% {
+	from {
 		transform: scaleX(0.1);
 	}
-	100% {
+	to {
 		transform: scaleX(1);
 	}
 }

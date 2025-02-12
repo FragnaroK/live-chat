@@ -1,5 +1,5 @@
 import { Log } from '@Util/logger';
-import { MiddlewareFunction } from '@/interfaces/middleware';
+import { MiddlewareFunction } from '@Interface/middleware';
 
 export default function responseHelpers(logger?: Log): MiddlewareFunction {
     return (req, resp, next) => {

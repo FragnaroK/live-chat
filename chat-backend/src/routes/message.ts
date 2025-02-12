@@ -2,11 +2,11 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import asyncHandler from '@Util/asyncHandler';
 import ChatController from '@Controller/message';
-import type { ServerConfig } from '@/interfaces/config';
+import type { ServerConfig } from '@Interface/config';
 import { Namespace } from 'socket.io';
-import ChatSocket from '@/services/socket';
+import ChatSocket from '@Service/socket';
 import Logger from '@Util/logger';
-import getEnv from '@/utils/getEnv';
+import getEnv from '@Util/getEnv';
 
 export default function messageRoutes(config: ServerConfig, socketNamespace: Namespace) {
     const router = Router();

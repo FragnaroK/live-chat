@@ -23,44 +23,47 @@ const compat = new FlatCompat({
 });
 
 export default [{
-    ignores: ["node_modules/**/*"],
-}, ...compat.extends("prettier"), {
-
-    ...love,
-
-    files: ["src/**/*.ts", "src/**/*.js", "src/**/*.tsx", "src/**/*.jsx", "__tests__/**/*.ts"],
-
-    plugins: {
-        jest,
-        prettier,
-        "@typescript-eslint": typescriptEslintPlugin
+        ignores: ["node_modules/**/*"],
     },
+    ...compat.extends("prettier"),
+    {
 
-    languageOptions: {
-        parser: typescriptParser,
-        globals: {
-            ...globals.node,
-            ...jest.environments.globals.globals,
+        ...love,
+
+        files: ["src/**/*.ts", "src/**/*.js", "src/**/*.tsx", "src/**/*.jsx", "__tests__/**/*.ts"],
+
+        plugins: {
+            jest,
+            prettier,
+            "@typescript-eslint": typescriptEslintPlugin
         },
 
-        ecmaVersion: "latest",
-        sourceType: "module",
-    },
+        languageOptions: {
+            parser: typescriptParser,
+            globals: {
+                ...globals.node,
+                ...jest.environments.globals.globals,
+            },
 
-    rules: {
-        "@typescript-eslint/explicit-function-return-type": "off",
-        "@typescript-eslint/strict-boolean-expressions": "off",
-        "@typescript-eslint/no-extraneous-class": "warn",
-        "@typescript-eslint/unbound-method": "off",
+            ecmaVersion: "latest",
+            sourceType: "module",
+        },
 
-        "prettier/prettier": ["error", {
-            "semi": true,
-            "printWidth": 150,
-            "tabWidth": 4,
-            "singleQuote": true,
-            "bracketSpacing": true,
-            "trailingComma": "all",
-            "arrowParens": "always"
-        }],
-    },
-}];
+        rules: {
+            "@typescript-eslint/explicit-function-return-type": "off",
+            "@typescript-eslint/strict-boolean-expressions": "off",
+            "@typescript-eslint/no-extraneous-class": "warn",
+            "@typescript-eslint/unbound-method": "off",
+
+            "prettier/prettier": ["error", {
+                "semi": true,
+                "printWidth": 150,
+                "tabWidth": 4,
+                "singleQuote": true,
+                "bracketSpacing": true,
+                "trailingComma": "all",
+                "arrowParens": "always"
+            }],
+        },
+    }
+];

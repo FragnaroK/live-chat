@@ -4,7 +4,6 @@
 
 
 	.chat-header > span {
-			opacity: 0;
 			color: var(--user-color);
 			font-weight: 600;
 			animation: fadeIn 1s var(--initial-delay) ease-in-out both;
@@ -23,7 +22,6 @@
 
 	.chat-bubble {
 		position: relative;
-		opacity: 0;
 		box-shadow: 0px 0px 10px 1px rgba(0, 0, 0, 0.2);
 
 		animation-name: fadeIn;
@@ -33,7 +31,6 @@
 		animation-fill-mode: both; 
 
 		& > section {
-			opacity: 0;
 			word-break: break-word;
 			animation: fadeIn 1s calc(var(--initial-delay) + 1s) ease-in-out both;
 		}

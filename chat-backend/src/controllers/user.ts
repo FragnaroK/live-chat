@@ -1,6 +1,6 @@
-import ChatUtil from '@/classes/chatUtil';
-import { ApplicationError, InvalidUserName, MissingValues, NotFoundError } from '@/classes/error';
-import { AsyncControllerFunction } from '@/interfaces/controller';
+import ChatUtil from '@Class/chatUtil';
+import { ApplicationError, InvalidUserName, MissingValues, NotFoundError } from '@Class/error';
+import { AsyncControllerFunction } from '@Interface/controller';
 import type { IChatUserRequest } from '@Interface/request';
 import type { ChatUserSchema } from '@Interface/schemas';
 import ChatUser from '@Model/user';

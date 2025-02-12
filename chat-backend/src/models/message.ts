@@ -1,7 +1,6 @@
 import { Schema, model, type Document } from 'mongoose';
-import type { ChatMessageSchema, ChatUserSchema } from '@Interface/schemas';
-import formatDate from '@Util/formatDate';
-import ChatUser from './user';
+import type { ChatMessageSchema } from '@Interface/schemas';
+import ChatUser from '@Model/user';
 
 interface IChatMessage extends Document, ChatMessageSchema {}
 

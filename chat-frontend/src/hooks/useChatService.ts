@@ -1,20 +1,27 @@
-import { useMemo, useState } from "react";
-import { ChatMessage, ChatUser } from "../types";
-import ChatApi from "../services/ChatApi";
-import { isEqual } from "../utils/isEqual";
-import useMountEffect from "./useMountEffect";
+import { useEffect, useMemo, useState } from "react";
+import { ChatMessage, ChatUser } from "@Types/common";
+import ChatApi from "@Service/ChatApi";
+import { isEqual } from "@Util/isEqual";
 import Logger from "node-logger-web";
+import AppError, { ErrorCode } from "@Class/error";
 
 interface ChatServiceOptions {
 	disableFetch?: boolean;
 }
 
-const log = new Logger("Hook<useChatService>", import.meta.env.DEV);
+interface ChatServiceReturn {
+	messages: ChatMessage[];
+	isServerUp: boolean;
+	sendMessage: (message: string, onSent: () => void) => Promise<void>;
+}
 
-export default function useChatService(user: ChatUser, opt: ChatServiceOptions = {}) {
+const log = new Logger("Hook<useChatService>", import.meta.env.VITE_LOGGING === "true");
+
+export default function useChatService(user: ChatUser, opt: ChatServiceOptions = {}): ChatServiceReturn {
 	const chatApi = useMemo(() => new ChatApi(import.meta.env.VITE_API_URL, user), [user]);
 
 	const [messages, setMessages] = useState<ChatMessage[]>([]);
+	const [isServerUp, setIsServerUp] = useState(false);
 	const [, setSocket] = useState<ReturnType<typeof chatApi.streamMessages> | null>(null);
 
 	const initMessageStream = () => {
@@ -32,21 +39,27 @@ export default function useChatService(user: ChatUser, opt: ChatServiceOptions =
 	const fetchMessages = async () => {
 		try {
 			const data = await chatApi.getAllMessages();
+			setIsServerUp(true);
+			log.d("Messages retrieved:", data);
 			setMessages((prevMessages) => (isEqual(prevMessages, data) ? prevMessages : data));
 		} catch (error) {
-			log.e("Error fetching messages:", error);
+			throw new AppError(ErrorCode.APP_ERROR, "Could not fetch messages", {
+				data: error,
+				logger: log,
+			});
 		}
 	};
 
 	const sendMessage = async (message: string, onSent: () => void = () => {}) => {
-		try {
-			await chatApi.sendMessage(message, onSent);
-		} catch (error) {
-			log.e("Error sending message:", error);
-		}
+		await chatApi.sendMessage(message, onSent).catch((error) => {
+			throw new AppError(ErrorCode.APP_ERROR, "Could not send message", {
+				data: error,
+				logger: log,
+			});
+		});
 	};
 
-	useMountEffect(() => {
+	useEffect(() => {
 		if (opt.disableFetch) return;
 
 		const socketInstance = initMessageStream();
@@ -58,5 +71,5 @@ export default function useChatService(user: ChatUser, opt: ChatServiceOptions =
 		};
 	}, [opt.disableFetch]);
 
-	return { messages, sendMessage };
+	return { messages, sendMessage, isServerUp };
 }

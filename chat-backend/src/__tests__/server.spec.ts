@@ -1,6 +1,6 @@
 import request from 'supertest';
-import server from '@/index';
-import type { ChatServer } from '@/server';
+import server from '@Server/index';
+import type { ChatServer } from '@Server';
 
 describe('Server', () => {
     let app: ChatServer;

@@ -6,14 +6,14 @@ import Logger from '@Util/logger';
 import express from 'express';
 import { Server as HttpServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
-import router from './routes';
-import DEFAULT_SERVER_SETTINGS from '@/config/server.default.config';
-import MongoConnection from './db/mongo/connection';
+import router from '@Routes';
+import DEFAULT_SERVER_SETTINGS from '@Config/server.default.config';
+import MongoConnection from '@Server/db/mongo/connection';
 import cors from 'cors';
 import auth from '@Middleware/http/auth';
 import responseHelpers from '@Middleware/http/response';
 import deepMerge from '@Util/deepMerge';
-import getEnv from './utils/getEnv';
+import getEnv from '@Util/getEnv';
 
 export class ChatServer {
     private readonly mongoInstance: MongoConnection;

@@ -1,15 +1,19 @@
 import { io } from "socket.io-client";
-import { ChatMessage, ChatUser } from "../types";
+import { ChatMessage, ChatUser } from "@Types/common";
 import Logger from "node-logger-web";
+import AppError, { ErrorCode } from "@Class/error";
+
+type QueryMethod = "GET" | "POST";
 
 interface IStreamMessagesEvents {
 	onMessage: (message: ChatMessage) => void;
 }
 
-const log = new Logger('Class<ChatApi>', import.meta.env.DEV);
+const log = new Logger("Class<ChatApi>", import.meta.env.VITE_LOGGING === 'true');
 
 export default class ChatApi {
 	private readonly endpoint = {
+		root: "chat",
 		chat: {
 			users: "chat/users",
 			messages: "chat/messages",
@@ -18,13 +22,13 @@ export default class ChatApi {
 
 	constructor(public readonly url: string, public user?: ChatUser | null) {}
 
-	private readonly queryOptions = (method: string, body?: BodyInit, userId?: string): RequestInit => {
+	private readonly queryOptions = (method: QueryMethod, body?: BodyInit, userId?: string): RequestInit => {
 		const headers: HeadersInit = { "x-user-id": this.user?.userId ?? userId ?? "" };
-	
+
 		if (method === "GET") {
 			return { headers };
 		}
-	
+
 		if (method === "POST" && body) {
 			return {
 				method,
@@ -32,14 +36,32 @@ export default class ChatApi {
 				body,
 			};
 		}
-	
+
 		return { method, headers };
 	};
-	
 
-	private readonly query = (uri: string, method: string, data?: string, userId?: string): Promise<Response> => {
-		log.d(`Request to ${uri}`, method, this.queryOptions(method, data, userId))
-		return fetch(uri, this.queryOptions(method, data, userId))
+	private readonly query = async (
+		uri: string,
+		method: QueryMethod,
+		data?: string,
+		userId?: string
+	): Promise<Response> => {
+		try {
+			const queryParams = this.queryOptions(method, data, userId);
+			const response = await fetch(uri, queryParams);
+			log.d(`Request to ${uri}`, method, queryParams);
+			if (!response.ok)
+				throw new AppError(ErrorCode.REQUEST_ERROR, "Request response was not ok", {
+					data: { response, queryParams },
+					logger: log,
+				});
+			return response;
+		} catch (error) {
+			throw new AppError(ErrorCode.REQUEST_ERROR, `Request to ${uri} failed`, {
+				data: error,
+				logger: log,
+			});
+		}
 	};
 
 	getAllMessages = async () => {
@@ -49,7 +71,10 @@ export default class ChatApi {
 			const response = await this.query(queryURL, "GET");
 			return await response.json();
 		} catch (error) {
-			log.e("Error fetching messages:", error);
+			throw new AppError(ErrorCode.API_ERROR, "Could not fetch messages", {
+				data: error,
+				logger: log,
+			});
 		}
 	};
 
@@ -63,62 +88,79 @@ export default class ChatApi {
 		};
 
 		try {
-			const response = await this.query(url, "POST", JSON.stringify(newMessage));
-			if (!response.ok) throw new Error("Network response was not ok"); else onSent();
+			await this.query(url, "POST", JSON.stringify(newMessage));
+			onSent();
 		} catch (error) {
-			log.e("Error sending message:", error);
+			throw new AppError(ErrorCode.API_ERROR, "Error sending message", {
+				data: error,
+				logger: log,
+			});
 		}
 	};
 
 	streamMessages({ onMessage }: IStreamMessagesEvents) {
-		if (!this.user) throw new Error("User not available");
+		try {
+			if (!this.user) {
+				throw new AppError(ErrorCode.MISSING_VALUE, "User not available", {
+					logger: log,
+				});
+			}
 
-		const socketURL = `${this.url}/${this.endpoint.chat.messages}`;
-		const socket = io(socketURL, { query: { userId: this.user.userId } });
+			const socketURL = `${this.url}/${this.endpoint.chat.messages}`;
+			const socket = io(socketURL, { query: { userId: this.user.userId } });
 
-		socket.on("connect", () => {
-			log.d("Connected to message stream through socket");
-		});
+			socket.on("connect", () => {
+				log.d("Connected to message stream through socket");
+			});
 
-		socket.on("disconnect", () => {
-			log.d("Disconnected from message stream socket");
-		});
+			socket.on("disconnect", () => {
+				log.d("Disconnected from message stream socket");
+			});
 
-		socket.on("newMessage", (newMessage: ChatMessage) => {
-			onMessage(newMessage);
-		});
+			socket.on("newMessage", (newMessage: ChatMessage) => {
+				onMessage(newMessage);
+			});
 
-		return socket;
+			return socket;
+		} catch (error) {
+			throw new AppError(ErrorCode.API_ERROR, "Could not connect to socket", {
+				data: error,
+				logger: log,
+			});
+		}
 	}
 
-	fetchUser = async (userId: string): Promise<ChatUser | null> => {
+	fetchUser = async (userId: string): Promise<ChatUser> => {
 		try {
 			const queryURL = `${this.url}/${this.endpoint.chat.users}/${userId}`;
 			log.d(`Fetching user from ${queryURL}`);
-
 			const response = await this.query(queryURL, "GET", undefined, userId);
-			if (!response.ok) throw new Error("Network response was not ok");
-
 			return await response.json();
 		} catch (error) {
-			log.e("Error fetching user:", error);
-			throw new Error("Error fetching user");
+			throw new AppError(ErrorCode.API_ERROR, "Could not fetch user", {
+				data: error,
+				logger: log,
+			});
 		}
 	};
 
-	createUser = async (username: string, color: string): Promise<ChatUser | undefined | null> => {
-		if (!username || !color) return;
+	createUser = async (username: string, color: string): Promise<ChatUser> => {
+		if (!username || !color)
+			throw new AppError(ErrorCode.MISSING_VALUE, "Username or color is missing", { logger: log });
 
 		const queryURL = `${this.url}/${this.endpoint.chat.users}`;
 		const newUser = { username, color };
 
+		log.d("Creating user: ", newUser);
+
 		try {
 			const response = await this.query(queryURL, "POST", JSON.stringify(newUser));
-			if (!response.ok) throw new Error("Network response was not ok");
-
 			return await response.json();
 		} catch (error) {
-			log.e("Error creating user:", error);
+			throw new AppError(ErrorCode.API_ERROR, "Could not create user", {
+				data: error,
+				logger: log,
+			});
 		}
 	};
 }

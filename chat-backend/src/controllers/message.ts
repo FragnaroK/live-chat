@@ -1,9 +1,9 @@
 import ChatMessage from '@Model/message';
 import type { IChatMessageRequest } from '@Interface/request';
 import { Namespace } from 'socket.io';
-import { ApplicationError, MissingValues } from '@/classes/error';
-import { AsyncControllerFunction } from '@/interfaces/controller';
-import ChatUtil from '@/classes/chatUtil';
+import { ApplicationError, MissingValues } from '@Class/error';
+import { AsyncControllerFunction } from '@Interface/controller';
+import ChatUtil from '@Class/chatUtil';
 /**
  * Fetches messages from the database, limited by the maxMessages parameter.
  */

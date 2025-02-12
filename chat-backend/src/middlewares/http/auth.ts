@@ -1,8 +1,8 @@
 import ChatUser from '@Model/user';
 import { Log } from '@Util/logger';
-import { IServerRequest } from '@/interfaces/request';
-import { ApplicationError, AuthenticationMissingError, NotFoundError } from '../../classes/error';
-import { MiddlewareFunction } from '@/interfaces/middleware';
+import { IServerRequest } from '@Interface/request';
+import { ApplicationError, AuthenticationMissingError, NotFoundError } from '@Class/error';
+import { MiddlewareFunction } from '@Interface/middleware';
 
 export default function auth(logger?: Log): MiddlewareFunction<IServerRequest> {
     return (req, res, next) => {

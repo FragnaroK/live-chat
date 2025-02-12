@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { ServerConfig } from '@/interfaces/config';
+import type { ServerConfig } from '@Interface/config';
 import asyncHandler from '@Util/asyncHandler';
 import UserController from '@Controller/user';
 

@@ -1,7 +1,6 @@
 import ChatUser from '@Model/user';
 import { ChatUserSchema } from '@Interface/schemas';
 import ChatMessage from '@Model/message';
-import formatDate from '@Util/formatDate';
 import createDOMPurify from 'dompurify';
 import { JSDOM } from 'jsdom';
 

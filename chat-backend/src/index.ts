@@ -1,6 +1,6 @@
-import { ChatServer } from './server';
+import { ChatServer } from '@Server';
 import dotenv from 'dotenv';
-import getEnv from './utils/getEnv';
+import getEnv from '@Util/getEnv';
 
 dotenv.config({ path: ['.env', `.env.${process.env.NODE_ENV}`] });
 

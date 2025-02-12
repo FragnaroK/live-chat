@@ -1,4 +1,4 @@
-import auth from '@/middlewares/socket/auth';
+import auth from '@Middleware/socket/auth';
 import { Log } from '@Util/logger';
 import { IChatUser } from '@Model/user';
 import { Server as SocketIOServer, Socket, Namespace } from 'socket.io';

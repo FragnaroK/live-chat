@@ -20,17 +20,19 @@
             }
         ],
         "paths": {
-            "@/*": ["src/*"],
+            "@Server": ["src/server.ts"],
+            "@Server/*": ["src/*"],
             "@Model/*": ["src/models/*"],
             "@Controller/*": ["src/controllers/*"],
+            "@Routes": ["src/routes/index.ts"],
             "@Route/*": ["src/routes/*"],
             "@Types/*": ["src/types/*"],
             "@Util/*": ["src/utils/*"],
             "@Interface/*": ["src/interfaces/*"],
-            "@Config": ["src/interfaces/config.ts"],
             "@Service/*": ["src/services/*"],
             "@Class/*": ["src/classes/*"],
-            "@Middleware/*": ["src/middlewares/*"]
+            "@Middleware/*": ["src/middlewares/*"],
+            "@Config/*": ["src/config/*"]
         }
     },
 

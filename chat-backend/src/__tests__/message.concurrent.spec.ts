@@ -1,8 +1,8 @@
 import request from 'supertest';
 import ChatMessage from '@Model/message';
-import server from '@/index';
+import server from '@Server/index';
 import type { ChatMessageSchema } from '@Interface/schemas';
-import type { ChatServer } from '@/server';
+import type { ChatServer } from '@Server';
 
 describe('MESSAGES - Concurrent Requests', () => {
     const endpoint = '/chat/messages';

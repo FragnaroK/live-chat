@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import Logger from '@Util/logger';
-import getEnv from '@/utils/getEnv';
+import getEnv from '@Util/getEnv';
 
 /**
  * Mongoose Connection Helper

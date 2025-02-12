@@ -1,9 +1,9 @@
 import request from 'supertest';
-import server from '@/index';
+import server from '@Server/index';
 import type { ChatUserSchema } from '@Interface/schemas';
 import ChatUser from '@Model/user';
-import type { ChatServer } from '@/server';
-import { MissingValues, NotFoundError } from '@/classes/error';
+import type { ChatServer } from '@Server';
+import { MissingValues, NotFoundError } from '@Class/error';
 
 describe('Users API', () => {
     let serverInstance: ChatServer;

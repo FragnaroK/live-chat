@@ -1,5 +1,5 @@
-import { LimiterConfig } from '@/interfaces/config';
-import getEnv from '@/utils/getEnv';
+import { LimiterConfig } from '@Interface/config';
+import getEnv from '@Util/getEnv';
 import cors from 'cors';
 
 const DEFAULT_PORT = getEnv<number>(process.env.PORT, 5000);
@@ -14,7 +14,6 @@ const DEFAULT_LIMITER: LimiterConfig = {
 };
 
 const DEFAULT_CORS_SETTINGS: cors.CorsOptions | cors.CorsOptionsDelegate<cors.CorsRequest> = {
-    origin: ['http://192.168.0.242:5173'],
     methods: ['GET', 'POST'],
 };
 

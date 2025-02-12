@@ -1,7 +1,6 @@
+import { ChatMessage } from "@Types/common";
+
 // Util function that compares an array of ChatMessage objects and returns true if they are equal, false otherwise
-
-import { ChatMessage } from "../types";
-
 export const isEqual = (a: ChatMessage[], b: ChatMessage[]): boolean => {
     if (a.length !== b.length) return false;
 

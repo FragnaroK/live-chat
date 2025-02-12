@@ -1,0 +1,84 @@
+.chat-history {
+	overflow-y: auto;
+	padding-top: 20px;
+	padding-bottom: calc(var(--input-size) + 30px);
+	padding-left: 5px;
+	padding-right: 5px;
+	height: 100%;
+
+	&,
+	& > main {
+		display: flex;
+		flex-direction: column-reverse;
+	}
+
+	& > main > .chat:first-child {
+		animation: newMessageTransition 2s 1 linear normal both, fadeIn 1s 0.1s 1 ease-in-out normal both;
+	}
+
+	&:after,
+	&:before {
+		content: "";
+		position: fixed;
+		left: 0;
+		bottom: 0;
+		width: 100%;
+		pointer-events: none;
+	}
+
+	&::after {
+		height: var(--input-size);
+		z-index: 2;
+		background-image: linear-gradient(to top, oklch(var(--b3)), transparent);
+	}
+
+	&::before {
+		height: calc(var(--input-size) + 15px);
+		z-index: 1;
+		background-image: linear-gradient(to top, oklch(var(--b3)) 50%, transparent);
+	}
+
+	input[type="checkbox"] {
+		position: relative;
+
+		&:after,
+		&:before {
+			content: "";
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			width: var(--size);
+			height: var(--size);
+			border-radius: 2.5px;
+			transform: translate(-50%, -50%);
+			background-color: var(--color);
+		}
+
+		&:before {
+			--size: 110%;
+			--color: oklch(var(--b1));
+		}
+
+		&:checked:after {
+			--size: 90%;
+			--color: transparent;
+			content: "\f00c";
+			font-size: xx-small;
+			color: oklch(var(--a));
+		}
+	}
+
+	#btn-scrollreset {
+		position: fixed;
+		left: 50%;
+		bottom: var(--input-size);
+		translate: -50% 0;
+
+		&.opacity-0 {
+			pointer-events: none;
+		}
+	}
+}
