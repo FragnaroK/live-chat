@@ -1,0 +1,109 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Backend server",
+			"type": "shell",
+			"command": "pnpm dev",
+			"icon": {
+				"color": "terminal.ansiCyan",
+				"id": "server"
+			},
+			"options": {
+				"cwd": "${workspaceFolder}/chat-backend"
+			},
+			"problemMatcher": [],
+			"presentation": {
+				"group": "server"
+			}
+		},
+		{
+			"label": "Frontend server",
+			"type": "shell",
+			"command": "pnpm dev",
+			"icon": {
+				"color": "terminal.ansiBlue",
+				"id": "vm"
+			},
+			"options": {
+				"cwd": "${workspaceFolder}/chat-frontend"
+			},
+			"problemMatcher": [],
+			"presentation": {
+				"group": "server"
+			}
+		},
+		{
+			"label": "Backend CMD",
+			"type": "shell",
+			"command": "clear && zsh",
+			"icon": {
+				"color": "terminal.ansiWhite",
+				"id": "terminal"
+			},
+			"options": {
+				"cwd": "${workspaceFolder}/chat-backend"
+			},
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"echo": true,
+				"showReuseMessage": false,
+				"clear": false,
+				"group": "terminal"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "Frontend CMD",
+			"type": "shell",
+			"command": "clear && zsh",
+			"icon": {
+				"color": "terminal.ansiWhite",
+				"id": "terminal"
+			},
+			"options": {
+				"cwd": "${workspaceFolder}/chat-frontend"
+			},
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"echo": true,
+				"showReuseMessage": false,
+				"clear": false,
+				"group": "terminal"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "RUN - Chat terminal instances",
+			"type": "shell",
+			"dependsOn": [
+				"Backend CMD",
+				"Frontend CMD"
+			],
+			"problemMatcher": [],
+			"icon": {
+				"color": "terminal.ansiRed",
+				"id": "run-all"
+			}
+		},
+		{
+			"label": "RUN - Chat servers",
+			"type": "shell",
+			"dependsOn": [
+				"Backend server",
+				"Frontend server"
+			],
+			"problemMatcher": [],
+			"icon": {
+				"color": "terminal.ansiRed",
+				"id": "run-all"
+			},
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared"
+			}
+		}
+	]
+}
