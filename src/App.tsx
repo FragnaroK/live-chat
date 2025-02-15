@@ -7,7 +7,7 @@ function App() {
   const { settings: { disableAnimations } } = useSettingsProvider();
   return (
     <article className={classNames("App size-full", disableAnimations.value ? 'disableAnimations' : '')}>
-      <ChatRoom />
+        <ChatRoom />
     </article>
   )
 }

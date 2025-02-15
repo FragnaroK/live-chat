@@ -9,7 +9,7 @@ import useSettingsProvider from '@Hook/useSettingsProvider';
 import Strings from '@Const/strings';
 import useKeyboard from '@Hook/useKeyboard';
 import wait from '@Util/wait';
-import AppError, { ErrorCode, ExtendedError } from '@Class/error';
+import AppError, { ErrorCode, ExtendedError } from '@App/classes/Error';
 
 const log = new Logger('Component<ChatInput>', import.meta.env.VITE_LOGGING === 'true')
 
@@ -20,6 +20,10 @@ const ChatInput: FC<DefaultProps> = ({ user }) => {
     const [isLoading, setIsLoading] = useState(false);
     const inputRef = useRef<HTMLTextAreaElement>(null)
 
+    const onMessageSent = () => {
+        wait.sync(250, () => { setIsLoading(false) })
+    }
+
     const onSend = async () => {
         try {
             if (!inputRef.current) return;
@@ -28,10 +32,12 @@ const ChatInput: FC<DefaultProps> = ({ user }) => {
                 throw new AppError(ErrorCode.MISSING_VALUE, "Message field is empty", { logger: log });
             };
 
-            log.d("Input send button clicked!", inputRef.current.value);
-            setIsLoading(true)
-            sendMessage(inputRef.current.value, () => { wait.sync(250, () => { setIsLoading(false) }) })
+            const message = inputRef.current.value;
             inputRef.current.value = '';
+
+            log.d("Input send button clicked!", message);
+            setIsLoading(true)
+            sendMessage(message, onMessageSent)
         } catch (error) {
             setIsLoading(false);
             log.e("Could not send message \n", error);

@@ -1,7 +1,8 @@
 import { io } from "socket.io-client";
 import { ChatMessage, ChatUser } from "@Types/common";
 import Logger from "node-logger-web";
-import AppError, { ErrorCode } from "@Class/error";
+import AppError, { ErrorCode, ErrorType } from "@App/classes/Error";
+import getEnv from "@Util/getEnv";
 
 type QueryMethod = "GET" | "POST";
 
@@ -9,7 +10,7 @@ interface IStreamMessagesEvents {
 	onMessage: (message: ChatMessage) => void;
 }
 
-const log = new Logger("Class<ChatApi>", import.meta.env.VITE_LOGGING === 'true');
+const log = new Logger("Class<ChatApi>", getEnv("LOGGING", import.meta.env.VITE_LOGGING) === "true");
 
 export default class ChatApi {
 	private readonly endpoint = {
@@ -50,13 +51,39 @@ export default class ChatApi {
 			const queryParams = this.queryOptions(method, data, userId);
 			const response = await fetch(uri, queryParams);
 			log.d(`Request to ${uri}`, method, queryParams);
-			if (!response.ok)
-				throw new AppError(ErrorCode.REQUEST_ERROR, "Request response was not ok", {
-					data: { response, queryParams },
+
+			// Check if the response is undefined (possible CORS issue)
+			if (!response) {
+				throw new AppError(ErrorCode.REQUEST_ERROR, "CORS error: No response received", {
+					data: { uri, method, queryParams },
+					logger: log,
+					type: ErrorType.CORS
+				});
+			}
+
+			if (!response.ok) {
+				const status = response.status;
+				const errorType = response.statusText || "Unknown Error";
+
+				throw new AppError(ErrorCode.REQUEST_ERROR, `Request failed with status ${status} (${errorType})`, {
+					data: { status, response, queryParams },
 					logger: log,
 				});
+			}
+
 			return response;
 		} catch (error) {
+			// Check for a CORS-related error (fetch may throw a TypeError)
+			if (error instanceof TypeError && error.message.includes("fetch")) {
+				log.e("CORS ERROR", { error, uri });
+
+				throw new AppError(ErrorCode.REQUEST_ERROR, `CORS error: Could not fetch ${uri}`, {
+					data: error,
+					logger: log,
+					type: ErrorType.CORS
+				});
+			}
+
 			throw new AppError(ErrorCode.REQUEST_ERROR, `Request to ${uri} failed`, {
 				data: error,
 				logger: log,
@@ -91,7 +118,7 @@ export default class ChatApi {
 			await this.query(url, "POST", JSON.stringify(newMessage));
 			onSent();
 		} catch (error) {
-			throw new AppError(ErrorCode.API_ERROR, "Error sending message", {
+			throw new AppError(ErrorCode.API_ERROR, "Could not send message", {
 				data: error,
 				logger: log,
 			});

@@ -4,7 +4,7 @@ import ChatSkeleton from "@Component/common/ChatSkeleton";
 import { DelayedWarningAlert } from '@Component/common/DelayedWarningAlert';
 import Strings from "@Const/strings";
 import { UserActionType } from "@Const/user";
-import AppError, { ErrorCode } from "@Class/error";
+import AppError, { ErrorCode } from "@App/classes/Error";
 
 interface SignInDialogProps {
   createUser: (username: string) => void;
@@ -31,7 +31,7 @@ const SignInDialog: FC<SignInDialogProps> = ({ createUser, isChecking, state }) 
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const onConfirmation = () => {
-    if (!inputRef.current) return;
+    if (!inputRef.current || inputRef?.current?.value?.trim() === '') return;
     const username = inputRef.current.value;
 
     if (username.trim() === "") {
@@ -62,7 +62,7 @@ const SignInDialog: FC<SignInDialogProps> = ({ createUser, isChecking, state }) 
 
               {isChecking && <DelayedWarningAlert text={Strings.Warnings.SERVER_DELAY} />}
 
-              <button className="btn" onClick={onConfirmation} disabled={isChecking || inputRef?.current?.value?.trim() === ''}>
+              <button className="btn" onClick={onConfirmation} disabled={isChecking}>
                 {isChecking && <span className="loading loading-spinner"></span>}
                 {isChecking ? getButtonText(state) : Strings.LoginModal.BUTTON}
               </button>

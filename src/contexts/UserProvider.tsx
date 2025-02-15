@@ -3,14 +3,16 @@ import toast from "react-hot-toast";
 import Logger from "node-logger-web";
 import storage from "@Const/localStorage";
 import { ChatUser } from "@Types/common";
-import ChatApi from "@Service/ChatApi";
+import ChatApi from "@Class/ChatApi";
 import LocalStorageManager from "@Service/LocalStorageManager";
 import { UserActionType } from "@Const/user";
 import { UserState, UserAction, UserContextProps } from "@Types/providers";
-import AppError, { ErrorCode } from "@Class/error";
+import AppError, { ErrorCode, ErrorType } from "@App/classes/Error";
+import getEnv from "@Util/getEnv";
+import { useErrorBoundary } from "react-error-boundary";
 
 const UserContext = createContext<UserContextProps | undefined>(undefined);
-const log = new Logger('Context<UserProvider>', import.meta.env.VITE_LOGGING === 'true');
+const log = new Logger('Context<UserProvider>', getEnv("LOGGING", import.meta.env.VITE_LOGGING) === 'true');
 
 const userReducer = (state: UserState, action: UserAction): UserState => {
   if ([UserActionType.USER_CREATION_SUCCESS, UserActionType.USER_FOUND].includes(action.type) && action.payload) {
@@ -25,10 +27,12 @@ const userReducer = (state: UserState, action: UserAction): UserState => {
 };
 
 const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+
+  const { showBoundary } = useErrorBoundary();
   const [state, dispatch] = useReducer(userReducer, { user: null, isChecking: true, currentState: null });
 
   const localStorageManager = useMemo(() => new LocalStorageManager(storage.chat), []);
-  const chatApi = useMemo(() => new ChatApi(import.meta.env.VITE_API_URL, state.user), [state.user]);
+  const chatApi = useMemo(() => new ChatApi(getEnv("API_URL", import.meta.env.VITE_API_URL), state.user), [state.user]);
 
   const fetchUser = useCallback(async (userId: string) => {
     await chatApi.fetchUser(userId)
@@ -37,8 +41,15 @@ const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         dispatch({ type: UserActionType.USER_FOUND, payload: user });
       })
       .catch((error) => {
-        log.e("Error fetching user:", error);
+        log.e("Error fetching user:", error.message);
         dispatch({ type: UserActionType.USER_NOT_FOUND });
+
+        if (error.options.type === ErrorType.CORS) {
+          showBoundary(new AppError(ErrorCode.NOT_AUTHORIZED, "Connection blocked by CORS policy", {
+            logger: log,
+            data: error
+          }))
+        }
       })
   }, [chatApi]);
 
@@ -99,7 +110,7 @@ const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       }
     }
 
-    checkUser().catch((error) => { log.e("User existence check failed", error) });
+    checkUser().catch((err) => { log.e("Could not check user existence", err) })
   }, []);
 
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>;

@@ -7,6 +7,8 @@ import SignInDialog from "@Component/fallbacks/SignInDialog";
 import { UserActionType } from "@Const/user";
 import { Loader } from "@Component/common/Loader";
 import Strings from "@Const/strings";
+import AppError, { ErrorCode } from "@Class/Error";
+import Const from "@Const/const";
 
 const ChatRoom = () => {
 	const { user, isChecking, state, createUser } = useUserProvider();
@@ -28,6 +30,15 @@ const ChatRoom = () => {
 			</main>
 		)
 	}
+
+	throw new AppError(
+		ErrorCode.APP_ERROR,
+		"Unexpected UI state: The application is in an inconsistent state. This may be due to an unhandled user state transition or an unexpected response from the server.",
+		{
+			logger: Const.logger,
+			data: state
+		}
+	)
 };
 
 export default ChatRoom;

@@ -10,11 +10,11 @@ const options: DefaultToastOptions = {
     },
 
    position: "bottom-center",
-}
+} as const
 
 const containerStyle: CSSProperties = {
     bottom: 'calc(var(--input-size) + 20px)'
-}
+} as const
 
 
 export default {

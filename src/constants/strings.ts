@@ -1,50 +1,50 @@
-enum Warnings {
-    SERVER_DELAY = "The server may take up to 60 seconds to respond. Please be patient, as this project is hosted on a free service. Thank you!"
-}
+const Warnings = {
+    SERVER_DELAY: "The server may take up to 60 seconds to respond. Please be patient, as this project is hosted on a free service. Thank you!"
+} as const
 
-enum Errors {
-    MESSAGE_MISSING = "Please, write a message."
-}
+const Errors = {
+    MESSAGE_MISSING: "Please, write a message."
+} as const
 
-enum ServerConnection {
-    PENDING = "Connecting to server...",
-    CONNECTED = "Connected, fetching data...",
-    DISCONNECTED = "Disconnected"
-}
+const ServerConnection = {
+    PENDING: "Connecting to server...",
+    CONNECTED: "Connected, fetching data...",
+    DISCONNECTED: "Disconnected"
+} as const
 
-enum MessageHistory {
-    BTN_TO_TOP = "Go To Bottom"
-}
+const MessageHistory = {
+    BTN_TO_TOP: "Go To Bottom"
+} as const
 
-enum LoginModal {
-    TITLE = "Hey there!",
-    INSTRUCTIONS = "Set your username to start chatting!",
+const LoginModal = {
+    TITLE: "Hey there!",
+    INSTRUCTIONS: "Set your username to start chatting!",
 
-    BUTTON = "Let's go!",
+    BUTTON: "Let's go!",
     
-    CHECKING_USER = "Checking user existence...",
-    CREATE_IN_PROGRESS = "Creating...",
-    CREATE_SUCCESS = "User created!",
-    CREATE_FAILURE = "Could not create user!",
+    CHECKING_USER: "Checking user existence...",
+    CREATE_IN_PROGRESS: "Creating...",
+    CREATE_SUCCESS: "User created!",
+    CREATE_FAILURE: "Could not create user!",
 
-    INPUT_PLACEHOLDER = "Username",
-    MISSING_USERNAME = "Username field is empty"
-}
+    INPUT_PLACEHOLDER: "Username",
+    MISSING_USERNAME: "Username field is empty"
+} as const
 
-enum SettingsModal {
-    TITLE = "Chat Settings",
+const SettingsModal = {
+    TITLE: "Chat Settings",
 
-    BTN_SAVE = "Save",
-    BTN_CLOSE = "Close",
-    BTN_LOGOUT = "Log Out",
+    BTN_SAVE: "Save",
+    BTN_CLOSE: "Close",
+    BTN_LOGOUT: "Log Out",
 
-    BTN_TRIGGER = "Settings"
-}
+    BTN_TRIGGER: "Settings"
+} as const
 
-enum Placeholder {
-    MESSAGE_INPUT = "Type your message here...",
-    SETTING_TEXT_INPUT = "Enter value"
-}
+const Placeholder = {
+    MESSAGE_INPUT: "Type your message here...",
+    SETTING_TEXT_INPUT: "Enter value"
+} as const
 
 
 

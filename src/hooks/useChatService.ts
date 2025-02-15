@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChatMessage, ChatUser } from "@Types/common";
-import ChatApi from "@Service/ChatApi";
+import ChatApi from "@App/classes/ChatApi";
 import { isEqual } from "@Util/isEqual";
 import Logger from "node-logger-web";
-import AppError, { ErrorCode } from "@Class/error";
+import AppError, { ErrorCode } from "@App/classes/Error";
 
 interface ChatServiceOptions {
 	disableFetch?: boolean;

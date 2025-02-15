@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { UserContext } from "@Context/UserProvider";
-import AppError, { ErrorCode } from "@Class/error";
+import AppError, { ErrorCode } from "@App/classes/Error";
 import Const from "@Const";
 
 export default function useUserProvider() {
