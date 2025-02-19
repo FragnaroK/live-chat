@@ -39,9 +39,8 @@ describe('Messages API', () => {
 
     describe('POST /chat/messages', () => {
         test('should POST a message', async () => {
-            const payload: ChatMessageSchema = {
+            const payload: Partial<ChatMessageSchema> = {
                 message: 'This is a test message',
-                timestamp: new Date().toString(), // Use ISO format for consistency
                 user: {
                     color: '#000000',
                     userId: crypto.randomUUID(),

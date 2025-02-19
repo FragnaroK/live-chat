@@ -54,7 +54,7 @@ class ChatMessageUtil {
         const msg = new ChatMessage({
             user,
             message: sanitizedMessage,
-            timestamp: new Date().toString(),
+            timestamp: Date.now().toString(),
         });
 
         await msg.save();

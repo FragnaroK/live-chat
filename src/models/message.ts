@@ -7,7 +7,7 @@ interface IChatMessage extends Document, ChatMessageSchema {}
 const chatMessageSchema = new Schema<IChatMessage>({
     user: ChatUser.schema,
     message: { type: String, required: true },
-    timestamp: { type: String, default: Date.now.toString() },
+    timestamp: { type: String, default: Date.now().toString() },
 });
 
 const ChatMessage = model<IChatMessage>('ChatMessage', chatMessageSchema);
