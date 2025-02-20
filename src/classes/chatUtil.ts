@@ -3,6 +3,7 @@ import { ChatUserSchema } from '@Interface/schemas';
 import ChatMessage from '@Model/message';
 import createDOMPurify from 'dompurify';
 import { JSDOM } from 'jsdom';
+import randomColor from '@Util/randomColor';
 
 const window = new JSDOM('').window;
 const DOMPurify = createDOMPurify(window);
@@ -15,7 +16,7 @@ class ChatUserUtil {
         return username.length <= maxLength && this.validUsernameRegex.test(username);
     }
 
-    static readonly create = async (username: string, color: string) => {
+    static readonly create = async (username: string) => {
         let uuid = crypto.randomUUID();
 
         while ((await ChatUser.exists({ uuid })) !== null) {
@@ -25,7 +26,7 @@ class ChatUserUtil {
         const newUser = new ChatUser({
             username,
             userId: uuid,
-            color,
+            color: randomColor(),
         });
 
         await newUser.save();

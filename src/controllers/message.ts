@@ -10,8 +10,9 @@ import ChatUtil from '@Class/chatUtil';
 const getAllMessages = (maxMessages: number): AsyncControllerFunction<IChatMessageRequest> =>
     async function getAllMessagesController(req, res) {
         try {
-            const messages = await ChatMessage.find().sort({ timestamp: -1 });
-            return res.ok(messages);
+            const messages = await ChatMessage.find();
+            const sortedMessages = messages.sort((m1, m2) => new Date(m2.timestamp).getTime() - new Date(m1.timestamp).getTime())
+            return res.ok(sortedMessages);
         } catch (error) {
             return res.error(new ApplicationError());
         }

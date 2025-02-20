@@ -31,17 +31,17 @@ const getUser: AsyncControllerFunction<ChatUserSchema> = async (req, res) => {
 
 const createUser: (maxUsernameLength: number) => AsyncControllerFunction<IChatUserRequest> = (maxUsernameLength) => async (req, res) => {
     try {
-        const { username, color } = req.body;
+        const { username } = req.body;
 
-        if (!username || !color) {
-            return res.error(new MissingValues('Username and color are required'));
+        if (!username) {
+            return res.error(new MissingValues('Username is required'));
         }
 
         if (!ChatUtil.user.isValidUsername(username, maxUsernameLength)) {
             return res.error(new InvalidUserName(`Invalid username. Must be alphanumeric and no longer than ${maxUsernameLength} characters.`));
         }
 
-        const chatUser = await ChatUtil.user.create(username, color);
+        const chatUser = await ChatUtil.user.create(username);
 
         return res.ok(chatUser, undefined, 201);
     } catch (error) {
