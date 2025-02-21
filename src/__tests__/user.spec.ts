@@ -8,8 +8,7 @@ import { MissingValues, NotFoundError } from '@Class/error';
 describe('Users API', () => {
     let serverInstance: ChatServer;
     const endpoint = '/chat/users';
-    const validPayload: Omit<ChatUserSchema, 'userId'> = {
-        color: '#000000',
+    const validPayload: Omit<ChatUserSchema, 'userId' | 'color'> = {
         username: 'TestSubject',
     };
 
