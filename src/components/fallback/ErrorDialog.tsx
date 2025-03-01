@@ -30,8 +30,11 @@ export const ErrorDialog: ErrorDialogFallback = ({ error, resetErrorBoundary }) 
           </Markdown>
         </div>
 
-        {/* Error Code */}
-        <small className="opacity-50">Code: {error.code}</small>
+        <div className="flex flex-col">
+          {/* Error Code */}
+          <small className="opacity-50">Code: {error.code}</small>
+          {error.options?.status && <small className="opacity-50">Status: {error.options.status}</small>}
+        </div>
 
         {/* Actions */}
         <div className="modal-action">

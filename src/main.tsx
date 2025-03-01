@@ -5,21 +5,18 @@ import { createRoot } from 'react-dom/client'
 import App from '@App'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faPaperPlane, faUser } from '@fortawesome/free-regular-svg-icons'
-import { SettingsProvider } from '@Context/SettingsProvider'
-import { UserProvider } from '@Context/UserProvider'
 import { ErrorBoundary } from 'react-error-boundary'
-import { ErrorDialog } from './components/fallbacks/ErrorDialog';
+import { ErrorDialog } from '@Component/fallback/ErrorDialog';
+import { Providers } from '@Context/Providers';
 
 library.add(faPaperPlane, faUser);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary fallbackRender={ErrorDialog}>
-      <UserProvider>
-        <SettingsProvider>
-          <App />
-        </SettingsProvider>
-      </UserProvider>
+      <Providers>
+        <App />
+      </Providers>
     </ErrorBoundary>
   </StrictMode>,
 )

@@ -1,4 +1,4 @@
-import AppError, { ErrorCode } from "@App/classes/Error";
+import AppError, { ErrorCode } from "@Class/Error";
 import Const from "@Const";
 
 export default function getEnv(name: string, value: string | undefined | null): string {

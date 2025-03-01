@@ -53,40 +53,42 @@ export default class ChatApi {
 			log.d(`Request to ${uri}`, method, queryParams);
 
 			// Check if the response is undefined (possible CORS issue)
-			if (!response) {
-				throw new AppError(ErrorCode.REQUEST_ERROR, "CORS error: No response received", {
-					data: { uri, method, queryParams },
-					logger: log,
-					type: ErrorType.CORS
-				});
-			}
+			// if (!response) {
+			// 	throw new AppError(ErrorCode.REQUEST_ERROR, "CORS error: No response received", {
+			// 		data: { uri, method, queryParams },
+			// 		logger: log,
+			// 		type: ErrorType.CORS,
+			// 	});
+			// }
 
 			if (!response.ok) {
 				const status = response.status;
-				const errorType = response.statusText || "Unknown Error";
+				const errorType = response.statusText ?? "Unknown Error";
 
 				throw new AppError(ErrorCode.REQUEST_ERROR, `Request failed with status ${status} (${errorType})`, {
 					data: { status, response, queryParams },
 					logger: log,
+					status
 				});
 			}
 
 			return response;
 		} catch (error) {
 			// Check for a CORS-related error (fetch may throw a TypeError)
-			if (error instanceof TypeError && error.message.includes("fetch")) {
+			if (error instanceof TypeError && error.message.includes("fetch") && error.stack?.includes('TypeError')) {
 				log.e("CORS ERROR", { error, uri });
 
 				throw new AppError(ErrorCode.REQUEST_ERROR, `CORS error: Could not fetch ${uri}`, {
 					data: error,
 					logger: log,
-					type: ErrorType.CORS
+					type: ErrorType.CORS,
+					status: 401
 				});
 			}
 
 			throw new AppError(ErrorCode.REQUEST_ERROR, `Request to ${uri} failed`, {
 				data: error,
-				logger: log,
+				logger: log
 			});
 		}
 	};
@@ -96,7 +98,9 @@ export default class ChatApi {
 			const queryURL = `${this.url}/${this.endpoint.chat.messages}`;
 			log.d(`Fetching messages from ${queryURL}`);
 			const response = await this.query(queryURL, "GET");
-			return await response.json();
+			const messages = await response.json();
+			log.d("All messages fetched", messages);
+			return await messages;
 		} catch (error) {
 			throw new AppError(ErrorCode.API_ERROR, "Could not fetch messages", {
 				data: error,
@@ -171,17 +175,15 @@ export default class ChatApi {
 		}
 	};
 
-	createUser = async (username: string, color: string): Promise<ChatUser> => {
-		if (!username || !color)
-			throw new AppError(ErrorCode.MISSING_VALUE, "Username or color is missing", { logger: log });
+	createUser = async (username: string): Promise<ChatUser> => {
+		if (!username) throw new AppError(ErrorCode.MISSING_VALUE, "Username is missing", { logger: log });
 
 		const queryURL = `${this.url}/${this.endpoint.chat.users}`;
-		const newUser = { username, color };
 
-		log.d("Creating user: ", newUser);
+		log.d("Creating user: ", username);
 
 		try {
-			const response = await this.query(queryURL, "POST", JSON.stringify(newUser));
+			const response = await this.query(queryURL, "POST", JSON.stringify({ username }));
 			return await response.json();
 		} catch (error) {
 			throw new AppError(ErrorCode.API_ERROR, "Could not create user", {

@@ -5,16 +5,16 @@ import ChatBubble from '@Chat/Bubble'
 import '@Style/chat/ChatHistory.css'
 import { Loader } from '@Component/common/Loader'
 import Strings from '@Const/strings'
-import useSettingsProvider from '@Hook/useSettingsProvider'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faArrowDown } from '@fortawesome/free-solid-svg-icons'
 import useScroll from '@Hook/useScroll'
 import classNames from 'classnames'
+import useSettingsStore from '@Hook/useSettingsStore'
 
 const ChatHistory: FC<DefaultProps> = ({ user }) => {
 
   const { messages, isServerUp } = useChatService(user);
-  const { settings: { disableAutoScroll } } = useSettingsProvider();
+  const { settings: { disableAutoScroll } } = useSettingsStore();
   const scrollContainerRef = useRef<HTMLElement | null>(null);
   const { onTop, goToTop } = useScroll(scrollContainerRef)
 
@@ -47,7 +47,6 @@ const ChatHistory: FC<DefaultProps> = ({ user }) => {
           )
         })}
       </main>
-      {/* TODO: Implement reset scroll button */}
       <button className={classNames('btn btn-ghost', onTop ? 'opacity-0' : '')} id="btn-scrollreset" disabled={onTop} onClick={() => { goToTop(true) }}>
         <FontAwesomeIcon icon={faArrowDown} bounce />
         {Strings.MessageHistory.BTN_TO_TOP}

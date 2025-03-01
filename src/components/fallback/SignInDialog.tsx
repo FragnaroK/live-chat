@@ -3,24 +3,24 @@ import toast from "react-hot-toast";
 import ChatSkeleton from "@Component/common/ChatSkeleton";
 import { DelayedWarningAlert } from '@Component/common/DelayedWarningAlert';
 import Strings from "@Const/strings";
-import { UserActionType } from "@Const/user";
-import AppError, { ErrorCode } from "@App/classes/Error";
+import { AuthEvent } from "@Const/user";
+import AppError, { ErrorCode } from "@Class/Error";
 
 interface SignInDialogProps {
   createUser: (username: string) => void;
   isChecking: boolean;
-  state: UserActionType;
+  state: AuthEvent;
 }
 
-const getButtonText = (stateType: UserActionType) => {
+const getButtonText = (stateType: AuthEvent) => {
   switch (stateType) {
-    case UserActionType.CHECKING_EXISTENCE:
+    case AuthEvent.CHECKING_EXISTENCE:
       return Strings.LoginModal.CHECKING_USER;
-    case UserActionType.USER_CREATION_PENDING:
+    case AuthEvent.USER_CREATION_PENDING:
       return Strings.LoginModal.CREATE_IN_PROGRESS;
-    case UserActionType.USER_CREATION_FAILED:
+    case AuthEvent.USER_CREATION_FAILED:
       return Strings.LoginModal.CREATE_FAILURE;
-    case UserActionType.USER_CREATION_SUCCESS:
+    case AuthEvent.USER_CREATION_SUCCESS:
       return Strings.LoginModal.CREATE_SUCCESS;
     default:
       return Strings.LoginModal.BUTTON;

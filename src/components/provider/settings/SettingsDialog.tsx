@@ -2,37 +2,34 @@ import { FC, useCallback, useEffect, useState } from "react";
 import Logger from "node-logger-web";
 import { ISettings } from "@Types/providers";
 import "@Style/common/SettingsDialog.css";
-import storage from "@Const/localStorage";
 import Strings from '@Const/strings';
 
 interface SettingsModalProps {
     show: boolean;
     settings: ISettings;
     onClose: () => void;
-    onSave: (newSettings: ISettings) => void;
+    onSave: (settings: ISettings) => void;
+    onLogOut: (clear: boolean) => void;
 }
 
 const log = new Logger("Component<SettingsDialog>", import.meta.env.VITE_LOGGING === 'true');
 
-export const SettingsDialog: FC<SettingsModalProps> = ({ show = false, settings, onClose, onSave }) => {
-
-    // Local state for modifying settings
+export const SettingsDialog: FC<SettingsModalProps> = ({ show = false, settings, onClose, onSave, onLogOut }) => {
+ 
     const [modifiedSettings, setModifiedSettings] = useState<ISettings>(settings);
 
     const handleClose = () => {
         log.d('Settings closed')
         onClose();
     }
-
-    // Handle input changes
+ 
     const handleChange = (key: keyof ISettings, newValue: string | boolean) => {
         setModifiedSettings((prev) => ({
             ...prev,
             [key]: { ...prev[key], value: newValue },
         }));
     };
-
-    // Handle Save button click
+ 
     const handleSave = useCallback(() => {
         log.d("Saving new settings", modifiedSettings);
         onSave(modifiedSettings);
@@ -40,15 +37,8 @@ export const SettingsDialog: FC<SettingsModalProps> = ({ show = false, settings,
     }, [modifiedSettings, onSave]);
 
     const handleLogOut = useCallback(() => {
-        log.d("Saving new settings", modifiedSettings);
-        localStorage.removeItem(storage.chat);
-
-        if (modifiedSettings.clearLocalData.value) {
-            localStorage.removeItem(storage.settings);
-        }
-        
-        window.location.reload();
-
+        log.d("Logging out", modifiedSettings); 
+        onLogOut(Boolean(modifiedSettings.clearLocalData.value)); 
     }, [modifiedSettings]);
 
     useEffect(() => {

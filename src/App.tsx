@@ -1,14 +1,18 @@
 import classNames from 'classnames'
 import '@App/App.css'
 import ChatRoom from '@Chat/Room'
-import useSettingsProvider from '@Hook/useSettingsProvider'
+import useSettingsStore from '@Hook/useSettingsStore';
+import Settings from './components/provider/settings/Settings';
 
 function App() {
-  const { settings: { disableAnimations } } = useSettingsProvider();
+  const { settings: { disableAnimations } } = useSettingsStore();
   return (
-    <article className={classNames("App size-full", disableAnimations.value ? 'disableAnimations' : '')}>
+    <>
+      <Settings />
+      <article className={classNames('size-full', disableAnimations.value ? 'disableAnimations' : '')} id="App">
         <ChatRoom />
-    </article>
+      </article>
+    </>
   )
 }
 

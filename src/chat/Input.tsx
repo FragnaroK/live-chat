@@ -5,18 +5,18 @@ import '@Style/chat/ChatInput.css';
 import Logger from 'node-logger-web';
 import classNames from 'classnames';
 import toast from 'react-hot-toast';
-import useSettingsProvider from '@Hook/useSettingsProvider';
 import Strings from '@Const/strings';
 import useKeyboard from '@Hook/useKeyboard';
 import wait from '@Util/wait';
-import AppError, { ErrorCode, ExtendedError } from '@App/classes/Error';
+import AppError, { ErrorCode, ExtendedError } from '@Class/Error';
+import useSettingsStore from '@Hook/useSettingsStore';
 
 const log = new Logger('Component<ChatInput>', import.meta.env.VITE_LOGGING === 'true')
 
 const ChatInput: FC<DefaultProps> = ({ user }) => {
 
     const { sendMessage } = useChatService(user, { disableFetch: true })
-    const { settings: { sendOnEnter } } = useSettingsProvider();
+    const { settings: { sendOnEnter } } = useSettingsStore();
     const [isLoading, setIsLoading] = useState(false);
     const inputRef = useRef<HTMLTextAreaElement>(null)
 

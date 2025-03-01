@@ -1,12 +1,24 @@
+@keyframes newMessageTransition {
+	from {
+		height: 0%;
+	}
+
+	to {
+		height: 100%;
+	}
+}
+
 .chat {
 	--delay: 0s;
 	--initial-delay: calc(var(--delay) + 0s);
 
+	&:first-child {
+		animation: newMessageTransition 2s 1 linear normal both, fadeIn 1s 0.1s 1 ease-in-out normal both;
+	}
 
 	.chat-header > span {
 			color: var(--user-color);
 			font-weight: 600;
-			animation: fadeIn 1s var(--initial-delay) ease-in-out both;
 	}
 
 	&.chat-start .chat-bubble {
@@ -24,19 +36,12 @@
 		position: relative;
 		box-shadow: 0px 0px 10px 1px rgba(0, 0, 0, 0.2);
 
-		animation-name: fadeIn;
-		animation-duration: 0.5s;
-		animation-timing-function: ease-in-out;
-		animation-delay: calc(var(--initial-delay) + 0.5s);
-		animation-fill-mode: both; 
-
 		& > section {
 			word-break: break-word;
-			animation: fadeIn 1s calc(var(--initial-delay) + 1s) ease-in-out both;
 		}
 
 		& > time {
 			opacity: .5;
 		}
 	}
-}
+} 

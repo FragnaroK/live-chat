@@ -1,7 +1,8 @@
-import { CSSProperties } from "react";
+import { CSSProperties, ReactNode } from "react";
 
-export interface DefaultProps {
+export interface DefaultProps<Children = ReactNode> {
 	user: ChatUser;
+	children?: Children;
 }
 
 export interface ChatMessage {
@@ -18,3 +19,6 @@ export interface ChatUser {
 }
  
 export type ExtendedCSSProperties = CSSProperties & { [key: string]: string }
+
+export interface IStore {
+}

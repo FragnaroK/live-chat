@@ -13,7 +13,6 @@
 	}
 
 	& > main > .chat:first-child {
-		animation: newMessageTransition 2s 1 linear normal both, fadeIn 1s 0.1s 1 ease-in-out normal both;
 	}
 
 	&:after,

@@ -14,6 +14,7 @@
     "@fortawesome/free-regular-svg-icons": "^6.7.2",
     "@fortawesome/free-solid-svg-icons": "^6.7.2",
     "@fortawesome/react-fontawesome": "^0.2.2",
+    "@tanstack/react-query": "^5.66.7",
     "classnames": "^2.5.1",
     "node-logger-web": "^1.1.0",
     "normalize.css": "^8.0.1",
@@ -23,10 +24,12 @@
     "react-hot-toast": "^2.5.1",
     "react-markdown": "^9.0.3",
     "remark-gfm": "^4.0.0",
-    "socket.io-client": "^4.8.1"
+    "socket.io-client": "^4.8.1",
+    "zustand": "^5.0.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
+    "@tanstack/eslint-plugin-query": "^5.66.1",
     "@types/node": "^22.13.1",
     "@types/react": "^19.0.4",
     "@types/react-dom": "^19.0.2",

@@ -161,14 +161,4 @@ code {
 	to {
 		transform: scaleX(1);
 	}
-}
-
-@keyframes newMessageTransition {
-	from {
-		height: 0%;
-	}
-
-	to {
-		height: 100%;
-	}
-}
+} 

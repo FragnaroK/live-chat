@@ -33,6 +33,7 @@ export interface ExtendedErrorOptions {
 	logger: Console | Logger;
 	stack: string;
 	type: ErrorTypeKeys;
+	status?: number;
 	cb: () => void;
 }
 
@@ -57,6 +58,8 @@ export default class AppError extends Error implements ExtendedError {
 	) {
 		if (AppError.isAppError(options?.data)) {
 			if (options?.data?.options?.type) options.type = options.data.options.type;
+			if (options?.data?.options?.status) options.status = options.data.options.status;
+		    if (options?.data?.code) code = options.data.code
 
 			options.data = { from_error: options.data };
 		}

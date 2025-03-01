@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChatMessage, ChatUser } from "@Types/common";
-import ChatApi from "@App/classes/ChatApi";
-import { isEqual } from "@Util/isEqual";
+import ChatApi from "@Class/ChatApi";
 import Logger from "node-logger-web";
-import AppError, { ErrorCode } from "@App/classes/Error";
+import AppError, { ErrorCode } from "@Class/Error";
 
 interface ChatServiceOptions {
 	disableFetch?: boolean;
@@ -19,35 +19,39 @@ const log = new Logger("Hook<useChatService>", import.meta.env.VITE_LOGGING === 
 
 export default function useChatService(user: ChatUser, opt: ChatServiceOptions = {}): ChatServiceReturn {
 	const chatApi = useMemo(() => new ChatApi(import.meta.env.VITE_API_URL, user), [user]);
+	const queryClient = useQueryClient();
 
-	const [messages, setMessages] = useState<ChatMessage[]>([]);
+	// Use TanStack Query to fetch messages.
+	const {
+		data: messagesData,
+		refetch,
+		isSuccess,
+		// You can also handle errors with useQuery's error state.
+	} = useQuery({
+		queryKey: ["messages"],
+		queryFn: () => chatApi.getAllMessages(),
+		enabled: !opt.disableFetch,
+	});
+
+	// Derive messages from the query cache.
+	const messages = messagesData ?? [];
+
+	// Track if the server is up (e.g. based on a successful fetch).
 	const [isServerUp, setIsServerUp] = useState(false);
+	// We'll still hold a reference to the socket instance to disconnect on unmount.
 	const [, setSocket] = useState<ReturnType<typeof chatApi.streamMessages> | null>(null);
 
+	// Initialize the socket message stream.
 	const initMessageStream = () => {
 		const socketInstance = chatApi.streamMessages({
 			onMessage: (newMessage) => {
 				log.d("New message received via Socket.IO:", newMessage);
-				setMessages((prevMessages) => [newMessage, ...prevMessages]);
+				// Instead of updating local state, update the cached messages.
+				queryClient.setQueryData<ChatMessage[]>(["messages"], (prev = []) => [newMessage, ...prev]);
 			},
 		});
-
 		setSocket(socketInstance);
 		return socketInstance;
-	};
-
-	const fetchMessages = async () => {
-		try {
-			const data = await chatApi.getAllMessages();
-			setIsServerUp(true);
-			log.d("Messages retrieved:", data);
-			setMessages((prevMessages) => (isEqual(prevMessages, data) ? prevMessages : data));
-		} catch (error) {
-			throw new AppError(ErrorCode.APP_ERROR, "Could not fetch messages", {
-				data: error,
-				logger: log,
-			});
-		}
 	};
 
 	const sendMessage = async (message: string, onSent: () => void = () => {}) => {
@@ -62,14 +66,22 @@ export default function useChatService(user: ChatUser, opt: ChatServiceOptions =
 	useEffect(() => {
 		if (opt.disableFetch) return;
 
+		// Start the socket stream and refetch messages on mount.
 		const socketInstance = initMessageStream();
-		fetchMessages();
+		refetch();
 
 		return () => {
 			socketInstance.disconnect();
 			setSocket(null);
 		};
-	}, [opt.disableFetch]);
+	}, [opt.disableFetch, refetch]);
+
+	useEffect(() => {
+		// When the query succeeds, mark the server as up.
+		if (isSuccess) {
+			setIsServerUp(true);
+		}
+	}, [isSuccess]);
 
 	return { messages, sendMessage, isServerUp };
 }

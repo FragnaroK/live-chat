@@ -31,7 +31,7 @@ const ChatBubble: FC<ChatBubbleProps> = ({ message: { user, message, timestamp, 
 
   const cssVars: ExtendedCSSProperties = {
     "--user-color": user.color,
-    "--delay": `${(total - index) / total}s`
+    "--delay": `${(total - index) / (total / 2)}s`
   }
 
   return (

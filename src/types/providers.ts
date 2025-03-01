@@ -1,6 +1,6 @@
 import { SettingActionType } from "@Const/settings";
-import { UserActionType } from "@Const/user";
-import { ChatUser } from "@Types/common";
+import { AuthEvent } from "@Const/user";
+import { ChatUser, IStore } from "@Types/common";
 
 // Settings Context
 export interface ISettings {
@@ -19,21 +19,28 @@ export interface SettingsContextProps {
 	settings: ISettings;
 }
 
+export interface ISettingsStore extends IStore {
+    settings: ISettings;
+	setSettings: (settings: ISettings) => void;
+}
+
 // User Context
-export interface UserContextProps {
-	user: ChatUser | null;
-	isChecking: boolean;
+export interface AuthContextProps {
 	state: UserState;
 	createUser: (username: string) => void;
 }
 
+export interface IUserStore extends IStore {
+	user?: ChatUser;
+	setUser: (user: ChatUser) => void;
+}
+
 // State interface
 export interface UserState {
-	user: ChatUser | null;
 	isChecking: boolean;
-	currentState: UserActionType | null;
+	currentState: AuthEvent | null;
 }
 
 // Action types
 export type UserAction =
-	| { type: UserActionType; payload?: ChatUser }
+	| { type: AuthEvent; payload?: ChatUser }
