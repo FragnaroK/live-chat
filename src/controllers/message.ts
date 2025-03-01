@@ -11,7 +11,7 @@ const getAllMessages = (maxMessages: number): AsyncControllerFunction<IChatMessa
     async function getAllMessagesController(req, res) {
         try {
             const messages = await ChatMessage.find();
-            const sortedMessages = messages.sort((m1, m2) => new Date(m2.timestamp).getTime() - new Date(m1.timestamp).getTime())
+            const sortedMessages = messages.sort((m1, m2) => Number(m1.timestamp) - Number(m2.timestamp))
             return res.ok(sortedMessages);
         } catch (error) {
             return res.error(new ApplicationError());
