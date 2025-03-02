@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 module.exports = {
     plugins: [
-      require('tailwindcss'),
+      require('@tailwindcss/postcss'),
       require('autoprefixer'),
       require('postcss-nested')
     ]
