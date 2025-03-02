@@ -42,6 +42,14 @@ const SettingsModal = {
     BTN_TRIGGER: "Settings"
 } as const
 
+const HelpModal = {
+    TITLE: "Chat Usage",
+
+    BTN_CLOSE: "Close",
+
+    BTN_TRIGGER: "Help"
+}
+
 const Placeholder = {
     MESSAGE_INPUT: "Type your message here...",
     SETTING_TEXT_INPUT: "Enter value"
@@ -54,5 +62,6 @@ export default {
     LoginModal,
     Placeholder,
     SettingsModal,
-    MessageHistory
+    HelpModal,
+    MessageHistory,
 }

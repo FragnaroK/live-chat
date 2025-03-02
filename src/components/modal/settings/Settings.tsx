@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGear } from "@fortawesome/free-solid-svg-icons";
 import Logger from "node-logger-web";
 import { ISettings } from "@Types/providers";
-import { SettingsDialog } from "@Component/provider/settings/SettingsDialog";
+import { SettingsDialog } from "@App/components/modal/settings/SettingsDialog";
 import Strings from '@Const/strings';
 import useSettingsStore from "@Hook/useSettingsStore";
 import useUserStore from "@Hook/useUserStore";
@@ -32,7 +32,7 @@ const Settings: FC = () => {
     return (
         <>
             <button
-                className="btn btn-secondary fixed top-0 right-0 m-7 z-50 rotate-icn-on-hover"
+                className="btn btn-ghost fixed top-2.5 right-5 z-50 rotate-icn-on-hover"
                 onClick={() => setShowSettings(true)}
             >
                 <FontAwesomeIcon icon={faGear} /> {Strings.SettingsModal.BTN_TRIGGER}

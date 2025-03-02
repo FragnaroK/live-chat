@@ -1,5 +1,5 @@
 import { FC, useRef, useState } from 'react'
-import { DefaultProps } from '@Types/common'
+import { DefaultProps, ExtendedCSSProperties } from '@Types/common'
 import useChatService from '@Hook/useChatService'
 import '@Style/chat/ChatInput.css';
 import Logger from 'node-logger-web';
@@ -52,13 +52,15 @@ const ChatInput: FC<DefaultProps> = ({ user }) => {
 
 
     return (
-        <section className='chat-input w-full'>
+        <section className='chat-input w-full' style={{ "--user-color": user.color } as ExtendedCSSProperties}>
             <textarea
                 ref={inputRef}
-                className="textarea w-full max-w mx-1"
+                className='textarea w-11/12'
                 placeholder={Strings.Placeholder.MESSAGE_INPUT}
-                onKeyUp={onKeyUp} onKeyDown={onKeyDown} />
-            <button className="btn btn-secondary mx-1 h-full" onClick={onSend}>
+                onKeyUp={onKeyUp}
+                onKeyDown={onKeyDown}
+            />
+            <button className="btn btn-secondary h-full" onClick={onSend}>
                 <div className={classNames(isLoading ? "pending" : "")}>
                     <span className="fa-regular fa-paper-plane" />
                     <span className="loading loading-spinner loading-sm" />

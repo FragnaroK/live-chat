@@ -1,0 +1,7 @@
+#App {
+
+    &.keyboard-open {
+        --input-margin-bottom: 40svh;
+        --is-kbd-open: 1;
+    }
+}

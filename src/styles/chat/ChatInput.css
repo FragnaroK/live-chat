@@ -1,34 +1,35 @@
 .chat-input {
 	position: fixed;
 	bottom: 0;
-	height: var(--input-size);
-	padding: 10px 15px;
 	display: flex;
 	justify-content: space-around;
 	align-items: center;
+	height: var(--input-size);
+	padding: 0px 15px;
 	z-index: 10;
 	pointer-events: none;
-	transition: .25s linear ;
+	transition: transform var(--on-kbd-open-transition);
+	transform-origin: bottom;
+	transform: translateY(calc(var(--input-margin-bottom) * -1));
 
-	@media only screen and (hover: none) and (pointer: coarse) {
-		&:has(> textarea:focus) {
-			margin-bottom: 3svh;
-		}
-	}
 
 	& > * {
 		pointer-events: all;
+		height: var(--input-size);
 	}
 
 	& > textarea {
 		resize: none;
-		height: 100%;
 		scrollbar-width: thin;
+		
+		&:focus {
+			border-color: var(--user-color);
+		}
 	}
 
 	& > button {
 		display: flex;
-		height: 100%;
+		margin-left: 5px;
 		justify-content: center;
 		align-items: center;
 

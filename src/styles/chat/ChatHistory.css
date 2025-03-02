@@ -1,10 +1,12 @@
 .chat-history {
-	overflow-y: auto;
-	padding-top: 20px;
-	padding-bottom: calc(var(--input-size) + 30px);
+	--final-input-size: calc(var(--input-size) + var(--input-margin-bottom) + 55px);
+
+	overflow: hidden;
+	padding-top: 5svh;
 	padding-left: 5px;
 	padding-right: 5px;
 	height: 100%;
+	background-color: transparent;
 
 	&,
 	& > main {
@@ -12,10 +14,13 @@
 		flex-direction: column-reverse;
 	}
 
-	/* 
-	& > main > .chat:first-child {
+	& > main {
+		height: 100%;
+		overflow-y: auto;
+		padding-bottom: calc(var(--input-size) + 55px);
+		transform: translateY(calc(var(--input-margin-bottom) * var(--is-kbd-open) * -1));
+		transition: transform var(--on-kbd-open-transition);
 	}
-	*/
 
 	&:after,
 	&:before {
@@ -28,19 +33,18 @@
 	}
 
 	&::after {
-		height: var(--input-size);
+		height: var(--final-input-size);
 		z-index: 2;
-		background-image: linear-gradient(to top, oklch(var(--b3)), transparent);
+		background-image: linear-gradient(to top, var(--color-base-300), transparent);
 	}
 
 	&::before {
-		height: calc(var(--input-size) + 15px);
+		height: calc(var(--final-input-size) + 15px);
 		z-index: 1;
-		background-image: linear-gradient(to top, oklch(var(--b3)) 50%, transparent);
+		background-image: linear-gradient(to top, var(--color-base-300) 50%, transparent);
 	}
 
-	li {
-
+	/* li {
 		display: flex;
 		justify-content: center;
 		align-items: center;
@@ -48,7 +52,7 @@
 		input[type="checkbox"] {
 			position: relative;
 			margin-right: 10px;
-	
+
 			&:after,
 			&:before {
 				content: "";
@@ -64,26 +68,26 @@
 				transform: translate(-50%, -50%);
 				background-color: var(--color);
 			}
-	
+
 			&:before {
 				--size: 150%;
-				--color: oklch(var(--b1));
+				--color: var(--color-base-100);
 			}
-	
+
 			&:checked:after {
 				--size: 100%;
 				--color: transparent;
 				content: "\f00c";
 				font-size: small;
-				color: oklch(var(--a));
+				color: var(--color-accent);
 			}
 		}
-	}
+	} */
 
 	#btn-scrollreset {
 		position: fixed;
 		left: 50%;
-		bottom: var(--input-size);
+		bottom: var(--final-input-size);
 		translate: -50% 0;
 
 		&.opacity-0 {

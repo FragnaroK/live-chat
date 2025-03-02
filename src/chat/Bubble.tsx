@@ -5,6 +5,7 @@ import classNames from 'classnames'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import formatDate from '@Util/formatDate'
+import MarkdownComponents from '@Component/common/MarkdownComponents'
 
 interface ChatBubbleProps {
   message: ChatMessage,
@@ -38,16 +39,16 @@ const ChatBubble: FC<ChatBubbleProps> = ({ message: { user, message, timestamp, 
     <article className={classNames('chat w-full', side[pos])} id={_id} style={cssVars}>
       {!hideUser && (
         <header className="chat-header">
-          <span>{user.username}</span>
+          <span className='text-sm'>{user.username}</span>
         </header>
       )}
-      <main className="chat-bubble">
-        <section >
-          <Markdown remarkPlugins={remarkPlugins}>
+      <main className="chat-bubble bg-base-100">
+        <section className='my-1'>
+          <Markdown remarkPlugins={remarkPlugins} components={MarkdownComponents}>
             {message}
           </Markdown>
         </section>
-        <time className="text-xs">{tms.date} - {tms.time}</time>
+        <time className="text-xs">{tms.time}</time>
       </main>
     </article>
 

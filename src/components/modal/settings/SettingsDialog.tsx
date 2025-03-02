@@ -15,21 +15,21 @@ interface SettingsModalProps {
 const log = new Logger("Component<SettingsDialog>", import.meta.env.VITE_LOGGING === 'true');
 
 export const SettingsDialog: FC<SettingsModalProps> = ({ show = false, settings, onClose, onSave, onLogOut }) => {
- 
+
     const [modifiedSettings, setModifiedSettings] = useState<ISettings>(settings);
 
     const handleClose = () => {
         log.d('Settings closed')
         onClose();
     }
- 
+
     const handleChange = (key: keyof ISettings, newValue: string | boolean) => {
         setModifiedSettings((prev) => ({
             ...prev,
             [key]: { ...prev[key], value: newValue },
         }));
     };
- 
+
     const handleSave = useCallback(() => {
         log.d("Saving new settings", modifiedSettings);
         onSave(modifiedSettings);
@@ -37,8 +37,8 @@ export const SettingsDialog: FC<SettingsModalProps> = ({ show = false, settings,
     }, [modifiedSettings, onSave]);
 
     const handleLogOut = useCallback(() => {
-        log.d("Logging out", modifiedSettings); 
-        onLogOut(Boolean(modifiedSettings.clearLocalData.value)); 
+        log.d("Logging out", modifiedSettings);
+        onLogOut(Boolean(modifiedSettings.clearLocalData.value));
     }, [modifiedSettings]);
 
     useEffect(() => {
@@ -46,18 +46,18 @@ export const SettingsDialog: FC<SettingsModalProps> = ({ show = false, settings,
     }, [settings])
 
     return (
-        <dialog id="settings_modal" className="modal backdrop-brightness-50 overflow-hidden" open={show}>
+        <dialog id="settings_modal" className="modal" open={show}>
             <div className="modal-box">
-                <h3 className="font-bold text-lg">{Strings.SettingsModal.TITLE}</h3>
+                <h2 className="font-bold">{Strings.SettingsModal.TITLE}</h2>
 
                 {/* Settings List */}
-                <section className="w-full">
+                <section className="w-full flex flex-col">
                     {Object.keys(modifiedSettings).map((key) => {
                         const { label, value } = modifiedSettings[key];
 
                         return typeof value === "string" ? (
-                            <label className="input input-bordered flex items-center gap-2" key={key}>
-                                {label}
+                            <label className="input flex items-center gap-2" key={key}>
+                                <span className="label">{label}</span>
                                 <input
                                     type="text"
                                     className="grow"
@@ -68,13 +68,13 @@ export const SettingsDialog: FC<SettingsModalProps> = ({ show = false, settings,
                             </label>
                         ) : (
                             <label className="label cursor-pointer" key={key}>
-                                <span className="label-text">{label}</span>
                                 <input
                                     type="checkbox"
                                     checked={value}
                                     className="checkbox checkbox-sm"
                                     onChange={(e) => handleChange(key, e.target.checked)}
                                 />
+                                <span className="label-text">{label}</span>
                             </label>
                         );
                     })}

@@ -5,6 +5,7 @@ import { DelayedWarningAlert } from '@Component/common/DelayedWarningAlert';
 import Strings from "@Const/strings";
 import { AuthEvent } from "@Const/user";
 import AppError, { ErrorCode } from "@Class/Error";
+import Values from "@Const/values";
 
 interface SignInDialogProps {
   createUser: (username: string) => void;
@@ -63,21 +64,18 @@ const SignInDialog: FC<SignInDialogProps> = ({ createUser, isChecking, state }) 
                   title="Username"
                   placeholder={Strings.LoginModal.INPUT_PLACEHOLDER}
                   ref={inputRef}
-                  pattern="[A-Za-z][A-Za-z0-9]*"
-                  minLength={3}
-                  maxLength={30} />
-                <p className="validator-hint">
-                  Must be 3 to 30 characters
-                  <br />containing only letters or numbers
-                </p>
-                {/* <input type="text" className="grow" title="Username" placeholder={Strings.LoginModal.INPUT_PLACEHOLDER} ref={inputRef} /> */}
+                  pattern={Values.Username.PATTERN}
+                  minLength={Values.Username.MIN_LENGTH}
+                  maxLength={Values.Username.MAX_LENGTH} />
+
+                <p className="validator-hint">{Values.Username.HINTS}</p>
               </form>
 
               {isChecking && <DelayedWarningAlert text={Strings.Warnings.SERVER_DELAY} />}
 
               <button className="btn" onClick={onConfirmation} disabled={isChecking}>
                 {isChecking && <span className="loading loading-spinner"></span>}
-                {isChecking ? getButtonText(state) : Strings.LoginModal.BUTTON}
+                {getButtonText(state)}
               </button>
             </div>
 

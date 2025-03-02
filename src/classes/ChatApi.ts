@@ -52,15 +52,6 @@ export default class ChatApi {
 			const response = await fetch(uri, queryParams);
 			log.d(`Request to ${uri}`, method, queryParams);
 
-			// Check if the response is undefined (possible CORS issue)
-			// if (!response) {
-			// 	throw new AppError(ErrorCode.REQUEST_ERROR, "CORS error: No response received", {
-			// 		data: { uri, method, queryParams },
-			// 		logger: log,
-			// 		type: ErrorType.CORS,
-			// 	});
-			// }
-
 			if (!response.ok) {
 				const status = response.status;
 				const errorType = response.statusText ?? "Unknown Error";
@@ -68,27 +59,31 @@ export default class ChatApi {
 				throw new AppError(ErrorCode.REQUEST_ERROR, `Request failed with status ${status} (${errorType})`, {
 					data: { status, response, queryParams },
 					logger: log,
-					status
+					status,
+					type: response.type === "cors" ? "CORS" : "DEFAULT",
 				});
 			}
 
 			return response;
 		} catch (error) {
 			// Check for a CORS-related error (fetch may throw a TypeError)
-			if (error instanceof TypeError && error.message.includes("fetch") && error.stack?.includes('TypeError')) {
+			if (
+				(AppError.isAppError(error) && error.options?.type === "CORS") ||
+				(error instanceof TypeError && error.message.includes("fetch") && error.stack?.includes("TypeError"))
+			) {
 				log.e("CORS ERROR", { error, uri });
 
 				throw new AppError(ErrorCode.REQUEST_ERROR, `CORS error: Could not fetch ${uri}`, {
 					data: error,
 					logger: log,
 					type: ErrorType.CORS,
-					status: 401
+					status: 401,
 				});
 			}
 
 			throw new AppError(ErrorCode.REQUEST_ERROR, `Request to ${uri} failed`, {
 				data: error,
-				logger: log
+				logger: log,
 			});
 		}
 	};

@@ -23,14 +23,39 @@ article.chat {
 
 	&.chat-start .chat-bubble {
 		& > time { float: left; }
+
+		&::before {
+			transform: translateX(17%) translateY(35%) rotate(64deg) ;
+			border-bottom-right-radius: 100%;
+		}
 	}
 	&.chat-end .chat-bubble {
 		& > time { float: right; }
+
+		&::before {
+			transform: translateX(-21%) translateY(35%) rotate(-64deg) ;
+			border-bottom-left-radius: 100%;
+		}		
 	}
 
 	.chat-bubble {
+		--chat-bubble-border: 1px solid var(--user-color);
 		position: relative;
 		box-shadow: 0px 0px 10px 1px rgba(0, 0, 0, 0.2);
+		border: var(--chat-bubble-border);
+		border-bottom-right-radius: 8px;
+
+		&::before {
+			mask: none;
+			transform-origin: center;
+			bottom: 0; 
+			right: 0;
+			border-bottom: var(--chat-bubble-border);
+			border-right: var(--chat-bubble-border);
+			border-left: var(--chat-bubble-border);
+			border-top-right-radius: 0px;
+			background-color: var(--user-color);
+		}
 
 		& > section {
 			word-break: break-word;

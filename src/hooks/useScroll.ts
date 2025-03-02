@@ -4,25 +4,22 @@ export default function useScroll(container: RefObject<HTMLElement | null>) {
 	const [onTop, setOnTop] = useState<boolean>(false);
 
 	const goToTop = useCallback(
-		(reverse: boolean = false) => {
+		() => {
 			if (!container.current) return;
 			if (container.current.scrollTop === 0) {
 				if (!onTop) setOnTop(true);
 				return;
 			}
 
-			container.current.scrollTop = container.current.scrollTop - (reverse ? 50 : -50);
-
-			setTimeout(() => {
-				goToTop();
-			}, 10);
+			container.current.scrollTop = 0
 		},
 		[container, onTop]
 	);
 
 	const onScroll = useCallback(() => {
 		if (!container.current) return;
-		const isOnTop = container.current.scrollTop === 0;
+		// Messages container should be reversed so instead of `<= 50` should be `>= -50`
+		const isOnTop = container.current.scrollTop >= -50;
 
 		if (onTop !== isOnTop) {
 			return setOnTop(isOnTop);

@@ -6,6 +6,9 @@ export default defineConfig({
 	plugins: [react(), tsconfigPaths()],
 	server: {
 		// port: 5000 // Just needed if CORS needs to be tested
-	}
+	},
+	assetsInclude: [
+		"**/*.md"
+	]
 });
 

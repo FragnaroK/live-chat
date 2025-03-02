@@ -21,7 +21,7 @@ const ChatHistory: FC<DefaultProps> = ({ user }) => {
   const { onTop, goToTop } = useScroll(scrollContainerRef)
 
   useEffect(() => {
-    if (!disableAutoScroll.value && !onTop) goToTop(true);
+    if (!disableAutoScroll.value && !onTop) goToTop();
   }, [messages])
 
   return (
@@ -50,14 +50,14 @@ const ChatHistory: FC<DefaultProps> = ({ user }) => {
                   />
                   {
                     isNewDay(message.timestamp, prevMessage ? prevMessage.timestamp : undefined) && (
-                      <small className='date-divider'>{formatDate(message.timestamp).date}</small>
+                      <small className='divider'>{formatDate(message.timestamp).date}</small>
                     )
                   }
                 </React.Fragment>
               )
             })}
       </main>
-      <button className={classNames('btn btn-ghost', onTop ? 'opacity-0' : '')} id="btn-scrollreset" disabled={onTop} onClick={() => { goToTop(true) }}>
+      <button className={classNames('btn btn-ghost', onTop ? 'opacity-0' : '')} id="btn-scrollreset" disabled={onTop} onClick={() => { goToTop() }}>
         <FontAwesomeIcon icon={faArrowDown} bounce />
         {Strings.MessageHistory.BTN_TO_TOP}
       </button>

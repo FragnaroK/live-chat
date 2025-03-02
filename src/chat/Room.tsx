@@ -25,7 +25,7 @@ const ChatRoom = () => {
 
 	if ([AuthEvent.USER_FOUND, AuthEvent.USER_CREATION_SUCCESS].includes(state.currentState) && user) {
 		return (
-			<main className="size-full">
+			<main className="size-full overflow-hidden">
 				<ChatHistory user={user} />
 				<ChatInput user={user} />
 				<Toaster toastOptions={toastConfig.options} containerStyle={toastConfig.containerStyle} />
