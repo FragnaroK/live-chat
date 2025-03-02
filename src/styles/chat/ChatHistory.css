@@ -12,8 +12,10 @@
 		flex-direction: column-reverse;
 	}
 
+	/* 
 	& > main > .chat:first-child {
 	}
+	*/
 
 	&:after,
 	&:before {
@@ -37,36 +39,44 @@
 		background-image: linear-gradient(to top, oklch(var(--b3)) 50%, transparent);
 	}
 
-	input[type="checkbox"] {
-		position: relative;
+	li {
 
-		&:after,
-		&:before {
-			content: "";
-			position: absolute;
-			top: 50%;
-			left: 50%;
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			width: var(--size);
-			height: var(--size);
-			border-radius: 2.5px;
-			transform: translate(-50%, -50%);
-			background-color: var(--color);
-		}
+		display: flex;
+		justify-content: center;
+		align-items: center;
 
-		&:before {
-			--size: 110%;
-			--color: oklch(var(--b1));
-		}
-
-		&:checked:after {
-			--size: 90%;
-			--color: transparent;
-			content: "\f00c";
-			font-size: xx-small;
-			color: oklch(var(--a));
+		input[type="checkbox"] {
+			position: relative;
+			margin-right: 10px;
+	
+			&:after,
+			&:before {
+				content: "";
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				width: var(--size);
+				height: var(--size);
+				border-radius: var(--rounded-btn, 2.5px);
+				transform: translate(-50%, -50%);
+				background-color: var(--color);
+			}
+	
+			&:before {
+				--size: 150%;
+				--color: oklch(var(--b1));
+			}
+	
+			&:checked:after {
+				--size: 100%;
+				--color: transparent;
+				content: "\f00c";
+				font-size: small;
+				color: oklch(var(--a));
+			}
 		}
 	}
 

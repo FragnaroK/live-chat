@@ -8,12 +8,12 @@
 	}
 }
 
-.chat {
+article.chat {
 	--delay: 0s;
 	--initial-delay: calc(var(--delay) + 0s);
 
 	&:first-child {
-		animation: newMessageTransition 2s 1 linear normal both, fadeIn 1s 0.1s 1 ease-in-out normal both;
+		animation: newMessageTransition .5s 1 linear normal both, fadeIn 1s .25s 1 ease-in-out normal both;
 	}
 
 	.chat-header > span {
@@ -22,13 +22,9 @@
 	}
 
 	&.chat-start .chat-bubble {
-		transform-origin: left;
-
 		& > time { float: left; }
 	}
 	&.chat-end .chat-bubble {
-		transform-origin: right;
-
 		& > time { float: right; }
 	}
 

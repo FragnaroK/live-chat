@@ -5,7 +5,7 @@ import tsconfigPaths from 'vite-tsconfig-paths'
 export default defineConfig({
 	plugins: [react(), tsconfigPaths()],
 	server: {
-		port: 5000 // Just needed if CORS needs to be tested
+		// port: 5000 // Just needed if CORS needs to be tested
 	}
 });
 

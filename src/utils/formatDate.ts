@@ -1,5 +1,5 @@
 export default function formatDate(date: string): { date: string; time: string } {
-    const dateObj = new Date(date);
+    const dateObj = new Date(Number(date));
 
     return {
         date: dateObj.toLocaleDateString('en-AU'),

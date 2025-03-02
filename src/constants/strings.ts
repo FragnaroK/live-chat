@@ -19,16 +19,17 @@ const MessageHistory = {
 const LoginModal = {
     TITLE: "Hey there!",
     INSTRUCTIONS: "Set your username to start chatting!",
-
-    BUTTON: "Let's go!",
     
+    INPUT_PLACEHOLDER: "Username",
+    MISSING_USERNAME: "Username field is empty",
+    
+    BUTTON: "Let's go!",
+
     CHECKING_USER: "Checking user existence...",
     CREATE_IN_PROGRESS: "Creating...",
     CREATE_SUCCESS: "User created!",
     CREATE_FAILURE: "Could not create user!",
 
-    INPUT_PLACEHOLDER: "Username",
-    MISSING_USERNAME: "Username field is empty"
 } as const
 
 const SettingsModal = {
@@ -45,8 +46,6 @@ const Placeholder = {
     MESSAGE_INPUT: "Type your message here...",
     SETTING_TEXT_INPUT: "Enter value"
 } as const
-
-
 
 export default {
     Warnings,

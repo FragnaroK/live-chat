@@ -25,13 +25,16 @@ const Settings: FC = () => {
         if (clear) {
             useSettingsStore.persist.clearStorage();
         }
-        
+
         window.location.reload();
     }
 
     return (
         <>
-            <button className="btn btn-secondary fixed top-0 right-0 m-7 z-50 rotate-icn-on-hover" onClick={() => setShowSettings(true)}>
+            <button
+                className="btn btn-secondary fixed top-0 right-0 m-7 z-50 rotate-icn-on-hover"
+                onClick={() => setShowSettings(true)}
+            >
                 <FontAwesomeIcon icon={faGear} /> {Strings.SettingsModal.BTN_TRIGGER}
             </button>
             <SettingsDialog

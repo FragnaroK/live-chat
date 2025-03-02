@@ -1,4 +1,4 @@
-import { FC, useRef, useEffect } from 'react'
+import React, { FC, useRef, useEffect } from 'react'
 import { DefaultProps } from '@Types/common'
 import useChatService from '@Hook/useChatService'
 import ChatBubble from '@Chat/Bubble'
@@ -10,6 +10,8 @@ import { faArrowDown } from '@fortawesome/free-solid-svg-icons'
 import useScroll from '@Hook/useScroll'
 import classNames from 'classnames'
 import useSettingsStore from '@Hook/useSettingsStore'
+import formatDate from '@App/utils/formatDate'
+import isNewDay from '@App/utils/isNewDay'
 
 const ChatHistory: FC<DefaultProps> = ({ user }) => {
 
@@ -31,21 +33,29 @@ const ChatHistory: FC<DefaultProps> = ({ user }) => {
             warning={Strings.Warnings.SERVER_DELAY}
           />
         )}
-        {messages.length > 0 && messages.map((message, i) => {
-          const prevMessage = i < messages.length - 1 ? messages[i + 1] : false;
-          const isSameUser = prevMessage && prevMessage.user.userId === message.user.userId
+        {
+          messages.length > 0 && messages
+            .map((message, i) => {
+              const prevMessage = i < messages.length - 1 ? messages[i + 1] : false;
+              const isSameUser = prevMessage && prevMessage.user.userId === message.user.userId
 
-          return (
-            <ChatBubble
-              message={message}
-              index={messages.length - i}
-              total={messages.length}
-              key={message._id}
-              hideUser={isSameUser}
-              pos={message.user.userId === user.userId ? 'end' : 'start'}
-            />
-          )
-        })}
+              return (
+                <React.Fragment key={message._id}>
+                  <ChatBubble
+                    message={message}
+                    index={messages.length - i}
+                    total={messages.length}
+                    hideUser={isSameUser}
+                    pos={message.user.userId === user.userId ? 'end' : 'start'}
+                  />
+                  {
+                    isNewDay(message.timestamp, prevMessage ? prevMessage.timestamp : undefined) && (
+                      <small className='date-divider'>{formatDate(message.timestamp).date}</small>
+                    )
+                  }
+                </React.Fragment>
+              )
+            })}
       </main>
       <button className={classNames('btn btn-ghost', onTop ? 'opacity-0' : '')} id="btn-scrollreset" disabled={onTop} onClick={() => { goToTop(true) }}>
         <FontAwesomeIcon icon={faArrowDown} bounce />

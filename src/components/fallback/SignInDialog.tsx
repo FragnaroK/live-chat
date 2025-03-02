@@ -55,10 +55,23 @@ const SignInDialog: FC<SignInDialogProps> = ({ createUser, isChecking, state }) 
             <div className="flex flex-col gap-4 p-4">
               <p>{Strings.LoginModal.INSTRUCTIONS}</p>
 
-              <label className="input flex items-center gap-2">
-                <span className="fa-regular fa-user" />
-                <input type="text" className="grow" title="Username" placeholder={Strings.LoginModal.INPUT_PLACEHOLDER} ref={inputRef} />
-              </label>
+              <form>
+                <input
+                  required
+                  type="input"
+                  className="input validator w-full"
+                  title="Username"
+                  placeholder={Strings.LoginModal.INPUT_PLACEHOLDER}
+                  ref={inputRef}
+                  pattern="[A-Za-z][A-Za-z0-9]*"
+                  minLength={3}
+                  maxLength={30} />
+                <p className="validator-hint">
+                  Must be 3 to 30 characters
+                  <br />containing only letters or numbers
+                </p>
+                {/* <input type="text" className="grow" title="Username" placeholder={Strings.LoginModal.INPUT_PLACEHOLDER} ref={inputRef} /> */}
+              </form>
 
               {isChecking && <DelayedWarningAlert text={Strings.Warnings.SERVER_DELAY} />}
 
