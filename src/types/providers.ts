@@ -6,6 +6,7 @@ import { ChatUser, IStore } from "@Types/common";
 export interface ISettings {
 	[key: string]: {
 		label: string;
+		hide?: boolean;
 		value: string | boolean;
 	};
 }
@@ -22,6 +23,7 @@ export interface SettingsContextProps {
 export interface ISettingsStore extends IStore {
     settings: ISettings;
 	setSettings: (settings: ISettings) => void;
+	toggleSetting: (key: string) => void;
 }
 
 // User Context

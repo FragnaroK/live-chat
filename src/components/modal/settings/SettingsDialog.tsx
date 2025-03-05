@@ -1,27 +1,20 @@
-import { FC, useCallback, useEffect, useState } from "react";
+import { FC, forwardRef, useCallback, useEffect, useState } from "react";
 import Logger from "node-logger-web";
 import { ISettings } from "@Types/providers";
 import "@Style/common/SettingsDialog.css";
 import Strings from '@Const/strings';
 
 interface SettingsModalProps {
-    show: boolean;
     settings: ISettings;
-    onClose: () => void;
     onSave: (settings: ISettings) => void;
     onLogOut: (clear: boolean) => void;
 }
 
 const log = new Logger("Component<SettingsDialog>", import.meta.env.VITE_LOGGING === 'true');
 
-export const SettingsDialog: FC<SettingsModalProps> = ({ show = false, settings, onClose, onSave, onLogOut }) => {
+export const SettingsDialog = forwardRef<HTMLDialogElement, SettingsModalProps>(({ settings, onSave, onLogOut }, ref) => {
 
     const [modifiedSettings, setModifiedSettings] = useState<ISettings>(settings);
-
-    const handleClose = () => {
-        log.d('Settings closed')
-        onClose();
-    }
 
     const handleChange = (key: keyof ISettings, newValue: string | boolean) => {
         setModifiedSettings((prev) => ({
@@ -33,7 +26,6 @@ export const SettingsDialog: FC<SettingsModalProps> = ({ show = false, settings,
     const handleSave = useCallback(() => {
         log.d("Saving new settings", modifiedSettings);
         onSave(modifiedSettings);
-        handleClose();
     }, [modifiedSettings, onSave]);
 
     const handleLogOut = useCallback(() => {
@@ -46,13 +38,15 @@ export const SettingsDialog: FC<SettingsModalProps> = ({ show = false, settings,
     }, [settings])
 
     return (
-        <dialog id="settings_modal" className="modal" open={show}>
+        <dialog id="settings_modal" className="modal" ref={ref}>
             <div className="modal-box">
                 <h2 className="font-bold">{Strings.SettingsModal.TITLE}</h2>
 
                 {/* Settings List */}
                 <section className="w-full flex flex-col">
                     {Object.keys(modifiedSettings).map((key) => {
+                        if (modifiedSettings[key].hide) return;
+
                         const { label, value } = modifiedSettings[key];
 
                         return typeof value === "string" ? (
@@ -88,15 +82,19 @@ export const SettingsDialog: FC<SettingsModalProps> = ({ show = false, settings,
                         </button>
                     </div>
                     <div className="modal-action">
-                        <button className="btn btn-error" onClick={handleClose}>
-                            {Strings.SettingsModal.BTN_CLOSE}
-                        </button>
-                        <button className="btn btn-success" onClick={handleSave}>
-                            {Strings.SettingsModal.BTN_SAVE}
-                        </button>
+                        <form method="dialog">
+                            <button className="btn btn-error">
+                                {Strings.SettingsModal.BTN_CLOSE}
+                            </button>
+                        </form>
+                        <form method="dialog">
+                            <button className="btn btn-success" onClick={handleSave}>
+                                {Strings.SettingsModal.BTN_SAVE}
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
         </dialog>
     );
-};
+});

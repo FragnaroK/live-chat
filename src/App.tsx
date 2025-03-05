@@ -18,8 +18,10 @@ function App() {
         className={
           classNames(
             'size-full bg-base-300 overflow-hidden',
-            disableAnimations.value ? 'disableAnimations' : '',
-            isVirtualKeyboardClosed ? '' : 'keyboard-open'
+            {
+              'disableAnimations': disableAnimations.value,
+              'keyboard-open': !isVirtualKeyboardClosed
+            }
           )
         }
         id="App">

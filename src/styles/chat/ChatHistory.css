@@ -32,17 +32,18 @@
 		pointer-events: none;
 	}
 
+	&::before {
+		height: calc(var(--final-input-size) + 15px);
+		z-index: var(--main-layer);
+		background-image: linear-gradient(to top, var(--color-base-300) 50%, transparent);
+	}
+
 	&::after {
 		height: var(--final-input-size);
-		z-index: 2;
+		z-index: var(--alt-layer);
 		background-image: linear-gradient(to top, var(--color-base-300), transparent);
 	}
 
-	&::before {
-		height: calc(var(--final-input-size) + 15px);
-		z-index: 1;
-		background-image: linear-gradient(to top, var(--color-base-300) 50%, transparent);
-	}
 
 	/* li {
 		display: flex;
@@ -89,6 +90,7 @@
 		left: 50%;
 		bottom: var(--final-input-size);
 		translate: -50% 0;
+		z-index: var(--under-mid-layer);
 
 		&.opacity-0 {
 			pointer-events: none;

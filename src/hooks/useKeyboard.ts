@@ -4,7 +4,11 @@ import Keyboard from "@Const/keyboard";
 
 const log = new Logger("Hook<useKeyboard>", import.meta.env.VITE_LOGGING === "true");
 
-export default function useKeyboard(onSend?: () => void, sendOnEnter?: boolean) {
+export default function useKeyboard(
+	onSend?: () => void, 
+	sendOnEnter?: boolean,
+	onKey?: (key: string) => void, 
+) {
 	const [isShiftPressed, setIsShiftPressed] = useState(false);
 	const [isVirtualKeyboardClosed, setIsVirtualKeyboardClosed] = useState(true);
 	const prevHeight = useRef<number>(0);
@@ -20,6 +24,8 @@ export default function useKeyboard(onSend?: () => void, sendOnEnter?: boolean) 
 	const onKeyUp = useCallback(
 		(e: React.KeyboardEvent<HTMLTextAreaElement>) => {
 			log.d("Key up: ", e.key, isShiftPressed);
+
+			onKey?.(e.key);
 
 			switch (e.key) {
 				case Keyboard.Key.ENTER:

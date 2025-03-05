@@ -12,6 +12,7 @@ import classNames from 'classnames'
 import useSettingsStore from '@Hook/useSettingsStore'
 import formatDate from '@App/utils/formatDate'
 import isNewDay from '@App/utils/isNewDay'
+import Button from '@App/components/common/Button'
 
 const ChatHistory: FC<DefaultProps> = ({ user }) => {
 
@@ -25,14 +26,14 @@ const ChatHistory: FC<DefaultProps> = ({ user }) => {
   }, [messages])
 
   return (
-    <article className='chat-history' ref={scrollContainerRef}>
-      <main>
-        {messages.length === 0 && (
+    <article className='chat-history' >
+      <main ref={scrollContainerRef}>
+        {messages.length === 0 &&
           <Loader
             label={isServerUp ? Strings.ServerConnection.CONNECTED : Strings.ServerConnection.PENDING}
             warning={Strings.Warnings.SERVER_DELAY}
           />
-        )}
+        }
         {
           messages.length > 0 && messages
             .map((message, i) => {
@@ -43,8 +44,6 @@ const ChatHistory: FC<DefaultProps> = ({ user }) => {
                 <React.Fragment key={message._id}>
                   <ChatBubble
                     message={message}
-                    index={messages.length - i}
-                    total={messages.length}
                     hideUser={isSameUser}
                     pos={message.user.userId === user.userId ? 'end' : 'start'}
                   />
@@ -55,12 +54,13 @@ const ChatHistory: FC<DefaultProps> = ({ user }) => {
                   }
                 </React.Fragment>
               )
-            })}
+            })
+        }
       </main>
-      <button className={classNames('btn btn-ghost', onTop ? 'opacity-0' : '')} id="btn-scrollreset" disabled={onTop} onClick={() => { goToTop() }}>
-        <FontAwesomeIcon icon={faArrowDown} bounce />
+      <Button className={classNames('btn-ghost', { 'opacity-0': onTop })} id="btn-scrollreset" disabled={onTop} onClick={() => { goToTop() }}>
+        <FontAwesomeIcon icon={faArrowDown} bounce={!onTop} />
         {Strings.MessageHistory.BTN_TO_TOP}
-      </button>
+      </Button>
     </article>
   )
 }

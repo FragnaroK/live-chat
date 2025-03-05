@@ -12,6 +12,7 @@ const settings: ISettings = {
 	disableAnimations: { label: "Disable animations", value: false },
 	disableAutoScroll: { label: "Disable auto scroll to new message", value: false },
 	clearLocalData: { label: "Clear local data on logout", value: false },
+	showMessagePreview: { label: "Preview message", value: false, hide: true}
 } as const;
 
 export default settings;

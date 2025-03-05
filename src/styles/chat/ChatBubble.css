@@ -1,46 +1,44 @@
-@keyframes newMessageTransition {
-	from {
-		height: 0%;
-	}
-
-	to {
-		height: 100%;
-	}
-}
-
 article.chat {
 	--delay: 0s;
 	--initial-delay: calc(var(--delay) + 0s);
+	/* If --isAnimated is 0 then the animation transition will be 0s */
+	--isAnimated: 1;
 
 	&:first-child {
-		animation: newMessageTransition .5s 1 linear normal both, fadeIn 1s .25s 1 ease-in-out normal both;
+		animation: newMessageTransition calc(0.5s * var(--isAnimated)) 1 linear normal both,
+			fadeIn calc(1s * var(--isAnimated)) calc(0.25s * var(--isAnimated)) 1 ease-in-out normal both;
 	}
 
-	.chat-header > span {
-			color: var(--user-color);
-			font-weight: 600;
+	& .chat-header > span {
+		color: var(--user-color);
+		font-weight: 600;
 	}
 
 	&.chat-start .chat-bubble {
-		& > time { float: left; }
+		& > time {
+			float: left;
+		}
 
 		&::before {
-			transform: translateX(17%) translateY(35%) rotate(64deg) ;
+			transform: translateX(17%) translateY(35%) rotate(64deg);
 			border-bottom-right-radius: 100%;
 		}
 	}
 	&.chat-end .chat-bubble {
-		& > time { float: right; }
+		& > time {
+			float: right;
+		}
 
 		&::before {
-			transform: translateX(-21%) translateY(35%) rotate(-64deg) ;
+			transform: translateX(-21%) translateY(35%) rotate(-64deg);
 			border-bottom-left-radius: 100%;
-		}		
+		}
 	}
 
 	.chat-bubble {
 		--chat-bubble-border: 1px solid var(--user-color);
 		position: relative;
+		min-width: 20%;
 		box-shadow: 0px 0px 10px 1px rgba(0, 0, 0, 0.2);
 		border: var(--chat-bubble-border);
 		border-bottom-right-radius: 8px;
@@ -48,7 +46,7 @@ article.chat {
 		&::before {
 			mask: none;
 			transform-origin: center;
-			bottom: 0; 
+			bottom: 0;
 			right: 0;
 			border-bottom: var(--chat-bubble-border);
 			border-right: var(--chat-bubble-border);
@@ -62,7 +60,17 @@ article.chat {
 		}
 
 		& > time {
-			opacity: .5;
+			opacity: 0.5;
 		}
 	}
-} 
+}
+
+@keyframes newMessageTransition {
+	from {
+		height: 0%;
+	}
+
+	to {
+		height: 100%;
+	}
+}

@@ -52,7 +52,8 @@ const HelpModal = {
 
 const Placeholder = {
     MESSAGE_INPUT: "Type your message here...",
-    SETTING_TEXT_INPUT: "Enter value"
+    SETTING_TEXT_INPUT: "Enter value",
+    MESSAGE_PREVIEW: "> Please start writting a message"
 } as const
 
 export default {

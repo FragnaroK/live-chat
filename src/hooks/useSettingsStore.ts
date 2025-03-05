@@ -9,6 +9,7 @@ const useSettingsStore = create<ISettingsStore>()(
         (set, get) => ({
             settings: DefaultSettings,
             setSettings: (settings) => set({ settings: { ...get().settings, ...settings } }),
+            toggleSetting: (key: string) => set({ settings: { ...get().settings, [key]: { ...get().settings[key], value: !get().settings[key].value } }})
         }),
         { name: Const.storage.settings }
     )

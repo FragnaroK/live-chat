@@ -1,13 +1,11 @@
 import { Components } from "react-markdown";
+import With from "./With";
 
 
 const MarkdownComponents: Components = {
 
     p: ({ children }) => <p className="mb-2" >{children}</p>,
 
-    ul: ({ children }) => <ul className="list-disc ml-6 mb-4" >{children}</ul>,
-    ol: ({ children }) => <ol className="list-decimal ml-6 mb-4" >{children}</ol>,
-    li: ({ children }) => <li className="mb-1" >{children}</li>,
 
     blockquote: ({ children }) => (
         <blockquote className="border-l-4 pl-4 italic my-4" >
@@ -24,7 +22,7 @@ const MarkdownComponents: Components = {
 
 
     table: ({ children }) => (
-        <div className="overflow-x-auto rounded-md border border-base-content/5 bg-base-300">
+        <div className="overflow-x-auto rounded-md border border-base-content/5 bg-base-300 my-5">
             <table className="table">{children}</table>
         </div>
     ),
@@ -32,6 +30,12 @@ const MarkdownComponents: Components = {
     img: ({ ...props }) => <img
         className="my-[15px] mx-[5px] max-h-[250px] object-contain rounded"
         {...props} />,
+
+    a: ({ children, ...props }) => (
+        <With tag={{ name: 'span' }} onlyIf={props.href !== children} className="lg:tooltip" data-tip={props.href}>
+            <a className="pointer-events-auto" {...props}>{children}</a>
+        </With>
+    )
 };
 
 

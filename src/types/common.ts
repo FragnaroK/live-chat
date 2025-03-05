@@ -3,6 +3,8 @@ import { CSSProperties, ReactNode } from "react";
 export interface DefaultProps<Children = ReactNode> {
 	user: ChatUser;
 	children?: Children;
+	className?: string;
+	id?: string;
 }
 
 export interface ChatMessage {

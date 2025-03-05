@@ -9,15 +9,14 @@ import MarkdownComponents from '@Component/common/MarkdownComponents'
 
 interface ChatBubbleProps {
   message: ChatMessage,
-  index: number,
-  total: number,
   pos: 'start' | 'end',
-  hideUser?: boolean
+  hideUser?: boolean,
+  disableAnimation?: boolean
 }
 
 const remarkPlugins = [remarkGfm]
 
-const ChatBubble: FC<ChatBubbleProps> = ({ message: { user, message, timestamp, _id }, index, total, pos = "start", hideUser = true }) => {
+const ChatBubble: FC<ChatBubbleProps> = ({ message: { user, message, timestamp, _id }, disableAnimation = false, pos = "start", hideUser = true }) => {
 
   if (!user) {
     return <p>Loading...</p>;
@@ -32,7 +31,7 @@ const ChatBubble: FC<ChatBubbleProps> = ({ message: { user, message, timestamp, 
 
   const cssVars: ExtendedCSSProperties = {
     "--user-color": user.color,
-    "--delay": `${(total - index) / (total / 2)}s`
+    "--isAnimated": disableAnimation ? '0' : '1'
   }
 
   return (

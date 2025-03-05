@@ -6,61 +6,68 @@
 	align-items: center;
 	height: var(--input-size);
 	padding: 0px 15px;
-	z-index: 10;
+	z-index: var(--mid-layer);
 	pointer-events: none;
 	transition: transform var(--on-kbd-open-transition);
 	transform-origin: bottom;
 	transform: translateY(calc(var(--input-margin-bottom) * -1));
 
+	& > .chat-input-preview {
+		pointer-events: none;
+		position: absolute;
+		top: 0%;
+		right: 0;
+		padding-right: 15px;
+		padding-bottom: 15px;
+		width: 100%;
+		height: fit-content;
+		transform: translateY(-100%);
+		transition: opacity 0.15s ease-in-out, transform 0.25s ease-in-out;
+		background-image: linear-gradient(to top, var(--color-base-300) 50%, transparent);
+		z-index: var(--main-layer);
 
-	& > * {
-		pointer-events: all;
-		height: var(--input-size);
-	}
+		& > .chat * {
+			pointer-events: all;
+		}
 
-	& > textarea {
-		resize: none;
-		scrollbar-width: thin;
-		
-		&:focus {
-			border-color: var(--user-color);
+		&.hide {
+			transform: translateY(-75%);
+			opacity: 0;
+			user-select: none;
 		}
 	}
 
-	& > button {
+	& > .input-container,
+	&  .submit-btn {
+		position: relative;
+		pointer-events: all;
+		height: var(--input-size);
+		z-index: var(--alt-layer);
+	}
+
+	& > .input-container {
+		& > textarea {
+			resize: none;
+			scrollbar-width: thin;
+
+			&:focus {
+				border-color: var(--user-color);
+			}
+		}
+
+		& > .input-tools {
+			position: absolute;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: start;
+		}
+	}
+
+	& .submit-btn {
 		display: flex;
 		margin-left: 5px;
 		justify-content: center;
 		align-items: center;
-
-		& > div {
-			position: relative;
-			width: 30px;
-			height: 100%;
-			overflow: hidden;
-
-			& > span {
-				--base-transform: translate(-50%, -50%);
-
-				position: absolute;
-				top: 50%;
-				left: 50%;
-				transform: var(--base-transform);
-				transition: 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-
-				&:nth-child(2) {
-					transform: var(--base-transform) translateY(500%);
-				}
-			}
-
-			&.pending > span {
-				&:nth-child(1) {
-					transform: var(--base-transform) translateY(-500%);
-				}
-				&:nth-child(2) {
-					transform: var(--base-transform) translateY(0%);
-				}
-			}
-		}
 	}
 }

@@ -1,4 +1,4 @@
-import { useState, FC } from "react";
+import { useState, FC, useRef } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGear } from "@fortawesome/free-solid-svg-icons";
 import Logger from "node-logger-web";
@@ -7,12 +7,13 @@ import { SettingsDialog } from "@App/components/modal/settings/SettingsDialog";
 import Strings from '@Const/strings';
 import useSettingsStore from "@Hook/useSettingsStore";
 import useUserStore from "@Hook/useUserStore";
+import Button from '../../common/Button';
 
 const log = new Logger("Context<SettingsProvider>", import.meta.env.VITE_LOGGING === 'true');
 
 const Settings: FC = () => {
     const store = useSettingsStore();
-    const [showSettings, setShowSettings] = useState(false);
+    const modalRef = useRef<HTMLDialogElement>(null!)
 
     const saveSettings = (newSettings: ISettings) => {
         log.d("Updating settings", newSettings)
@@ -31,16 +32,15 @@ const Settings: FC = () => {
 
     return (
         <>
-            <button
-                className="btn btn-ghost fixed top-2.5 right-5 z-50 rotate-icn-on-hover"
-                onClick={() => setShowSettings(true)}
+            <Button
+                className="btn-ghost fixed top-2.5 right-5 z-50 rotate-icn-on-hover"
+                onClick={() => modalRef.current?.showModal()}
             >
                 <FontAwesomeIcon icon={faGear} /> {Strings.SettingsModal.BTN_TRIGGER}
-            </button>
+            </Button>
             <SettingsDialog
-                show={showSettings}
+                ref={modalRef}
                 settings={store.settings}
-                onClose={() => setShowSettings(false)}
                 onSave={saveSettings}
                 onLogOut={onLogOut}
             />

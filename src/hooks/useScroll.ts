@@ -21,10 +21,11 @@ export default function useScroll(container: RefObject<HTMLElement | null>) {
 		// Messages container should be reversed so instead of `<= 50` should be `>= -50`
 		const isOnTop = container.current.scrollTop >= -50;
 
-		if (onTop !== isOnTop) {
-			return setOnTop(isOnTop);
+		if (isOnTop !== onTop) {
+			return setOnTop((prev) => prev !== isOnTop ? isOnTop : prev);
 		}
 	}, [onTop, container]);
+
 
 	useEffect(() => {
 		if (!container.current) return;

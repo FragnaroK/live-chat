@@ -1,4 +1,4 @@
-import { FC, useRef, useState } from 'react'
+import { FC, useEffect, useRef, useState } from 'react'
 import { DefaultProps, ExtendedCSSProperties } from '@Types/common'
 import useChatService from '@Hook/useChatService'
 import '@Style/chat/ChatInput.css';
@@ -10,6 +10,14 @@ import useKeyboard from '@Hook/useKeyboard';
 import wait from '@Util/wait';
 import AppError, { ErrorCode, ExtendedError } from '@Class/Error';
 import useSettingsStore from '@Hook/useSettingsStore';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
+import MarkdownPreview from '@App/components/common/MarkdownPreview';
+import Button from '../components/common/Button';
+
+interface ChatInputProps extends DefaultProps {
+
+}
 
 const log = new Logger('Component<ChatInput>', import.meta.env.VITE_LOGGING === 'true')
 
@@ -18,10 +26,18 @@ const ChatInput: FC<DefaultProps> = ({ user }) => {
     const { sendMessage } = useChatService(user, { disableFetch: true })
     const { settings: { sendOnEnter } } = useSettingsStore();
     const [isLoading, setIsLoading] = useState(false);
-    const inputRef = useRef<HTMLTextAreaElement>(null)
+    const inputRef = useRef<HTMLTextAreaElement>(null);
+    const [inputText, setInputText] = useState<string>('');
+    const { settings: { showMessagePreview }, toggleSetting } = useSettingsStore();
 
     const onMessageSent = () => {
         wait.sync(250, () => { setIsLoading(false) })
+    }
+
+    const onInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        if (!showMessagePreview.value) return;
+
+        setInputText(e.target.value)
     }
 
     const onSend = async () => {
@@ -36,6 +52,12 @@ const ChatInput: FC<DefaultProps> = ({ user }) => {
             inputRef.current.value = '';
 
             log.d("Input send button clicked!", message);
+
+            if (showMessagePreview) {
+                toggleSetting("showMessagePreview")
+                setInputText('');
+            }
+            
             setIsLoading(true)
             sendMessage(message, onMessageSent)
         } catch (error) {
@@ -48,24 +70,39 @@ const ChatInput: FC<DefaultProps> = ({ user }) => {
         }
     }
 
-    const { onKeyDown, onKeyUp } = useKeyboard(onSend, Boolean(sendOnEnter.value));
-
+    const { onKeyDown, onKeyUp } = useKeyboard(
+        onSend,
+        Boolean(sendOnEnter.value)
+    );
 
     return (
         <section className='chat-input w-full' style={{ "--user-color": user.color } as ExtendedCSSProperties}>
-            <textarea
-                ref={inputRef}
-                className='textarea w-11/12'
-                placeholder={Strings.Placeholder.MESSAGE_INPUT}
-                onKeyUp={onKeyUp}
-                onKeyDown={onKeyDown}
-            />
-            <button className="btn btn-secondary h-full" onClick={onSend}>
-                <div className={classNames(isLoading ? "pending" : "")}>
-                    <span className="fa-regular fa-paper-plane" />
-                    <span className="loading loading-spinner loading-sm" />
-                </div>
-            </button>
+            <section className={classNames('chat-input-preview', { 'hide': !showMessagePreview.value })}>
+                <MarkdownPreview message={inputText} user={user} />
+            </section>
+            <section className='input-container w-11/12'>
+                <textarea
+                    ref={inputRef}
+                    className='textarea size-full'
+                    placeholder={Strings.Placeholder.MESSAGE_INPUT}
+                    onKeyUp={onKeyUp}
+                    onKeyDown={onKeyDown}
+                    onChange={onInputChange}
+                />
+                <section className='input-tools right-2 top-1.5'>
+                    <Button className='btn-ghost btn-circle btn-xs preview-btn' tooltip={`${showMessagePreview.value ? "Hide" : "Show"} message preview`} onClick={() => { toggleSetting("showMessagePreview") }}>
+                        <FontAwesomeIcon icon={showMessagePreview.value ? faEyeSlash : faEye} />
+                    </Button>
+                </section>
+            </section>
+            
+            <Button className='btn-secondary h-full submit-btn' tooltipClassName='h-full' tooltip='Send message' onClick={onSend}>
+                <label className="swap swap-rotate">
+                    <input type="checkbox" defaultChecked={!isLoading} />
+                    <span className="swap-off loading loading-spinner loading-sm" />
+                    <span className="swap-on fa-regular fa-paper-plane" />
+                </label>
+            </Button>
         </section>
     )
 }
