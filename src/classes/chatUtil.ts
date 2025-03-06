@@ -46,7 +46,10 @@ class ChatMessageUtil {
         if (message.length > maxLength) {
             message = message.substring(0, maxLength); // Trim message to max length
         }
-        return DOMPurify.sanitize(message);
+
+        const sanitized = DOMPurify.sanitize(message);
+
+        return !sanitized.trim() ? 'User message deleted due to forbidden content' : sanitized;
     }
 
     static readonly create = async (user: ChatUserSchema, message: string, maxLength = this.maxMessageLength) => {

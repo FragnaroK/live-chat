@@ -73,5 +73,30 @@ describe('Messages API', () => {
             expect(response.body).toHaveProperty('code');
             expect(response.body.code).toBe(new MissingValues().code);
         });
+
+        test('should accept forbidden payload', async () => {
+            const forbiddenPayload = {
+                message: '<script> alert("hello there") </script>',
+                user: {
+                    color: '#000000',
+                    userId: crypto.randomUUID(),
+                    username: `TestSubject`,
+                },
+            }; // Missing `username`
+
+            const response = await request(serverInstance.app)
+                .post(endpoint)
+                .send(forbiddenPayload)
+                .set('Content-Type', 'application/json')
+                .set('Accept', 'application/json')
+                .expect(201);
+
+            const messageSent = response.body;
+
+            expect(messageSent).toMatchObject({
+                ...forbiddenPayload,
+                message: 'User message deleted due to forbidden content'
+            });
+        });
     });
 });
