@@ -5,41 +5,51 @@
 	logs: true;
 };
 
-:root {
-	--input-size: 90px;
-	--input-margin-bottom: 15px;
-	--on-kbd-open-transition: .10s linear;
-	
-	/* if virtual keyboard is open, this will be -1 and the transformation will begin  */
-	--is-kbd-open: 0;
+@layer base {
+	:root {
+		--input-size: 90px;
+		--input-margin-bottom: 15px;
+		--on-kbd-open-transition: 0.1s linear;
 
-	/* predefined z-index levels */
-	--top-layer: 100;
-	--under-top-layer: 99;
+		/* if virtual keyboard is open, this will be -1 and the transformation will begin  */
+		--is-kbd-open: 0;
+		/* predefined z-index levels */
+		--top-layer: 100;
+		--under-top-layer: 99;
 
-	--mid-layer: 50;
-	--under-mid-layer: 49;
+		--mid-layer: 50;
+		--under-mid-layer: 49;
 
-	--low-layer: 5;
-	--under-low-layer: 4;
+		--low-layer: 5;
+		--under-low-layer: 4;
 
-	--main-layer: 1;
-	--alt-layer: 2;
-}
+		--main-layer: 1;
+		--alt-layer: 2;
+	}
+};
 
 * {
 	/* Workaround for ghost scrollbar when modal shows up */
 	scrollbar-gutter: unset !important;
+	transition-property: opacity, border, background, transform;
+	transition-duration: .25s;
+	transition-timing-function: ease-in-out;
 }
 
-*:not([class*="tooltip"]):before,
-*:not([class*="tooltip"]):after {
+*:not([class*="tooltip"])::before,
+*:not([class*="tooltip"])::after {
 	font-family: "Font Awesome 6 Free";
 	font-weight: 900;
 }
 
+[class*="tooltip"]::before,
+[class*="tooltip"]::after {
+	pointer-events: none !important;
+	z-index: var(--top-layer) !important;
+}
 
-html, body {
+html,
+body {
 	overflow: hidden;
 }
 
@@ -58,21 +68,6 @@ a {
 
 	&:hover {
 		text-decoration: underline;
-	}
-
-	&[href*="@"] {
-		margin: 0px 1px;
-		padding: 1px 5px;
-		border-radius: 5px;
-		background-color: var(--color-base-100);
-
-		&:before {
-			content: "\f0e0";
-			padding-right: 5px;
-		}
-	}
-	&[href^="#"] {
-		background-color: transparent;
 	}
 }
 
@@ -131,14 +126,16 @@ h6 {
 
 textarea,
 label {
-	transition: all 0.2s ease-in-out;
+	transition-property: opacity, border, background, transform;
+	transition-duration: 0.2s;
+	transition-timing-function: ease-in-out;
 	outline-offset: 0 !important;
 	outline-width: 0 !important;
-	
+
 	&:focus {
 		outline: none !important;
 	}
-}  
+}
 
 .disableAnimations *,
 .disableAnimations *:hover,
@@ -164,7 +161,7 @@ label {
 		inset: 0;
 		opacity: 0;
 		backdrop-filter: blur(10px) brightness(0.5);
-		transition: opacity .25s ease-in-out;
+		transition: opacity 0.25s ease-in-out;
 		pointer-events: none;
 	}
 }
@@ -195,4 +192,4 @@ label {
 	to {
 		transform: scaleX(1);
 	}
-} 
+}

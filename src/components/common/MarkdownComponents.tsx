@@ -33,7 +33,14 @@ const MarkdownComponents: Components = {
 
     a: ({ children, ...props }) => (
         <With tag={{ name: 'span' }} onlyIf={props.href !== children} className="lg:tooltip" data-tip={props.href}>
-            <a className="pointer-events-auto" {...props}>{children}</a>
+            <a className="pointer-events-auto" target="_blank" {...props}>
+                {children}
+                {
+                    String(children).includes("@") ?
+                        <i className='fa fa-envelope pl-1.5' /> :
+                        <i className='fa fa-external-link pl-1.5' />
+                }
+            </a>
         </With>
     )
 };

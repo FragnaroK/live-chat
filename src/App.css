@@ -1,7 +1,8 @@
 #App {
-
-    &.keyboard-open {
-        --input-margin-bottom: 40svh;
-        --is-kbd-open: 1;
-    }
+	@media only screen and (hover: none) and (pointer: coarse) {
+		&.keyboard-open {
+			--input-margin-bottom: 40svh;
+			--is-kbd-open: 1;
+		}
+	}
 }

@@ -2,7 +2,6 @@
 	--final-input-size: calc(var(--input-size) + var(--input-margin-bottom) + 55px);
 
 	overflow: hidden;
-	padding-top: 5svh;
 	padding-left: 5px;
 	padding-right: 5px;
 	height: 100%;
@@ -22,8 +21,8 @@
 		transition: transform var(--on-kbd-open-transition);
 	}
 
-	&:after,
-	&:before {
+	&::after,
+	&::before {
 		content: "";
 		position: fixed;
 		left: 0;
@@ -44,56 +43,18 @@
 		background-image: linear-gradient(to top, var(--color-base-300), transparent);
 	}
 
-
-	/* li {
-		display: flex;
-		justify-content: center;
-		align-items: center;
-
-		input[type="checkbox"] {
-			position: relative;
-			margin-right: 10px;
-
-			&:after,
-			&:before {
-				content: "";
-				position: absolute;
-				top: 50%;
-				left: 50%;
-				display: flex;
-				justify-content: center;
-				align-items: center;
-				width: var(--size);
-				height: var(--size);
-				border-radius: var(--rounded-btn, 2.5px);
-				transform: translate(-50%, -50%);
-				background-color: var(--color);
-			}
-
-			&:before {
-				--size: 150%;
-				--color: var(--color-base-100);
-			}
-
-			&:checked:after {
-				--size: 100%;
-				--color: transparent;
-				content: "\f00c";
-				font-size: small;
-				color: var(--color-accent);
-			}
-		}
-	} */
-
-	#btn-scrollreset {
+	& .history-actions {
 		position: fixed;
 		left: 50%;
-		bottom: var(--final-input-size);
 		translate: -50% 0;
 		z-index: var(--under-mid-layer);
 
-		&.opacity-0 {
-			pointer-events: none;
+		& #btn-scrollreset {
+			will-change: opacity;
+
+			&.opacity-0 {
+				pointer-events: none;
+			}
 		}
 	}
 }

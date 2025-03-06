@@ -1,4 +1,4 @@
-import { FC, useEffect, useRef, useState } from 'react'
+import { FC, useCallback, useEffect, useRef, useState } from 'react'
 import { DefaultProps, ExtendedCSSProperties } from '@Types/common'
 import useChatService from '@Hook/useChatService'
 import '@Style/chat/ChatInput.css';
@@ -14,10 +14,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
 import MarkdownPreview from '@App/components/common/MarkdownPreview';
 import Button from '../components/common/Button';
-
-interface ChatInputProps extends DefaultProps {
-
-}
 
 const log = new Logger('Component<ChatInput>', import.meta.env.VITE_LOGGING === 'true')
 
@@ -40,7 +36,7 @@ const ChatInput: FC<DefaultProps> = ({ user }) => {
         setInputText(e.target.value)
     }
 
-    const onSend = async () => {
+    const onSend = useCallback(async () => {
         try {
             if (!inputRef.current) return;
             if (inputRef.current.value.trim() === '') {
@@ -53,13 +49,13 @@ const ChatInput: FC<DefaultProps> = ({ user }) => {
 
             log.d("Input send button clicked!", message);
 
-            if (showMessagePreview) {
+            setIsLoading(true)
+            sendMessage(message, onMessageSent)
+
+            if (showMessagePreview.value) {
                 toggleSetting("showMessagePreview")
                 setInputText('');
             }
-            
-            setIsLoading(true)
-            sendMessage(message, onMessageSent)
         } catch (error) {
             setIsLoading(false);
             log.e("Could not send message \n", error);
@@ -68,19 +64,23 @@ const ChatInput: FC<DefaultProps> = ({ user }) => {
                 toast.error(Strings.Errors.MESSAGE_MISSING)
             }
         }
-    }
+    }, [showMessagePreview.value, inputRef.current])
 
     const { onKeyDown, onKeyUp } = useKeyboard(
         onSend,
         Boolean(sendOnEnter.value)
     );
 
+    useEffect(() => {
+        console.log("isLoading", isLoading)
+    }, [isLoading])
+
     return (
         <section className='chat-input w-full' style={{ "--user-color": user.color } as ExtendedCSSProperties}>
             <section className={classNames('chat-input-preview', { 'hide': !showMessagePreview.value })}>
                 <MarkdownPreview message={inputText} user={user} />
             </section>
-            <section className='input-container w-11/12'>
+            <section className='input-container lg:w-11/12 w-9/12'>
                 <textarea
                     ref={inputRef}
                     className='textarea size-full'
@@ -90,15 +90,19 @@ const ChatInput: FC<DefaultProps> = ({ user }) => {
                     onChange={onInputChange}
                 />
                 <section className='input-tools right-2 top-1.5'>
-                    <Button className='btn-ghost btn-circle btn-xs preview-btn' tooltip={`${showMessagePreview.value ? "Hide" : "Show"} message preview`} onClick={() => { toggleSetting("showMessagePreview") }}>
+                    <Button
+                        className='btn-ghost btn-circle btn-xs preview-btn'
+                        tooltipPos='left'
+                        tooltip={`${showMessagePreview.value ? "Hide" : "Show"} message preview`}
+                        onClick={() => { toggleSetting("showMessagePreview") }}>
                         <FontAwesomeIcon icon={showMessagePreview.value ? faEyeSlash : faEye} />
                     </Button>
                 </section>
             </section>
-            
-            <Button className='btn-secondary h-full submit-btn' tooltipClassName='h-full' tooltip='Send message' onClick={onSend}>
+
+            <Button className='size-full submit-btn' disabled={isLoading} tooltipClassName='h-full lg:w-1/12 w-3/12' tooltip='Send message' onClick={onSend}>
                 <label className="swap swap-rotate">
-                    <input type="checkbox" defaultChecked={!isLoading} />
+                    <input type="checkbox" disabled checked={!isLoading} />
                     <span className="swap-off loading loading-spinner loading-sm" />
                     <span className="swap-on fa-regular fa-paper-plane" />
                 </label>

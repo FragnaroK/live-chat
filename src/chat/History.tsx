@@ -1,4 +1,4 @@
-import React, { FC, useRef, useEffect } from 'react'
+import React, { FC, useRef, useLayoutEffect } from 'react'
 import { DefaultProps } from '@Types/common'
 import useChatService from '@Hook/useChatService'
 import ChatBubble from '@Chat/Bubble'
@@ -21,9 +21,10 @@ const ChatHistory: FC<DefaultProps> = ({ user }) => {
   const scrollContainerRef = useRef<HTMLElement | null>(null);
   const { onTop, goToTop } = useScroll(scrollContainerRef)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!disableAutoScroll.value && !onTop) goToTop();
-  }, [messages])
+  }, [messages]);
+
 
   return (
     <article className='chat-history' >
@@ -39,16 +40,17 @@ const ChatHistory: FC<DefaultProps> = ({ user }) => {
             .map((message, i) => {
               const prevMessage = i < messages.length - 1 ? messages[i + 1] : false;
               const isSameUser = prevMessage && prevMessage.user.userId === message.user.userId
+              const dateSeparator = isNewDay(message.timestamp, prevMessage ? prevMessage.timestamp : undefined);
 
               return (
                 <React.Fragment key={message._id}>
                   <ChatBubble
                     message={message}
-                    hideUser={isSameUser}
+                    hideUser={isSameUser && !dateSeparator}
                     pos={message.user.userId === user.userId ? 'end' : 'start'}
                   />
                   {
-                    isNewDay(message.timestamp, prevMessage ? prevMessage.timestamp : undefined) && (
+                    dateSeparator && (
                       <small className='divider'>{formatDate(message.timestamp).date}</small>
                     )
                   }
@@ -57,10 +59,18 @@ const ChatHistory: FC<DefaultProps> = ({ user }) => {
             })
         }
       </main>
-      <Button className={classNames('btn-ghost', { 'opacity-0': onTop })} id="btn-scrollreset" disabled={onTop} onClick={() => { goToTop() }}>
-        <FontAwesomeIcon icon={faArrowDown} bounce={!onTop} />
-        {Strings.MessageHistory.BTN_TO_TOP}
-      </Button>
+      <section className='history-actions top-2.5'>
+        <Button
+          className={classNames('btn-ghost', { 'opacity-0': onTop })}
+          id="btn-scrollreset"
+          tooltip={Strings.MessageHistory.BTN_TO_TOP}
+          tooltipPos='bottom'
+          disabled={onTop}
+          onClick={() => { goToTop() }}
+        >
+          <FontAwesomeIcon icon={faArrowDown} bounce={!onTop} />
+        </Button>
+      </section>
     </article>
   )
 }

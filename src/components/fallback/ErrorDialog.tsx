@@ -18,7 +18,7 @@ export const ErrorDialog: ErrorDialogFallback = ({ error, resetErrorBoundary }) 
   const remarkPlugins = [remarkGfm];
 
   return (
-    <dialog id="error_fallback_modal" className="modal modal-bottom backdrop-blur-lg sm:modal-middle" open>
+    <dialog id="error_fallback_modal" className="modal" open>
       <div className="modal-box relative border border-error">
         {/* Title */}
         <h2 style={{ "--underline-color": "oklch(var(--er))" } as ExtendedCSSProperties}>Ups! Something went wrong!</h2>

@@ -1,6 +1,6 @@
 import { SettingActionType } from "@Const/settings";
 import { AuthEvent } from "@Const/user";
-import { ChatUser, IStore } from "@Types/common";
+import { ChatUser} from "@Types/common";
 
 // Settings Context
 export interface ISettings {
@@ -20,7 +20,7 @@ export interface SettingsContextProps {
 	settings: ISettings;
 }
 
-export interface ISettingsStore extends IStore {
+export interface ISettingsStore {
     settings: ISettings;
 	setSettings: (settings: ISettings) => void;
 	toggleSetting: (key: string) => void;
@@ -32,7 +32,7 @@ export interface AuthContextProps {
 	createUser: (username: string) => void;
 }
 
-export interface IUserStore extends IStore {
+export interface IUserStore {
 	user?: ChatUser;
 	setUser: (user: ChatUser) => void;
 }

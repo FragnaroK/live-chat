@@ -46,10 +46,8 @@ const SignInDialog: FC<SignInDialogProps> = ({ createUser, isChecking, state }) 
 
   return (
     <div className="relative overflow-hidden w-full">
-      <div className="filter blur-sm backdrop-brightness-50 w-full">
-        <ChatSkeleton />
-      </div>
-      <div className="z-20 absolute h-1/2 w-11/12 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+      <ChatSkeleton />
+      <div className="z-20 absolute size-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
         <dialog id="signInModal" className="modal" open>
           <div className="modal-box">
             <h2>{Strings.LoginModal.TITLE}</h2>

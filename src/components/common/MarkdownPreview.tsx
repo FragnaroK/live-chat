@@ -8,22 +8,18 @@ interface MarkdownPreviewProps {
     user: ChatUser
 }
 
-const MarkdownPreview: FC<MarkdownPreviewProps> = ({ message, user }) => {
- 
-
-    return (
-        <ChatBubble
-            message={{
-                _id: '0',
-                message: message?.trim() !== '' ? message : Strings.Placeholder.MESSAGE_PREVIEW,
-                timestamp: '0',
-                user
-            }}
-            pos='end'
-            hideUser
-            disableAnimation
-        />
-    )
-}
+const MarkdownPreview: FC<MarkdownPreviewProps> = ({ message, user }) => (
+    <ChatBubble
+        message={{
+            _id: '0',
+            message: message?.trim() !== '' ? message : Strings.Placeholder.MESSAGE_PREVIEW,
+            timestamp: '0',
+            user
+        }}
+        pos='end'
+        hideUser
+        disableAnimation
+    />
+)
 
 export default MarkdownPreview

@@ -38,7 +38,7 @@
 	}
 
 	& > .input-container,
-	&  .submit-btn {
+	& .submit-btn {
 		position: relative;
 		pointer-events: all;
 		height: var(--input-size);
@@ -69,5 +69,11 @@
 		margin-left: 5px;
 		justify-content: center;
 		align-items: center;
+		background-color: var(--user-color);
+
+		& > label {
+			filter: invert(1);
+			mix-blend-mode: color-burn;
+		}
 	}
 }

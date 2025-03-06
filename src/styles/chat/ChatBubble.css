@@ -1,17 +1,32 @@
 article.chat {
+	position: relative;
 	--delay: 0s;
 	--initial-delay: calc(var(--delay) + 0s);
 	/* If --isAnimated is 0 then the animation transition will be 0s */
 	--isAnimated: 1;
 
 	&:first-child {
+		z-index: var(--mid-layer);
 		animation: newMessageTransition calc(0.5s * var(--isAnimated)) 1 linear normal both,
 			fadeIn calc(1s * var(--isAnimated)) calc(0.25s * var(--isAnimated)) 1 ease-in-out normal both;
 	}
+	
+	&:hover {
+		& main > .user-peek {
+			opacity: 1;
+		}
+	}
+	
+	& .chat-header {
+		& ~ main > .user-peek {
+			display: none;
+			opacity: 0;
+		}
 
-	& .chat-header > span {
-		color: var(--user-color);
-		font-weight: 600;
+		& > span {
+			color: var(--user-color);
+			font-weight: 600;
+		}
 	}
 
 	&.chat-start .chat-bubble {
@@ -35,8 +50,9 @@ article.chat {
 		}
 	}
 
-	.chat-bubble {
+	& .chat-bubble {
 		--chat-bubble-border: 1px solid var(--user-color);
+
 		position: relative;
 		min-width: 20%;
 		box-shadow: 0px 0px 10px 1px rgba(0, 0, 0, 0.2);
@@ -55,9 +71,13 @@ article.chat {
 			background-color: var(--user-color);
 		}
 
+		& > .user-peek {
+			opacity: 0;
+		}
+
 		& > section {
 			word-break: break-word;
-		}
+		} 
 
 		& > time {
 			opacity: 0.5;

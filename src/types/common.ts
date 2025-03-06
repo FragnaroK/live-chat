@@ -22,5 +22,6 @@ export interface ChatUser {
  
 export type ExtendedCSSProperties = CSSProperties & { [key: string]: string }
 
-export interface IStore {
-}
+export type WithRequired<T, K extends keyof T> = T & { [P in K]-?: T[P] }
+ 
+

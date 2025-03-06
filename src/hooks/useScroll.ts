@@ -3,18 +3,15 @@ import { RefObject, useCallback, useEffect, useState } from "react";
 export default function useScroll(container: RefObject<HTMLElement | null>) {
 	const [onTop, setOnTop] = useState<boolean>(false);
 
-	const goToTop = useCallback(
-		() => {
-			if (!container.current) return;
-			if (container.current.scrollTop === 0) {
-				if (!onTop) setOnTop(true);
-				return;
-			}
+	const goToTop = useCallback(() => {
+		if (!container.current) return;
+		if (container.current.scrollTop === 0) {
+			if (!onTop) setOnTop(true);
+			return;
+		}
 
-			container.current.scrollTop = 0
-		},
-		[container, onTop]
-	);
+		container.current.scrollTo({ top: 0, behavior: "smooth" });
+	}, [container, onTop]);
 
 	const onScroll = useCallback(() => {
 		if (!container.current) return;
@@ -22,17 +19,14 @@ export default function useScroll(container: RefObject<HTMLElement | null>) {
 		const isOnTop = container.current.scrollTop >= -50;
 
 		if (isOnTop !== onTop) {
-			return setOnTop((prev) => prev !== isOnTop ? isOnTop : prev);
+			setOnTop(isOnTop);
 		}
-	}, [onTop, container]);
-
+	}, [container.current, onTop]);
 
 	useEffect(() => {
 		if (!container.current) return;
-
 		const element = container.current;
 		element.addEventListener("scroll", onScroll);
-
 		return () => {
 			element.removeEventListener("scroll", onScroll);
 		};

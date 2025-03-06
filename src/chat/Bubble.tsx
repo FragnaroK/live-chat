@@ -6,6 +6,9 @@ import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import formatDate from '@Util/formatDate'
 import MarkdownComponents from '@Component/common/MarkdownComponents'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faInfoCircle, faUserCircle } from '@fortawesome/free-solid-svg-icons'
+import Tooltip from '../components/common/Tooltip';
 
 interface ChatBubbleProps {
   message: ChatMessage,
@@ -14,7 +17,12 @@ interface ChatBubbleProps {
   disableAnimation?: boolean
 }
 
-const remarkPlugins = [remarkGfm]
+const remarkPlugins = [remarkGfm];
+
+const bubbleSide: Record<ChatBubbleProps["pos"], string> = {
+  start: 'chat-start',
+  end: 'chat-end'
+}
 
 const ChatBubble: FC<ChatBubbleProps> = ({ message: { user, message, timestamp, _id }, disableAnimation = false, pos = "start", hideUser = true }) => {
 
@@ -23,11 +31,6 @@ const ChatBubble: FC<ChatBubbleProps> = ({ message: { user, message, timestamp, 
   }
 
   const tms = formatDate(timestamp);
-  
-  const side = {
-    start: 'chat-start',
-    end: 'chat-end'
-  }
 
   const cssVars: ExtendedCSSProperties = {
     "--user-color": user.color,
@@ -35,14 +38,19 @@ const ChatBubble: FC<ChatBubbleProps> = ({ message: { user, message, timestamp, 
   }
 
   return (
-    <article className={classNames('chat w-full', side[pos])} id={_id} style={cssVars}>
+    <article className={classNames('chat w-full', bubbleSide[pos])} id={_id} style={cssVars}>
       {!hideUser && (
         <header className="chat-header">
           <span className='text-sm'>{user.username}</span>
         </header>
       )}
-      <main className="chat-bubble bg-base-100">
-        <section className='my-1'>
+      <main className="chat-bubble bg-base-100 ">
+        <section className="absolute right-2.5 top-2.5 user-peek">
+          <Tooltip label={user.username} pos='left' className='tooltip-secondary'>
+            <FontAwesomeIcon icon={faUserCircle} className='opacity-50' />
+          </Tooltip>
+        </section>
+        <section className='my-1 pr-5'>
           <Markdown remarkPlugins={remarkPlugins} components={MarkdownComponents}>
             {message}
           </Markdown>
@@ -50,7 +58,6 @@ const ChatBubble: FC<ChatBubbleProps> = ({ message: { user, message, timestamp, 
         <time className="text-xs">{tms.time}</time>
       </main>
     </article>
-
   )
 }
 
