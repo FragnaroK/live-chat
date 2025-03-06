@@ -14,9 +14,10 @@
 	}
 
 	& > main {
+		padding-top: calc(var(--input-size) + 55px);
+		padding-bottom: calc(var(--input-size) + 55px);
 		height: 100%;
 		overflow-y: auto;
-		padding-bottom: calc(var(--input-size) + 55px);
 		transform: translateY(calc(var(--input-margin-bottom) * var(--is-kbd-open) * -1));
 		transition: transform var(--on-kbd-open-transition);
 	}
