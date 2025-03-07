@@ -9,10 +9,11 @@ import Button from "@Component/common/Button";
 
 // @ts-ignore
 import helpMarkdown from "@Asset/help.md"
+import { DefaultProps } from "@App/types/common";
 
 const markdownPlugins = [remarkGfm]
 
-const Help: FC = () => {
+const Help: FC<DefaultProps> = ({ user }) => {
     const [helpContent, setHelpContent] = useState("");
     const modalRef = useRef<HTMLDialogElement>(null);
 
@@ -27,10 +28,11 @@ const Help: FC = () => {
     return (
         <>
             <Button
-                className="btn btn-ghost fixed top-2.5 left-5 z-50 "
+                className="btn-circle fixed top-2.5 left-5 z-50"
+                style={{ backgroundColor: user.color }}
                 onClick={() => modalRef.current?.showModal()}
             >
-                <FontAwesomeIcon icon={faQuestionCircle} /> {Strings.HelpModal.BTN_TRIGGER}
+                    <FontAwesomeIcon icon={faQuestionCircle} size="2x"/>
             </Button>
             <dialog id="help_modal" className="modal overflow-hidden" ref={modalRef}>
                 <div className="modal-box max-w-11/12 max-h-3/4">

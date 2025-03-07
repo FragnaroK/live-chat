@@ -21,7 +21,9 @@ const Button: FC<ButtonProps> = React.memo(({ children, tooltip, tooltipPos = 't
     return (
         <With tag={{ name: 'div' }} onlyIf={!!tooltip} className={classNames("lg:tooltip", tooltipClassName, { [classMap[tooltipPos]]: tooltipPos })} data-tip={tooltip}>
             <button className={classNames("btn cursor-pointer pointer-events-auto", className)} {...props}>
-                {children}
+                <span className="mix-blend-difference">
+                    {children}
+                </span>
             </button>
         </With>
     )

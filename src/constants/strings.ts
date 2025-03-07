@@ -34,21 +34,21 @@ const LoginModal = {
 
 const SettingsModal = {
     TITLE: "Chat Settings",
-
     BTN_SAVE: "Save",
     BTN_CLOSE: "Close",
     BTN_LOGOUT: "Log Out",
-
     BTN_TRIGGER: "Settings"
 } as const
 
 const HelpModal = {
     TITLE: "Chat Usage",
-
     BTN_CLOSE: "Close",
-
     BTN_TRIGGER: "Help"
-}
+} as const;
+
+const ErrorModal = {
+    TITLE: "Ups! Something went wrong!"
+} as const 
 
 const Placeholder = {
     MESSAGE_INPUT: "Type your message here...",
@@ -61,6 +61,7 @@ export default {
     Errors,
     ServerConnection,
     LoginModal,
+    ErrorModal,
     Placeholder,
     SettingsModal,
     HelpModal,

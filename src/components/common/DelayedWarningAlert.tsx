@@ -1,10 +1,10 @@
 import useDelay from "@Hook/useDelay";
-import { FC } from "react";
+import React, { FC } from "react";
 
 interface DelayedWarningAlertProps {
     text: string;
 }
-export const DelayedWarningAlert: FC<DelayedWarningAlertProps> = ({ text = "Warning: Message not provided"}) => {
+const DelayedWarningAlert: FC<DelayedWarningAlertProps> = React.memo(({ text = "Warning: Message not provided"}) => {
     const { show } = useDelay(10000);
 
     return show && (
@@ -23,4 +23,6 @@ export const DelayedWarningAlert: FC<DelayedWarningAlertProps> = ({ text = "Warn
             <span>{text}</span>
         </div>
     )
-}
+})
+
+export default DelayedWarningAlert

@@ -38,13 +38,13 @@ const ChatBubble: FC<ChatBubbleProps> = ({ message: { user, message, timestamp, 
   }
 
   return (
-    <article className={classNames('chat w-full', bubbleSide[pos])} id={_id} style={cssVars}>
+    <article className={classNames('chat', bubbleSide[pos])} id={_id} style={cssVars}>
       {!hideUser && (
         <header className="chat-header">
           <span className='text-sm'>{user.username}</span>
         </header>
       )}
-      <main className="chat-bubble bg-base-100 ">
+      <main className="chat-bubble bg-base-100 lg:min-w-1/4 min-w-1/2">
         <section className="absolute right-2.5 top-2.5 user-peek">
           <Tooltip label={user.username} pos='left' className='tooltip-secondary'>
             <FontAwesomeIcon icon={faUserCircle} className='opacity-50' />

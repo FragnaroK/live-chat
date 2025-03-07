@@ -1,4 +1,4 @@
-import { FC, forwardRef, useCallback, useEffect, useState } from "react";
+import { forwardRef, useCallback, useEffect, useState } from "react";
 import Logger from "node-logger-web";
 import { ISettings } from "@Types/providers";
 import "@Style/common/SettingsDialog.css";

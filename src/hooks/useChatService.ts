@@ -26,22 +26,16 @@ export default function useChatService(user: ChatUser, opt: ChatServiceOptions =
 		data: messagesData,
 		refetch,
 		isSuccess,
-		// You can also handle errors with useQuery's error state.
 	} = useQuery({
 		queryKey: ["messages"],
 		queryFn: () => chatApi.getAllMessages(),
 		enabled: !opt.disableFetch,
 	});
 
-	// Derive messages from the query cache.
 	const messages = messagesData ?? [];
-
-	// Track if the server is up (e.g. based on a successful fetch).
 	const [isServerUp, setIsServerUp] = useState(false);
-	// We'll still hold a reference to the socket instance to disconnect on unmount.
 	const [, setSocket] = useState<ReturnType<typeof chatApi.streamMessages> | null>(null);
 
-	// Initialize the socket message stream.
 	const initMessageStream = () => {
 		const socketInstance = chatApi.streamMessages({
 			onMessage: (newMessage) => {
@@ -66,7 +60,6 @@ export default function useChatService(user: ChatUser, opt: ChatServiceOptions =
 	useEffect(() => {
 		if (opt.disableFetch) return;
 
-		// Start the socket stream and refetch messages on mount.
 		const socketInstance = initMessageStream();
 		refetch();
 
@@ -77,7 +70,6 @@ export default function useChatService(user: ChatUser, opt: ChatServiceOptions =
 	}, [opt.disableFetch, refetch]);
 
 	useEffect(() => {
-		// When the query succeeds, mark the server as up.
 		if (isSuccess) {
 			setIsServerUp(true);
 		}

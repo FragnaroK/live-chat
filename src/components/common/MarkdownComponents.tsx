@@ -18,6 +18,7 @@ const MarkdownComponents: Components = {
     pre: ({ children }) => (
         <pre className="bg-base-300 p-4 rounded overflow-auto my-4" >{children}</pre>
     ),
+    
     code: ({ children }) => (<code className="font-mono inline-block max-w-full break-words break-all" >{children}</code>),
 
 
@@ -31,9 +32,9 @@ const MarkdownComponents: Components = {
         className="my-[15px] mx-[5px] max-h-[250px] object-contain rounded"
         {...props} />,
 
-    a: ({ children, ...props }) => (
-        <With tag={{ name: 'span' }} onlyIf={props.href !== children} className="lg:tooltip" data-tip={props.href}>
-            <a className="pointer-events-auto" target="_blank" {...props}>
+    a: ({ children, href, ...props }) => (
+        <With tag={{ name: 'span' }} onlyIf={href !== children} className="lg:tooltip" data-tip={!href?.trim() ? "Invalid or empty url provided" : href}>
+            <a className="pointer-events-auto" target="_blank" href={!href?.trim() ? "null" : href} onClick={(e) => { if (!href?.trim()) e.preventDefault() }} {...props}>
                 {children}
                 {
                     String(children).includes("@") ?

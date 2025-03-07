@@ -1,6 +1,6 @@
 import { ChatUser } from '@App/types/common'
 import ChatBubble from '@Chat/Bubble'
-import { FC } from 'react'
+import React, { FC } from 'react'
 import Strings from '@Const/strings';
 
 interface MarkdownPreviewProps {
@@ -8,7 +8,7 @@ interface MarkdownPreviewProps {
     user: ChatUser
 }
 
-const MarkdownPreview: FC<MarkdownPreviewProps> = ({ message, user }) => (
+const MarkdownPreview: FC<MarkdownPreviewProps> = React.memo(({ message, user }) => (
     <ChatBubble
         message={{
             _id: '0',
@@ -20,6 +20,6 @@ const MarkdownPreview: FC<MarkdownPreviewProps> = ({ message, user }) => (
         hideUser
         disableAnimation
     />
-)
+))
 
 export default MarkdownPreview

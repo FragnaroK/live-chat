@@ -1,5 +1,5 @@
 import React, { FC, useRef, useLayoutEffect } from 'react'
-import { DefaultProps } from '@Types/common'
+import { DefaultProps, ExtendedCSSProperties } from '@Types/common'
 import useChatService from '@Hook/useChatService'
 import ChatBubble from '@Chat/Bubble'
 import '@Style/chat/ChatHistory.css'
@@ -22,12 +22,12 @@ const ChatHistory: FC<DefaultProps> = ({ user }) => {
   const { onTop, goToTop } = useScroll(scrollContainerRef)
 
   useLayoutEffect(() => {
-    if (!disableAutoScroll.value && !onTop) goToTop();
+    if (!disableAutoScroll.value && !onTop) goToTop(250);
   }, [messages]);
 
 
   return (
-    <article className='chat-history' >
+    <article className='chat-history' style={{ "--user-color": user.color } as ExtendedCSSProperties}>
       <main ref={scrollContainerRef}>
         {messages.length === 0 &&
           <Loader

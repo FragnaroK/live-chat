@@ -6,6 +6,7 @@ import { ChatUser} from "@Types/common";
 export interface ISettings {
 	[key: string]: {
 		label: string;
+		icon?: string;
 		hide?: boolean;
 		value: string | boolean;
 	};

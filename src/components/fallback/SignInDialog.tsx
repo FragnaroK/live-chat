@@ -1,7 +1,7 @@
 import { FC, useRef } from "react";
 import toast from "react-hot-toast";
 import ChatSkeleton from "@Component/common/ChatSkeleton";
-import { DelayedWarningAlert } from '@Component/common/DelayedWarningAlert';
+import DelayedWarningAlert from '@Component/common/DelayedWarningAlert';
 import Strings from "@Const/strings";
 import { AuthEvent } from "@Const/user";
 import AppError, { ErrorCode } from "@Class/Error";

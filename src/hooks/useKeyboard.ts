@@ -15,6 +15,8 @@ export default function useKeyboard(
 
     // Workaround to detect virtual keyboard - Source: https://github.com/damianoc90/useIsVirtualKeyboardOpen/
 	const listener = () => {
+		// Review: This needs more testing, sometimes the browser does
+
 		// The visual viewport is the visual portion of a screen excluding on-screen keyboards,
 		// areas outside of a pinch-zoom area, or any other on-screen artifact that doesn't scale with the dimensions of a page.
 		const visualViewportHeight = window.visualViewport?.height;

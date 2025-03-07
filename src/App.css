@@ -1,8 +1,9 @@
 #App {
-	@media only screen and (hover: none) and (pointer: coarse) {
+	/* This needs more testing (check hooks/useKeyboard.ts) */
+	/* @media only screen and (hover: none) and (pointer: coarse) {
 		&.keyboard-open {
 			--input-margin-bottom: 40svh;
 			--is-kbd-open: 1;
 		}
-	}
+	} */
 }

@@ -10,6 +10,8 @@ import AppError, { ErrorCode } from "@Class/Error";
 import Const from "@Const/const";
 import useUserStore from '@Hook/useUserStore';
 import useAuthProvider from "@Hook/useAuthProvider";
+import Settings from "@Component/modal/settings/Settings";
+import Help from "@Component/modal/Help";
 
 const ChatRoom = () => {
 	const { user } = useUserStore();
@@ -25,11 +27,15 @@ const ChatRoom = () => {
 
 	if ([AuthEvent.USER_FOUND, AuthEvent.USER_CREATION_SUCCESS].includes(state.currentState) && user) {
 		return (
-			<main className="size-full overflow-hidden">
-				<ChatHistory user={user} />
-				<ChatInput user={user} />
-				<Toaster toastOptions={toastConfig.options} containerStyle={toastConfig.containerStyle} />
-			</main>
+			<>
+				<Settings user={user} />
+				<Help user={user} />
+				<main className="size-full overflow-hidden">
+					<ChatHistory user={user} />
+					<ChatInput user={user} />
+					<Toaster toastOptions={toastConfig.options} containerStyle={toastConfig.containerStyle} />
+				</main>
+			</>
 		)
 	}
 

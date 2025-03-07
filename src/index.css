@@ -3,7 +3,7 @@
 	themes: business --default, dark --prefersDark;
 	root: ":root";
 	logs: true;
-};
+}
 
 @layer base {
 	:root {
@@ -28,13 +28,20 @@
 	}
 };
 
-* {
+* {  
+
+	text-rendering: optimizeLegibility !important;
+	
+	transition-property: opacity, border, background, transform;
+	transition-duration: 0.25s;
+	transition-timing-function: ease-in-out;
+
+	scroll-behavior: smooth !important;
 	/* Workaround for ghost scrollbar when modal shows up */
 	scrollbar-gutter: unset !important;
-	transition-property: opacity, border, background, transform;
-	transition-duration: .25s;
-	transition-timing-function: ease-in-out;
 }
+
+
 
 *:not([class*="tooltip"])::before,
 *:not([class*="tooltip"])::after {
@@ -48,9 +55,10 @@
 	z-index: var(--top-layer) !important;
 }
 
-html,
-body {
-	overflow: hidden;
+html {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
 }
 
 body > div#root {
@@ -166,7 +174,7 @@ label {
 	}
 }
 
-.rotate-icn-on-hover:hover > svg {
+.rotate-icn-on-hover:hover svg {
 	animation: rotate 5s normal both infinite linear;
 }
 

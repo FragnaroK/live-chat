@@ -1,10 +1,9 @@
-//  TODO: Impl error dialog on cors and other request related errors
-
 import AppError from "@App/classes/Error";
 import { ExtendedCSSProperties } from "@App/types/common";
 import { JSX } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import Strings from '@Const/strings';
 
 interface ErrorDialogProps {
   error: AppError,
@@ -21,7 +20,9 @@ export const ErrorDialog: ErrorDialogFallback = ({ error, resetErrorBoundary }) 
     <dialog id="error_fallback_modal" className="modal" open>
       <div className="modal-box relative border border-error">
         {/* Title */}
-        <h2 style={{ "--underline-color": "oklch(var(--er))" } as ExtendedCSSProperties}>Ups! Something went wrong!</h2>
+        <h2 style={{ "--underline-color": "oklch(var(--er))" } as ExtendedCSSProperties}>
+          {Strings.ErrorModal.TITLE}
+        </h2>
 
         {/* Content */}
         <div className="py-4">

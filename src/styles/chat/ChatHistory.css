@@ -2,8 +2,6 @@
 	--final-input-size: calc(var(--input-size) + var(--input-margin-bottom) + 55px);
 
 	overflow: hidden;
-	padding-left: 5px;
-	padding-right: 5px;
 	height: 100%;
 	background-color: transparent;
 
@@ -14,15 +12,24 @@
 	}
 
 	& > main {
-		padding-top: calc(var(--input-size) + 55px);
-		padding-bottom: calc(var(--input-size) + 55px);
+		padding: calc(var(--input-size) + 55px) 1rem;
 		height: 100%;
 		overflow-y: auto;
 		transform: translateY(calc(var(--input-margin-bottom) * var(--is-kbd-open) * -1));
 		transition: transform var(--on-kbd-open-transition);
+
+		scrollbar-color: var(--user-color) transparent;
+
+		&::-webkit-scrollbar-thumb {
+			background-color: var(--user-color);
+		}
+
+		&::-webkit-scrollbar-track {
+			background: transparent !important;
+		}
 	}
 
-	&::after,
+	/* &::after,
 	&::before {
 		content: "";
 		position: fixed;
@@ -30,9 +37,9 @@
 		bottom: 0;
 		width: 100%;
 		pointer-events: none;
-	}
+	} */
 
-	&::before {
+	/* &::before {
 		height: calc(var(--final-input-size) + 15px);
 		z-index: var(--main-layer);
 		background-image: linear-gradient(to top, var(--color-base-300) 50%, transparent);
@@ -42,17 +49,15 @@
 		height: var(--final-input-size);
 		z-index: var(--alt-layer);
 		background-image: linear-gradient(to top, var(--color-base-300), transparent);
-	}
+	} */
 
 	& .history-actions {
 		position: fixed;
 		left: 50%;
-		translate: -50% 0;
+		transform: translateX(-50%);
 		z-index: var(--under-mid-layer);
 
 		& #btn-scrollreset {
-			will-change: opacity;
-
 			&.opacity-0 {
 				pointer-events: none;
 			}
