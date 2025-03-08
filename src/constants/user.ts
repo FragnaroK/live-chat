@@ -1,5 +1,11 @@
 import { ChatUser } from "@App/types/common";
 
+export const DefaultUser: ChatUser = {
+	username: "undefined",
+	color: "undefined",
+	userId: ""
+}
+
 export enum AuthEvent {
 	CHECKING_EXISTENCE = "CHECKING_EXISTENCE",
 	USER_FOUND = "USER_FOUND",
@@ -9,8 +15,4 @@ export enum AuthEvent {
 	USER_CREATION_FAILED = "USER_CREATION_FAILED",
 }
 
-export const DefaultUser: ChatUser = {
-	username: "undefined",
-	color: "undefined",
-	userId: ""
-}
+

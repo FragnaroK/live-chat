@@ -37,7 +37,7 @@ const ChatInput: FC<DefaultProps> = React.memo(({ user }) => {
 
     const onSend = useCallback(async () => {
         try {
-            if (!inputRef.current) return;
+            if (!inputRef.current || isLoading) return;
             if (inputRef.current.value.trim() === '') {
                 inputRef.current.value = '';
                 throw new AppError(ErrorCode.MISSING_VALUE, "Message field is empty", { logger: log });
@@ -63,7 +63,7 @@ const ChatInput: FC<DefaultProps> = React.memo(({ user }) => {
                 toast.error(Strings.Errors.MESSAGE_MISSING)
             }
         }
-    }, [showMessagePreview.value, inputRef.current])
+    }, [showMessagePreview.value, inputRef.current, isLoading])
 
     const { onKeyDown, onKeyUp } = useKeyboard(
         onSend,

@@ -13,12 +13,13 @@ import useAuthProvider from "@Hook/useAuthProvider";
 import Settings from "@Component/modal/settings/Settings";
 import Help from "@Component/modal/Help";
 
+
 const ChatRoom = () => {
 	const { user } = useUserStore();
 	const { state, createUser } = useAuthProvider();
 
 	if (!state.currentState || state.currentState === AuthEvent.CHECKING_EXISTENCE) {
-		return <Loader warning={Strings.Warnings.SERVER_DELAY} />
+		return <Loader warning={Strings.Warnings.SERVER_DELAY} label={Strings.AuthStateLabel.CHECKING_EXISTENCE} />
 	}
 
 	if ([AuthEvent.USER_NOT_FOUND, AuthEvent.USER_CREATION_PENDING].includes(state.currentState)) {

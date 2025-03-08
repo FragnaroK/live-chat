@@ -1,3 +1,5 @@
+import { AuthEvent } from "./user"
+
 const Warnings = {
     SERVER_DELAY: "The server may take up to 60 seconds to respond. Please be patient, as this project is hosted on a free service. Thank you!"
 } as const
@@ -6,10 +8,25 @@ const Errors = {
     MESSAGE_MISSING: "Please, write a message."
 } as const
 
+const Placeholder = {
+    MESSAGE_INPUT: "Type your message here...",
+    SETTING_TEXT_INPUT: "Enter value",
+    MESSAGE_PREVIEW: "> Please start writting a message"
+} as const
+
 const ServerConnection = {
-    PENDING: "Connecting to server...",
-    CONNECTED: "Connected, fetching data...",
+    PENDING: "Connecting to server",
+    CONNECTED: "Connected, fetching data",
     DISCONNECTED: "Disconnected"
+} as const
+
+const AuthStateLabel: Record<AuthEvent, string> = {
+    CHECKING_EXISTENCE: "Checking user",
+    USER_FOUND: "User found!",
+    USER_NOT_FOUND: "Could not find user, please login",
+    USER_CREATION_PENDING: "Creating user",
+    USER_CREATION_FAILED: "Could not create user!",
+    USER_CREATION_SUCCESS: "User created!"
 } as const
 
 const MessageHistory = {
@@ -25,10 +42,10 @@ const LoginModal = {
     
     BUTTON: "Let's go!",
 
-    CHECKING_USER: "Checking user existence...",
-    CREATE_IN_PROGRESS: "Creating...",
-    CREATE_SUCCESS: "User created!",
-    CREATE_FAILURE: "Could not create user!",
+    CHECKING_USER: AuthStateLabel.CHECKING_EXISTENCE,
+    CREATE_IN_PROGRESS: AuthStateLabel.USER_CREATION_PENDING,
+    CREATE_SUCCESS: AuthStateLabel.USER_CREATION_SUCCESS,
+    CREATE_FAILURE: AuthStateLabel.USER_CREATION_FAILED,
 
 } as const
 
@@ -48,13 +65,7 @@ const HelpModal = {
 
 const ErrorModal = {
     TITLE: "Ups! Something went wrong!"
-} as const 
-
-const Placeholder = {
-    MESSAGE_INPUT: "Type your message here...",
-    SETTING_TEXT_INPUT: "Enter value",
-    MESSAGE_PREVIEW: "> Please start writting a message"
-} as const
+} as const  
 
 export default {
     Warnings,
@@ -66,4 +77,5 @@ export default {
     SettingsModal,
     HelpModal,
     MessageHistory,
+    AuthStateLabel
 }

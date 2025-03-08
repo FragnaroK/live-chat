@@ -69,6 +69,7 @@ const SignInDialog: FC<SignInDialogProps> = ({ createUser, isChecking, state }) 
                 <p className="validator-hint">{Values.Username.HINTS}</p>
               </form>
 
+              {/* <DelayedWarningAlert text={Strings.Warnings.SERVER_DELAY}/> */}
               {isChecking && <DelayedWarningAlert text={Strings.Warnings.SERVER_DELAY} />}
 
               <button className="btn" onClick={onConfirmation} disabled={isChecking}>
