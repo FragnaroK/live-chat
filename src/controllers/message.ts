@@ -1,9 +1,11 @@
 import ChatMessage from '@Model/message';
 import type { IChatMessageRequest } from '@Interface/request';
 import { Namespace } from 'socket.io';
-import { ApplicationError, MissingValues } from '@Class/error';
 import { AsyncControllerFunction } from '@Interface/controller';
 import ChatUtil from '@Class/chatUtil';
+import { Values } from '@Server/constants/const';
+import AppError from '@Server/classes/error';
+
 /**
  * Fetches messages from the database, limited by the maxMessages parameter.
  */
@@ -12,9 +14,11 @@ const getAllMessages = (maxMessages: number): AsyncControllerFunction<IChatMessa
         try {
             const messages = await ChatMessage.find();
             const sortedMessages = messages.sort((m1, m2) => Number(m2.timestamp) - Number(m1.timestamp))
-            return res.ok(sortedMessages);
+            return res.ok('OK', sortedMessages);
         } catch (error) {
-            return res.error(new ApplicationError());
+            return res.error(
+                new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not get messages')
+            );
         }
     };
 
@@ -26,7 +30,9 @@ const postMessage = (socketNamespace: Namespace, maxMessageLength: number): Asyn
         try {
             const { user, message } = req.body;
 
-            if (!user || !message) return res.error(new MissingValues('User or message missing!'));
+            if (!user || !message) return res.error(
+                new AppError('MISSING_VALUE', 'BAD_REQUEST', 'User or message missing!')
+            );
 
             const chatMessage = await ChatUtil.message.create(user, message, maxMessageLength);
 
@@ -34,9 +40,11 @@ const postMessage = (socketNamespace: Namespace, maxMessageLength: number): Asyn
             // Avoids having to retrieve all messages from db
             socketNamespace.emit('newMessage', chatMessage);
 
-            return res.ok(chatMessage, undefined, 201);
+            return res.ok('CREATED', chatMessage);
         } catch (error: any) {
-            return res.error(new ApplicationError(`Internal Server Error: ${error}`));
+            return res.error(
+                new AppError('APP_ERROR', 'INTERNAL_ERROR', `${error}`)
+            );
         }
     };
 

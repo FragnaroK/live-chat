@@ -1,8 +1,8 @@
 import ChatUser from '@Model/user';
 import { Log } from '@Util/logger';
 import { IServerRequest } from '@Interface/request';
-import { ApplicationError, AuthenticationMissingError, NotFoundError } from '@Class/error';
 import { MiddlewareFunction } from '@Interface/middleware';
+import AppError from '@Server/classes/error';
 
 export default function auth(logger?: Log): MiddlewareFunction<IServerRequest> {
     return (req, res, next) => {
@@ -24,13 +24,13 @@ export default function auth(logger?: Log): MiddlewareFunction<IServerRequest> {
             }
 
             if (!userId) {
-                return res.error(new AuthenticationMissingError('Authorization failed: Missing userId'));
+                return res.error(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Missing userId'));
             }
 
             ChatUser.findOne({ userId })
                 .then((_user) => {
                     if (!_user) {
-                        return res.error(new NotFoundError(`Auth failed: User not found (userId: ${userId})`));
+                        return res.error(new AppError('NOT_FOUND', 'UNAUTHORIZED', `User not found (userId: ${userId})`));
                     }
 
                     logger?.i(`Auth successful: ${_user.username} (${_user.userId})`);
@@ -40,7 +40,7 @@ export default function auth(logger?: Log): MiddlewareFunction<IServerRequest> {
                     throw new Error(err.message);
                 });
         } catch (err: any) {
-            return res.error(new ApplicationError(`Authorization error: ${err.message}`));
+            return res.error(new AppError('APP_ERROR', 'INTERNAL_ERROR', `${err.message}`));
         }
     };
 }

@@ -1,11 +1,13 @@
 import pino, { Logger } from 'pino';
 import pino_pretty from 'pino-pretty';
 import getColorizedMethod from './textColor';
+import { isObject } from 'lodash';
 
 type LoggerType = 'middleware' | 'internal';
 interface Log extends Logger<never, boolean> {
     i: Logger['info'];
     e: Logger['error'];
+    [key: string]: any;
 }
 
 function commonPinoOptions(name: string): pino_pretty.PrettyOptions {
@@ -80,6 +82,19 @@ const pretty_logger = (type: LoggerType, debug: boolean, name: string = ''): Log
     return logger as Log;
 };
 
-export { Log };
+const isLog = (f: any): f is Log => {
+    if (!isObject(f)) return false;
+
+    const keys = Object.keys(f)
+
+    return (
+        keys.includes("e")
+        && keys.includes("i")
+        && keys.includes("error")
+        && keys.includes("info")
+    )
+}
+
+export { Log, isLog };
 
 export default pretty_logger;

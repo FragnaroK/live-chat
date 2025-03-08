@@ -1,84 +1,69 @@
-type ExtendedError = Error & { data?: string };
+import Values from '@Server/constants/values';
+import { ErrorCodeKeys, ErrorTypeKeys } from '@Server/types/error';
+import { StatusKeys } from '@Server/types/response';
+import { ObjectAny } from '@Server/types/utils';
+import { Log, isLog } from '@Util/logger';
 
-export class ApplicationError extends Error implements ExtendedError {
-    constructor(
-        public message = 'Internal server error',
-        public status = 500,
-        public code = 'INTERNAL_SERVER_ERROR',
-    ) {
-        super();
-    }
+export interface ExtendedErrorOptions {
+    data: unknown;
+    logger: Console | Log;
+    stack: string;
+    type: ErrorTypeKeys;
+    status?: number;
+    cb: () => void;
 }
 
-export class NotFoundError extends ApplicationError {
-    constructor(
-        public message = 'We are unable to locate requested resource',
-        public status = 404,
-        public code = 'NOT_FOUND',
-    ) {
-        super();
-    }
+export interface ExtendedError {
+    code: ErrorCodeKeys;
+    message: string;
+    options?: Partial<ExtendedErrorOptions>;
 }
 
-export class AuthenticationMissingError extends ApplicationError {
-    constructor(
-        public message = 'Authentication Missing',
-        public status = 401,
-        public code = 'AUTHENTICATION_MISSING',
-    ) {
-        super();
-    }
+export interface PreviousErrorData {
+    message: string;
+    code: string;
 }
 
-export class WrongAuthenticationError extends ApplicationError {
-    constructor(
-        public message = 'Wrong Authentication',
-        public status = 401,
-        public code = 'WRONG_AUTHENTICATION',
-    ) {
-        super();
-    }
-}
+export default class AppError extends Error implements ExtendedError {
+    static readonly errorCodeRegExp = /\[\w+_?\w*\]\s/g;
 
-export class InvalidValue extends ApplicationError {
     constructor(
-        public message = 'Invalid value',
-        public status = 400,
-        public code = 'INVALID_VALUE',
-        public data = 'The value specified contains invalid or forbidden characters. Please use only alphanumeric characters and underscores.',
+        public code: ErrorCodeKeys = Values.Error.Code.APP_ERROR,
+        public status: StatusKeys = "INTERNAL_ERROR",
+        public message: string = 'Something went wrong',
+        public options?: Partial<ExtendedErrorOptions>,
     ) {
-        super();
-    }
-}
-export class MissingValues extends ApplicationError {
-    constructor(
-        public message = 'Required values are missing',
-        public status = 400,
-        public code = 'MISSING_VALUE',
-        public data = 'Required values are missing',
-    ) {
-        super();
-    }
-}
+        if (options?.data && AppError.isError(options?.data)) {
+            const prevError = options.data;
 
-export class InvalidUserName extends ApplicationError {
-    constructor(
-        public message = 'Invalid username value',
-        public status = 400,
-        public code = 'INVALID_USERNAME',
-        public data = 'The username contains invalid or forbidden characters. Please use only alphanumeric characters and underscores.',
-    ) {
-        super();
-    }
-}
+            if (prevError.code) code = options.data.code;
+            if (prevError.options) {
+                const { type, status } = prevError.options;
 
-export class InvalidMessage extends ApplicationError {
-    constructor(
-        public message = 'Invalid message value',
-        public status = 400,
-        public code = 'INVALID_MESSAGE',
-        public data = 'The message contains invalid or forbidden characters.',
-    ) {
-        super();
+                if (type) options.type = type;
+                if (status) options.status = status;
+            }
+
+            options.data = { from_error: prevError };
+        }
+
+        super(message);
+
+        const errorObj = options?.data ? { details: options.data } : '';
+
+        if (options?.logger) {
+            (options.logger as ObjectAny)[isLog(options.logger) ? 'e' : 'error'](`[${code}] ${AppError.getMessage(message)}`, errorObj);
+        }
+
+        options?.cb?.();
     }
+
+    static isError(error: unknown): error is AppError {
+        return error instanceof AppError;
+    }
+
+    static getMessage(message: string): string {
+        return String(message).replace(AppError.errorCodeRegExp, '').trim();
+    }
+
 }

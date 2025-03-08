@@ -1,12 +1,13 @@
-import { ApplicationError } from '@/classes/error';
+import AppError from '@Class/error';
+import { StatusKeys } from '../response';
 
 export {};
 
 declare global {
     namespace Express {
         export interface Response {
-            error: (error: ApplicationError) => void;
-            ok: (data?: {}, message?: string, status?: number) => void;
+            error: (error: AppError) => void;
+            ok: (status?: StatusKeys, data?: {}, message?: string) => void;
         }
     }
 }
