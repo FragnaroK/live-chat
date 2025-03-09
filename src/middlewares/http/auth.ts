@@ -3,6 +3,7 @@ import { Log } from '@Util/logger';
 import { IServerRequest } from '@Interface/request';
 import { MiddlewareFunction } from '@Interface/middleware';
 import AppError from '@Server/classes/error';
+import JWT from '@Server/classes/jwt';
 
 export default function auth(logger?: Log): MiddlewareFunction<IServerRequest> {
     return (req, res, next) => {
@@ -14,13 +15,18 @@ export default function auth(logger?: Log): MiddlewareFunction<IServerRequest> {
 
             const methods = [req.method, req.headers['access-control-request-method']];
             const userId = req.headers['x-user-id'];
+            const token = JWT.verifyToken(req.headers.authorization); 
 
             logger?.warn(`New connection attempt (userId: ${userId ?? 'Missing'})`);
 
-            if (req.url === '/chat/users' && (methods.includes('POST') || methods.includes('OPTIONS'))) {
+            if (req.url === '/chat/users' && methods.includes('POST')) {
                 logger?.warn('User creation requested, Skipping auth...');
                 next();
                 return;
+            }
+
+            if (!token){
+                return res.error(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Missing or invalid auth token'))
             }
 
             if (!userId) {

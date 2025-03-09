@@ -1,5 +1,6 @@
 import { SocketMiddlewareFunction } from '@Interface/middleware';
-import ChatUser, { IChatUser } from '@Model/user';
+import ChatUser, { MChatUser } from '@Model/user';
+import AppError from '@Server/classes/error';
 import { Log } from '@Util/logger';
 
 export default function auth(logger?: Log): SocketMiddlewareFunction {
@@ -13,14 +14,14 @@ export default function auth(logger?: Log): SocketMiddlewareFunction {
 
         if (!userId) {
             logger?.warn(`Connection rejected: Missing userId`);
-            return next(new Error('authFailed'));
+            return next(new AppError('MISSING_VALUE', 'UNAUTHORIZED', 'Connection rejected: Missing userId'));
         }
 
         ChatUser.findOne({ userId })
-            .then((user: IChatUser | null) => {
+            .then((user: MChatUser | null) => {
                 if (!user) {
                     logger?.warn(`Connection rejected: User not found (userId: ${userId})`);
-                    return next(new Error('authFailed'));
+                    return next(new AppError('NOT_FOUND', 'UNAUTHORIZED', 'Connection rejected: User not found (userId: ${userId})'));
                 }
 
                 // Attach user information to the socket
@@ -30,7 +31,7 @@ export default function auth(logger?: Log): SocketMiddlewareFunction {
             })
             .catch((err) => {
                 logger?.e(`Error during authentication: ${err.message}`);
-                next(new Error('authFailed'));
+                next(new AppError('APP_ERROR', 'INTERNAL_ERROR', `Error during authentication: ${err.message}`));
             });
     };
 }

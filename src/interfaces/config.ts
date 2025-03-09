@@ -1,11 +1,12 @@
 import cors from 'cors';
-export interface ServerConfigExtras {
+
+export interface IServerConfigExtras {
     logs?: boolean;
     serverless?: boolean;
-    limiter: LimiterConfig;
+    limiter: ILimiterConfig;
 }
 
-export interface LimiterConfig {
+export interface ILimiterConfig {
     waitTime: number;
     maxMessages: number;
     maxUsernameLength: number;
@@ -13,9 +14,9 @@ export interface LimiterConfig {
     maxMessageLength: number;
 }
 
-export interface ServerConfig {
+export interface IServerConfig {
     port: number | string;
     mongoURI: string;
     cors: cors.CorsOptions;
-    options: ServerConfigExtras;
+    options: IServerConfigExtras;
 }

@@ -1,5 +1,5 @@
 import AppError from '@Class/error';
-import { StatusKeys } from '../response';
+import { StatusKeys } from '@Interface/response';
 
 export {};
 

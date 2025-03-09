@@ -2,17 +2,14 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import asyncHandler from '@Util/asyncHandler';
 import ChatController from '@Controller/message';
-import type { ServerConfig } from '@Interface/config';
+import type { IServerConfig } from '@Interface/config';
 import { Namespace } from 'socket.io';
 import ChatSocket from '@Service/socket';
-import Logger from '@Util/logger';
-import getEnv from '@Util/getEnv';
+import DefaultConfig from '@Server/config';
 
-export default function messageRoutes(config: ServerConfig, socketNamespace: Namespace) {
+export default function messageRoutes(config: IServerConfig, socketNamespace: Namespace) {
     const router = Router();
-    const socketLogger = getEnv<boolean>(process.env.LOGGING, false)
-        ? Logger('internal', getEnv<boolean>(process.env.DEBUG), 'CHAT_STREAM')
-        : undefined;
+    const socketLogger = DefaultConfig.Logger.CHAT_STREAM;
     const { maxMessages, maxMessageLength } = config.options.limiter;
 
     // Rate Limiter Middleware
@@ -22,14 +19,12 @@ export default function messageRoutes(config: ServerConfig, socketNamespace: Nam
         message: `Too many messages, please try again in ${config.options?.limiter.waitTime / 1000} seconds`,
     });
 
-    const socket = new ChatSocket(socketNamespace, socketLogger);
-
-    // router.use()
+    const socket = new ChatSocket(socketNamespace, socketLogger).io as Namespace;
 
     router
         .route('/')
-        .get(asyncHandler(ChatController.getAllMessages(maxMessages)))
-        .post(limiter, asyncHandler(ChatController.postMessage(socket.io as Namespace, maxMessageLength)));
+        .get(asyncHandler(ChatController.getAllMessages({ maxMessages })))
+        .post(limiter, asyncHandler(ChatController.postMessage({ socket, maxMessageLength })));
 
     return router;
 }

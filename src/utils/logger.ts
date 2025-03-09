@@ -65,7 +65,7 @@ const middlewarePinoOptions: pino_pretty.PrettyOptions = {
 
 const internalPinoOptions: pino_pretty.PrettyOptions = {};
 
-const pretty_logger = (type: LoggerType, debug: boolean, name: string = ''): Log => {
+const pretty_logger = (type: LoggerType, name: string = '', debug: boolean = false): Log => {
     if (debug) console.debug(`⚙️ [${name}][DEBUG] Logger debug enabled`);
 
     const logger = pino(

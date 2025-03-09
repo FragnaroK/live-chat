@@ -10,6 +10,6 @@ const chatMessageSchema = new Schema<IChatMessage>({
     timestamp: { type: String, default: Date.now().toString() },
 });
 
-const ChatMessage = model<IChatMessage>('ChatMessage', chatMessageSchema);
+const ChatMessage = model<IChatMessage>('chatMessage', chatMessageSchema);
 
 export default ChatMessage;

@@ -8,6 +8,7 @@ declare global {
             AUTH_BYPASS: string;
             MONGO_URI: string;
             ORIGIN: string;
+            JWT_KEY: string;
         }
     }
 }

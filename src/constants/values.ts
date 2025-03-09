@@ -20,25 +20,18 @@ export default class Values {
         Type: {
             CORS: 'CORS',
             DEFAULT: 'DEFAULT',
-        } as const,
+        },
 
         Code: {
-            // Internal
             APP_ERROR: 'APP_ERROR',
             CONTEXT_MISSING: 'CONTEXT_MISSING',
-
-            // API
             API_ERROR: 'API_ERROR',
-
-            // Requests
             NOT_FOUND: 'NOT_FOUND',
             REQUEST_ERROR: 'REQUEST_ERROR',
             NOT_AUTHORIZED: 'NOT_AUTHORIZED',
-
-            // Values
             MISSING_VALUE: 'MISSING_VALUE',
             INVALID_VALUE: 'INVALID_VALUE',
             ENV_NOT_FOUND: 'ENV_NOT_FOUND',
-        } as const,
+        },
     } as const;
 }

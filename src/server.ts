@@ -1,37 +1,35 @@
-import type { ServerConfig } from '@Interface/config';
+import type { IServerConfig } from '@Interface/config';
 import swaggerUi from 'swagger-ui-express';
 import swaggerDocument from './apidoc.json';
-import pinoHttp from 'pino-http';
-import Logger from '@Util/logger';
 import express from 'express';
 import { Server as HttpServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
 import router from '@Routes';
-import DefaultConfig from '@Config/default';
+import DefaultConfig from '@Server/config';
 import MongoConnection from '@Server/db/mongo/connection';
 import cors from 'cors';
 import auth from '@Middleware/http/auth';
 import responseHelpers from '@Middleware/http/response';
 import deepMerge from '@Util/deepMerge';
-import getEnv from '@Util/getEnv';
+import Routes from './constants/routes';
 
 export class ChatServer {
     private readonly mongoInstance: MongoConnection;
     private readonly middlewares;
 
-    private readonly log = Boolean(getEnv(process.env.LOGGING)) ? DefaultConfig.Log.INTERNAL : undefined;
-    private readonly loggerMiddleware = Boolean(getEnv(process.env.LOGGING)) ? DefaultConfig.Log.MIDDLEWARE : undefined;
+    private readonly log = DefaultConfig.Logger.CHAT_SERVER
+    private readonly loggerMiddleware = DefaultConfig.Logger.MIDDLEWARE;
 
     private serverInstance: HttpServer | null = null;
     private socketInstance: SocketIOServer | null = null;
 
     public readonly app: express.Application = express();
-    public readonly CONFIG: ServerConfig;
+    public readonly CONFIG: IServerConfig;
 
     public isActive: boolean = false;
 
-    constructor(c: Partial<ServerConfig>) {
-        const config = deepMerge<ServerConfig>(DefaultConfig.Server, c);
+    constructor(c: Partial<IServerConfig>) {
+        const config = deepMerge<IServerConfig>(DefaultConfig.Server, c);
         this.mongoInstance = new MongoConnection(config.mongoURI);
         this.CONFIG = config;
         this.middlewares = [
@@ -95,8 +93,8 @@ export class ChatServer {
         });
 
         // Setup routes
-        this.app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-        this.app.use('/chat', router(this.CONFIG, 'chat', this.socketInstance));
+        this.app.use(Routes.DOCS.path, swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+        this.app.use(Routes.ROOT.path, router(this.CONFIG, this.socketInstance));
 
         // Server error listener
         this.serverInstance.on('error', (error: NodeJS.ErrnoException) => {

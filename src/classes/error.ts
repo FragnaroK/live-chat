@@ -1,7 +1,8 @@
+import DefaultConfig from '@Server/config';
 import Values from '@Server/constants/values';
-import { ErrorCodeKeys, ErrorTypeKeys } from '@Server/types/error';
-import { StatusKeys } from '@Server/types/response';
-import { ObjectAny } from '@Server/types/utils';
+import { ErrorCodeKeys, ErrorTypeKeys } from '@Server/interfaces/error';
+import { StatusKeys } from '@Server/interfaces/response';
+import { ObjectAny } from '@Server/interfaces/utils';
 import { Log, isLog } from '@Util/logger';
 
 export interface ExtendedErrorOptions {
@@ -45,6 +46,13 @@ export default class AppError extends Error implements ExtendedError {
             }
 
             options.data = { from_error: prevError };
+        }
+
+        if (!options?.logger) {
+            options = {
+                ...options,
+                logger: DefaultConfig.Logger.CHAT_SERVER
+            }
         }
 
         super(message);

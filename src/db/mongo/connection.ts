@@ -1,15 +1,12 @@
 import mongoose from 'mongoose';
-import Logger from '@Util/logger';
-import getEnv from '@Util/getEnv';
+import DefaultConfig from '@Server/config';
 
 /**
  * Mongoose Connection Helper
  * Connects to mongodb reliably with retries
  */
 export default class MongoConnection {
-    private readonly logger = getEnv<boolean>(process.env.LOGGING, false)
-        ? Logger('internal', getEnv<boolean>(process.env.DEBUG, false), 'MONGO_DB')
-        : undefined;
+    private readonly logger = DefaultConfig.Logger.MONGO_DB;
     private readonly mongoUrl: string;
     private onConnectedCallback: Function = () => {};
     private isConnectedBefore = false;
