@@ -5,19 +5,24 @@ import express from 'express';
 import { Server as HttpServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
 import router from '@Routes';
-import DefaultConfig from '@Server/config';
 import MongoConnection from '@Server/db/mongo/connection';
 import cors from 'cors';
 import auth from '@Middleware/http/auth';
 import responseHelpers from '@Middleware/http/response';
 import deepMerge from '@Util/deepMerge';
 import Routes from './constants/routes';
+import DefaultConfig from '@Server/config';
 
+
+/**
+ * Port, mongodb and cors origin are set using env variables by default.
+ * For more info, see src/config/server.config.ts
+ */
 export class ChatServer {
     private readonly mongoInstance: MongoConnection;
     private readonly middlewares;
 
-    private readonly log = DefaultConfig.Logger.CHAT_SERVER
+    private readonly log = DefaultConfig.Logger.CHAT_SERVER;
     private readonly loggerMiddleware = DefaultConfig.Logger.MIDDLEWARE;
 
     private serverInstance: HttpServer | null = null;

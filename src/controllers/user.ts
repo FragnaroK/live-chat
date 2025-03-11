@@ -1,9 +1,10 @@
 import ChatUtil from '@Class/chatUtil';
 import { AsyncControllerFunction, WrappedAsyncControllerFunction } from '@Interface/controller';
-import type { ChatUserSchema } from '@Interface/schemas';
+import type { ChatUserSchema, CleanChatUserSchema } from '@Interface/schemas';
 import ChatUser from '@Model/user';
 import AppError from '@Server/classes/error';
 import JWT from '@Server/classes/jwt';
+import { ChatUserRequestData } from '@Server/interfaces/request';
 
 // const getAllUsers: AsyncControllerFunction = async (req, res) => {
 //     try {
@@ -31,16 +32,21 @@ const checkUsername: WrappedAsyncControllerFunction<{ username: string }> =
                 );
             }
 
-            return res.ok('OK', { exists: exists ? true : false });
+            return res.ok<{ exists: boolean }>('OK', { exists: exists ? true : false });
         } catch (error) {
             return res.error(new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not get user'));
         }
     };
 
-const loginUser: AsyncControllerFunction<unknown, Partial<ChatUserSchema>> = async (req, res) => {
+const loginUser: AsyncControllerFunction<unknown, ChatUserRequestData> = async (req, res) => {
     try {
-        const { userId, username, password } = req.body;
-        const user = await ChatUser.findOne({ userId, username });
+        const { username, password } = req.body;
+
+        if (!username || !password) {
+            return res.error(new AppError('MISSING_VALUE', 'BAD_REQUEST', 'Username or password missing'))
+        }
+
+        const user = await ChatUser.findOne({ username }, {}, { lean: true }).lean();
 
         if (!user) {
             return res.error(new AppError('NOT_FOUND', 'NOT_FOUND', 'User not found'));
@@ -50,17 +56,11 @@ const loginUser: AsyncControllerFunction<unknown, Partial<ChatUserSchema>> = asy
             return res.error(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Wrong password'));
         }
 
-        const token = JWT.getToken({
-            userId,
-            username,
-        });
+        const userWithToken = JWT.getToken(user);
 
-        return res.ok('OK', {
-            userId,
-            token,
-            username: user.username,
-            color: user.color,
-        });
+        const cleanUser = ChatUtil.user.cleanUser(userWithToken);
+
+        return res.ok<CleanChatUserSchema>('OK', cleanUser);
     } catch (error) {
         return res.error(new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not get user'));
     }
@@ -94,7 +94,7 @@ const createUser: WrappedAsyncControllerFunction<any, ChatUserSchema, Omit<ChatU
 
             const chatUser = await ChatUtil.user.create(username, password);
 
-            return res.ok('CREATED', chatUser);
+            return res.ok<CleanChatUserSchema>('CREATED', chatUser);
         } catch (error) {
             return res.error(new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not create user'));
         }

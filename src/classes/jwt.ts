@@ -2,9 +2,10 @@ import getEnv from '@Server/utils/getEnv';
 import AppError from './error';
 import { ChatUserSchema } from '@Server/interfaces/schemas';
 import jwt, { JwtPayload } from 'jsonwebtoken';
+import _ from 'lodash';
 
 export default class JWT {
-    private static readonly secret: string = getEnv(process.env.JWT_KEY);
+    private static readonly secret: string = getEnv('JWT_KEY', process.env.JWT_KEY);
 
     private static checkSecret() {
         if (!this.secret.trim()) {
@@ -12,12 +13,24 @@ export default class JWT {
         }
     }
 
-    static readonly getToken = (data: Partial<ChatUserSchema>) => {
+    static readonly getToken = (user: ChatUserSchema) => {
         try {
             this.checkSecret();
-            const token = jwt.sign(data, this.secret, { expiresIn: '10h' });
 
-            return token;
+            const token = jwt.sign(
+                {
+                    userId: user.userId,
+                    username: user.username,
+                    color: user.color,
+                },
+                this.secret,
+                { expiresIn: '10h' },
+            );
+
+            return {
+                ...user,
+                token,
+            };
         } catch (error) {
             throw new AppError('APP_ERROR', 'INTERNAL_ERROR', 'JWT failed when generating new token');
         }
@@ -25,7 +38,7 @@ export default class JWT {
 
     static readonly verifyToken = (authHeader?: string): string | JwtPayload | null => {
         if (!authHeader) return null;
-        
+
         const token = authHeader?.split(' ')[1];
 
         if (!token.trim()) return null;
@@ -33,5 +46,5 @@ export default class JWT {
         const decodedToken = jwt.verify(token, this.secret);
 
         return decodedToken;
-    }
+    };
 }

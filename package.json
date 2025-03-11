@@ -5,11 +5,12 @@
     "main": "index.js",
     "scripts": {
         "start": "cross-env NODE_ENV=production node ./build/src/index.js",
-        "build": "pnpm preany && swc src --out-dir build && tsc-alias && pnpm swagger",
         "dev": "pnpm i && swc src --out-dir build && tsc-alias && pnpm swagger && cross-env NODE_ENV=development node ./build/src/index.js",
         "dev::watch": "pnpm preany && cross-env NODE_ENV=development nodemon -r tsconfig-paths/register ./build/src/index.js",
+        "build": "pnpm preany && swc src --out-dir build && tsc-alias && pnpm swagger",
         "test": "NODE_ENV=test AUTH_BYPASS=true jest --coverage=true -w=1 --forceExit --detectOpenHandles --watchAll=false --testPathPattern=src/__tests__ --testPathIgnorePatterns=build",
         "preany": "pnpm i && pnpm test && pnpm format",
+        
         "lint": "eslint ./src/**/*.ts --fix",
         "format": "prettier --write ./**/*.{ts,json}",
         "swagger": "node ./build/src/swagger.js"
@@ -18,12 +19,12 @@
     "author": "",
     "license": "ISC",
     "dependencies": {
+        "@dotenvx/dotenvx": "^1.38.4",
         "@types/morgan": "^1.9.9",
         "colorette": "^2.0.20",
         "cors": "^2.8.5",
         "cross-env": "^7.0.3",
         "dompurify": "^3.2.3",
-        "dotenv": "^16.4.7",
         "express": "^5.0.1",
         "express-rate-limit": "^7.5.0",
         "jsdom": "^26.0.0",

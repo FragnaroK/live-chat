@@ -7,7 +7,7 @@ declare global {
     namespace Express {
         export interface Response {
             error: (error: AppError) => void;
-            ok: (status?: StatusKeys, data?: {}, message?: string) => void;
+            ok: <Data = {}>(status?: StatusKeys, data?: Data, message?: string) => void;
         }
     }
 }

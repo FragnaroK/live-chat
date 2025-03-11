@@ -1,5 +1,5 @@
 import ChatUser from '@Model/user';
-import { ChatUserSchema } from '@Interface/schemas';
+import { ChatMessageSchema, ChatUserSchema, CleanChatUserSchema } from '@Interface/schemas';
 import ChatMessage from '@Model/message';
 import createDOMPurify from 'dompurify';
 import { JSDOM } from 'jsdom';
@@ -14,11 +14,7 @@ const window = new JSDOM('').window;
 const DOMPurify = createDOMPurify(window);
 
 class ChatUserUtil {
-    private static readonly validUsernameRegex = /^[a-zA-Z0-9_\-\.]+$/; // Letters, numbers, _, -, .
-
-    static isValidUsername(username: string, maxLength: number = DefaultConfig.Limiter.maxUsernameLength): boolean {
-        return username.length <= maxLength && this.validUsernameRegex.test(username);
-    }
+    private static readonly validUsernameRegex = /^[a-zA-Z0-9_\-\.]+$/; // Letters, numbers, _, -, . 
 
     static readonly create = async (username: string, password: string): Promise<Omit<ChatUserSchema, 'password'>> => {
         const jwt_secret = getEnv(process.env.JWT_KEY);
@@ -40,18 +36,25 @@ class ChatUserUtil {
 
         await newUser.save();
 
-        const token = JWT.getToken({
-            userId: newUser.userId,
-            username: newUser.username
-        })
+        // Gets user with token
+        const userWithToken = JWT.getToken(newUser.toObject());
 
-        return {
-            username,
-            userId: newUser.userId,
-            color: newUser.color,
-            token: token,
-        };
+        // Removes password key from user object
+        const cleanUser = ChatUserUtil.cleanUser(userWithToken);
+
+        return cleanUser;
     };
+
+    static isValidUsername(username: string, maxLength: number = DefaultConfig.Limiter.maxUsernameLength): boolean {
+        return username.length <= maxLength && this.validUsernameRegex.test(username);
+    }
+
+    static readonly cleanUser = ({ username, userId, token, color }: ChatUserSchema): CleanChatUserSchema => ({
+        username,
+        userId,
+        token,
+        color,
+    });
 
     static readonly isValid = (user: Partial<ChatUserSchema>) => {
         return user.userId && user.username && user.color;
@@ -74,7 +77,7 @@ class ChatMessageUtil {
     };
 
     static readonly create = async (
-        user: ChatUserSchema,
+        user: ChatMessageSchema['user'],
         message: string,
         maxLength = DefaultConfig.Limiter.maxMessageLength,
     ) => {
@@ -88,7 +91,7 @@ class ChatMessageUtil {
 
         await msg.save();
 
-        return msg;
+        return msg.toObject();
     };
 }
 

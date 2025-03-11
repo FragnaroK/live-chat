@@ -2,8 +2,8 @@ import Log from '@Util/logger';
 import pinoHttp from 'pino-http';
 import getEnv from '@Util/getEnv';
 
-const debugMode = getEnv<boolean>(process.env.DEBUG, false),
-    logMode = getEnv<boolean>(process.env.LOGGING, false);
+const debugMode = getEnv<boolean>('DEBUG', process.env.DEBUG, false),
+logMode = getEnv<boolean>('LOGGING', process.env.LOGGING, false);
 
 const Logger = {
     MIDDLEWARE: logMode ? pinoHttp({ logger: Log('middleware', 'API', debugMode) }) : undefined,

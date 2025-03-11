@@ -3,6 +3,7 @@ import { WrappedAsyncControllerFunction } from '@Interface/controller';
 import ChatUtil from '@Class/chatUtil';
 import AppError from '@Server/classes/error';
 import { ChatMessageSchema } from '@Server/interfaces/schemas';
+import { ChatMessageRequestData } from '@Server/interfaces/request';
 
 /**
  * Fetches messages from the database, limited by the maxMessages parameter (to be implemented).
@@ -10,8 +11,11 @@ import { ChatMessageSchema } from '@Server/interfaces/schemas';
 const getAllMessages: WrappedAsyncControllerFunction = ({ maxMessages }) =>
     async function getAllMessagesController(req, res) {
         try {
-            const messages = await ChatMessage.find();
-            const sortedMessages = messages.sort((m1, m2) => Number(m2.timestamp) - Number(m1.timestamp));
+            const messages = await ChatMessage.find({}, {}, { lean: true }).lean();
+            const sortedMessages = messages
+                .sort((m1, m2) => Number(m2.timestamp) - Number(m1.timestamp))
+                .map((msg) => msg.toObject());
+
             return res.ok('OK', sortedMessages);
         } catch (error) {
             return res.error(new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not get messages'));
@@ -21,7 +25,7 @@ const getAllMessages: WrappedAsyncControllerFunction = ({ maxMessages }) =>
 /**
  * Creates a new ChatMessage instance and saves it to the database.
  */
-const postMessage: WrappedAsyncControllerFunction<any, ChatMessageSchema> = ({ socket, maxMessageLength }) =>
+const postMessage: WrappedAsyncControllerFunction<any, ChatMessageRequestData> = ({ socket, maxMessageLength }) =>
     async function postMessageController(req, res) {
         try {
             if (!socket) throw new Error('socket is undefined');

@@ -1,27 +1,32 @@
 import { SocketMiddlewareFunction } from '@Interface/middleware';
 import ChatUser, { MChatUser } from '@Model/user';
 import AppError from '@Server/classes/error';
+import JWT from '@Server/classes/jwt';
+import getEnv from '@Server/utils/getEnv';
 import { Log } from '@Util/logger';
 
 export default function auth(logger?: Log): SocketMiddlewareFunction {
     return (socket, next) => {
-        if (process.env.AUTH_BYPASS === 'true') {
+        if (getEnv<boolean>(process.env.AUTH_BYPASS, false)) {
             next();
             return;
         }
 
         const userId = socket.handshake.query?.userId as string;
+        const token = JWT.verifyToken(socket.handshake.query?.token as string);
+
+        if (!token) {
+            return next(new AppError('MISSING_VALUE', 'UNAUTHORIZED', 'Missing or invalid token'))
+        }
 
         if (!userId) {
-            logger?.warn(`Connection rejected: Missing userId`);
-            return next(new AppError('MISSING_VALUE', 'UNAUTHORIZED', 'Connection rejected: Missing userId'));
+            return next(new AppError('MISSING_VALUE', 'UNAUTHORIZED', 'Missing or invalid userId'));
         }
 
         ChatUser.findOne({ userId })
             .then((user: MChatUser | null) => {
                 if (!user) {
-                    logger?.warn(`Connection rejected: User not found (userId: ${userId})`);
-                    return next(new AppError('NOT_FOUND', 'UNAUTHORIZED', 'Connection rejected: User not found (userId: ${userId})'));
+                    return next(new AppError('NOT_FOUND', 'UNAUTHORIZED', `Connection rejected: User not found (userId: ${userId})`));
                 }
 
                 // Attach user information to the socket
