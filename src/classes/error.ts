@@ -48,6 +48,7 @@ export default class AppError extends Error implements ExtendedError {
             options.data = { from_error: prevError };
         }
 
+
         if (!options?.logger) {
             options = {
                 ...options,

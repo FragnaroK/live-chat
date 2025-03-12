@@ -14,35 +14,35 @@ const window = new JSDOM('').window;
 const DOMPurify = createDOMPurify(window);
 
 class ChatUserUtil {
-    private static readonly validUsernameRegex = /^[a-zA-Z0-9_\-\.]+$/; // Letters, numbers, _, -, . 
+    private static readonly validUsernameRegex = /^[a-zA-Z0-9_\-\.]+$/; // Letters, numbers, _, -, .
 
     static readonly create = async (username: string, password: string): Promise<Omit<ChatUserSchema, 'password'>> => {
-        const jwt_secret = getEnv(process.env.JWT_KEY);
+        try {
+            let uuid = crypto.randomUUID();
 
-        if (!jwt_secret.trim()) throw new AppError('ENV_NOT_FOUND', 'INTERNAL_ERROR', 'JWT secret unavailable');
+            while ((await ChatUser.exists({ userId: uuid })) !== null) {
+                uuid = crypto.randomUUID();
+            }
 
-        let uuid = crypto.randomUUID();
+            const newUser = new ChatUser({
+                username,
+                password,
+                userId: uuid,
+                color: randomColor(),
+            });
 
-        while ((await ChatUser.exists({ userId: uuid })) !== null) {
-            uuid = crypto.randomUUID();
+            await newUser.save();
+
+            // Gets user with token
+            const userWithToken = JWT.create(newUser.toObject());
+
+            // Removes password key from user object
+            const cleanUser = ChatUserUtil.cleanUser(userWithToken);
+
+            return cleanUser;
+        } catch (error) {
+            throw new AppError('APP_ERROR', 'INTERNAL_ERROR', 'An error arised during token or user creation', { data: error })
         }
-
-        const newUser = new ChatUser({
-            username,
-            password,
-            userId: uuid,
-            color: randomColor(),
-        });
-
-        await newUser.save();
-
-        // Gets user with token
-        const userWithToken = JWT.getToken(newUser.toObject());
-
-        // Removes password key from user object
-        const cleanUser = ChatUserUtil.cleanUser(userWithToken);
-
-        return cleanUser;
     };
 
     static isValidUsername(username: string, maxLength: number = DefaultConfig.Limiter.maxUsernameLength): boolean {
@@ -56,8 +56,22 @@ class ChatUserUtil {
         color,
     });
 
-    static readonly isValid = (user: Partial<ChatUserSchema>) => {
-        return user.userId && user.username && user.color;
+    static readonly isTokenOwner = (user: Partial<ChatUserSchema>, tokenPayload: unknown): boolean => {
+        if (!ChatUserUtil.isUser(tokenPayload)) return false;
+        const userFromToken: CleanChatUserSchema = tokenPayload;
+        return (
+            user.username === userFromToken.username &&
+            user.userId === userFromToken.userId &&
+            user.color === userFromToken.color
+        );
+    };
+
+    static readonly isUser = (value: unknown): value is ChatUserSchema => {
+        if (!value || typeof value !== 'object') return false;
+
+        const keys = Object.keys(value);
+
+        return keys.includes('userId') && keys.includes('username') && keys.includes('color');
     };
 
     static readonly itExists = async (username: string) => {

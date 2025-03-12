@@ -10,7 +10,7 @@ export default function responseHelpers(logger?: Log): MiddlewareFunction {
             return resp.status(Values.HttpStatus[error.status]).json(error);
         };
 
-        resp.ok = (status: StatusKeys = "OK", data?: {}, message?: string) => {
+        resp.ok = <Data = {}>(status: StatusKeys = "OK", data?: Data, message?: string) => {
             if (message) logger?.i(data, message);
             return resp.status(Values.HttpStatus[status]).json(data);
         };

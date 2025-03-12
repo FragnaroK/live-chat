@@ -13,9 +13,9 @@ const Routes = {
                 basename: '/login',
                 path: '/chat/users/login',
             },
-            SIGNIN: {
+            SIGNUP: {
                 basename: '/join',
-                path: '/chat/users/login',
+                path: '/chat/users/join',
             },
             USER_EXIST: {
                 basename: '/user_exist',

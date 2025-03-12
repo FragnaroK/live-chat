@@ -1,9 +1,10 @@
 import ChatUtil from '@Class/chatUtil';
-import { AsyncControllerFunction, WrappedAsyncControllerFunction } from '@Interface/controller';
+import { AsyncControllerFunction, ControllerFunction, WrappedAsyncControllerFunction } from '@Interface/controller';
 import type { ChatUserSchema, CleanChatUserSchema } from '@Interface/schemas';
 import ChatUser from '@Model/user';
 import AppError from '@Server/classes/error';
 import JWT from '@Server/classes/jwt';
+import DefaultConfig from '@Server/config';
 import { ChatUserRequestData } from '@Server/interfaces/request';
 
 // const getAllUsers: AsyncControllerFunction = async (req, res) => {
@@ -15,12 +16,11 @@ import { ChatUserRequestData } from '@Server/interfaces/request';
 //     }
 // };
 
-const checkUsername: WrappedAsyncControllerFunction<{ username: string }> =
+const checkUsername: WrappedAsyncControllerFunction<any, any, any, { username: string }> =
     ({ maxUsernameLength }) =>
     async (req, res) => {
         try {
-            const { username } = req.params;
-            const exists = await ChatUtil.user.itExists(username);
+            const { username } = req.query;
 
             if (!ChatUtil.user.isValidUsername(username, maxUsernameLength)) {
                 return res.error(
@@ -32,31 +32,69 @@ const checkUsername: WrappedAsyncControllerFunction<{ username: string }> =
                 );
             }
 
+            const exists = await ChatUtil.user.itExists(username);
+
             return res.ok<{ exists: boolean }>('OK', { exists: exists ? true : false });
         } catch (error) {
-            return res.error(new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not get user'));
+            return res.error(new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not get username', { data: error }));
         }
     };
 
 const loginUser: AsyncControllerFunction<unknown, ChatUserRequestData> = async (req, res) => {
     try {
-        const { username, password } = req.body;
+        const { username, password, userId } = req.body;
+        const token = req.headers.authorization;
 
-        if (!username || !password) {
-            return res.error(new AppError('MISSING_VALUE', 'BAD_REQUEST', 'Username or password missing'))
+        if (!password && !token) {
+            return res.error(new AppError('MISSING_VALUE', 'BAD_REQUEST', 'Password or token missing'));
         }
 
-        const user = await ChatUser.findOne({ username }, {}, { lean: true }).lean();
+        if (!password && token && !userId) {
+            return res.error(new AppError('NOT_AUTHORIZED', 'BAD_REQUEST', 'Token found but user is missing'));
+        }
+
+        const dbQuery: Partial<ChatUserSchema> = username ? { username } : { userId };
+        const user = await ChatUser.findOne(dbQuery, {}, { lean: true }).lean();
 
         if (!user) {
             return res.error(new AppError('NOT_FOUND', 'NOT_FOUND', 'User not found'));
+        }
+
+        if (!password && token) {
+            const tokenPayload = JWT.verify(token);
+
+            if (tokenPayload === 'EXPIRED') {
+                return res.error(new AppError('NOT_AUTHORIZED', 'EXPIRED_TOKEN', 'Auth token has expired'));
+            }
+
+            if (!tokenPayload || tokenPayload === 'ERROR') {
+                return res.error(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Missing or invalid auth token'));
+            }
+
+            // Validate that the token belongs to the user
+            if (!ChatUtil.user.isTokenOwner(user, tokenPayload)) {
+                return res.error(
+                    new AppError(
+                        'NOT_AUTHORIZED',
+                        'UNAUTHORIZED',
+                        'This is not your token, this request has been reported.',
+                    ),
+                );
+            }
+
+            const cleanUser = ChatUtil.user.cleanUser({
+                ...user,
+                token,
+            });
+
+            return res.ok<CleanChatUserSchema>('OK', cleanUser);
         }
 
         if (user.password !== password) {
             return res.error(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Wrong password'));
         }
 
-        const userWithToken = JWT.getToken(user);
+        const userWithToken = JWT.create(user);
 
         const cleanUser = ChatUtil.user.cleanUser(userWithToken);
 
@@ -77,6 +115,8 @@ const createUser: WrappedAsyncControllerFunction<any, ChatUserSchema, Omit<ChatU
             }
 
             if (!ChatUtil.user.isValidUsername(username, maxUsernameLength)) {
+                DefaultConfig.Logger.CHAT_SERVER?.e('Username is invalid, responding with error');
+
                 return res.error(
                     new AppError(
                         'INVALID_VALUE',
@@ -89,6 +129,7 @@ const createUser: WrappedAsyncControllerFunction<any, ChatUserSchema, Omit<ChatU
             const isUsernameExistent = await ChatUtil.user.itExists(username);
 
             if (isUsernameExistent) {
+                DefaultConfig.Logger.CHAT_SERVER?.e(isUsernameExistent, 'Username already exists, responding with error');
                 return res.error(new AppError('INVALID_VALUE', 'BAD_REQUEST', 'Invalid username. Username is not unique.'));
             }
 
@@ -96,7 +137,8 @@ const createUser: WrappedAsyncControllerFunction<any, ChatUserSchema, Omit<ChatU
 
             return res.ok<CleanChatUserSchema>('CREATED', chatUser);
         } catch (error) {
-            return res.error(new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not create user'));
+            DefaultConfig.Logger.CHAT_SERVER?.e(error, 'Could not create user');
+            return res.error(new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not create user', { data: error }));
         }
     };
 

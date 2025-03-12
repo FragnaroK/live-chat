@@ -1,8 +1,11 @@
 import getEnv from '@Server/utils/getEnv';
 import AppError from './error';
-import { ChatUserSchema } from '@Server/interfaces/schemas';
+import { ChatUserSchema, CleanChatUserSchema } from '@Server/interfaces/schemas';
 import jwt, { JwtPayload } from 'jsonwebtoken';
 import _ from 'lodash';
+
+type JwtErrorCode = 'TokenExpiredError' | 'JsonWebTokenError' | 'NotBeforeError';
+type JwtVerifyStatus = 'VALID' | 'EXPIRED' | 'ERROR';
 
 export default class JWT {
     private static readonly secret: string = getEnv('JWT_KEY', process.env.JWT_KEY);
@@ -13,7 +16,10 @@ export default class JWT {
         }
     }
 
-    static readonly getToken = (user: ChatUserSchema) => {
+    private static readonly isJwtError = (error: any): error is jwt.VerifyErrors => Object.keys(error).includes('name');
+    private static readonly isExpiredError = (name: string): name is JwtErrorCode => name === 'TokenExpiredError';
+
+    static readonly create = (user: ChatUserSchema) => {
         try {
             this.checkSecret();
 
@@ -36,15 +42,34 @@ export default class JWT {
         }
     };
 
-    static readonly verifyToken = (authHeader?: string): string | JwtPayload | null => {
+    static readonly verify = (authHeader?: string): JwtVerifyStatus | jwt.JwtPayload | string | null => {
         if (!authHeader) return null;
 
-        const token = authHeader?.split(' ')[1];
+        const token = authHeader?.split(' ')[1].trim();
 
         if (!token.trim()) return null;
 
-        const decodedToken = jwt.verify(token, this.secret);
+        try {
+            const verifiedToken = jwt.verify(token, this.secret);
 
-        return decodedToken;
+            return verifiedToken;
+        } catch (err) {
+            if (!err) return null;
+
+            if (JWT.isJwtError(err)) {
+                switch (err.name) {
+                    case 'TokenExpiredError':
+                        return 'EXPIRED';
+                    case 'JsonWebTokenError':
+                        return 'ERROR';
+                    case 'NotBeforeError':
+                        return 'ERROR';
+                    default:
+                        return null;
+                }
+            }
+
+            throw new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not verify JWT token', { data: err });
+        }
     };
 }

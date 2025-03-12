@@ -11,7 +11,7 @@ export default function userRoutes(config: IServerConfig) {
     router.route('/');
 
     router.get(Routes.ROOT.USERS.USER_EXIST.basename, asyncHandler(UserController.checkUsername({ maxUsernameLength })));
-    router.post(Routes.ROOT.USERS.SIGNIN.basename, asyncHandler(UserController.createUser({ maxUsernameLength })));
+    router.post(Routes.ROOT.USERS.SIGNUP.basename, asyncHandler(UserController.createUser({ maxUsernameLength })));
     router.post(Routes.ROOT.USERS.LOGIN.basename, asyncHandler(UserController.loginUser));
 
     return router;

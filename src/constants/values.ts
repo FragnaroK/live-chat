@@ -11,6 +11,7 @@ export default class Values {
         NOT_ACCEPTABLE: 406,
         TIMEOUT: 408,
         TOO_LARGE: 413,
+        EXPIRED_TOKEN: 498,
         INTERNAL_ERROR: 500,
         NOT_IMPLEMENTED: 501,
         BAD_GATEWAY: 502,
