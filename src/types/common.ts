@@ -14,10 +14,17 @@ export interface ChatMessage {
 	_id: string;
 }
 
+export interface NewChatMessage extends Omit<ChatMessage, "_id" | "timestamp"> {}
+
 export interface ChatUser {
 	username: string;
 	userId: string;
 	color: string;
+	token?: string;
+}
+
+export interface ChatUserCredentials extends Partial<ChatUser> {
+	password?: string;
 }
  
 export type ExtendedCSSProperties = CSSProperties & { [key: string]: string }

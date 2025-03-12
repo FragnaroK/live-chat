@@ -56,13 +56,26 @@ export default class AppError extends Error implements ExtendedError {
 		public message: string = "Something went wrong",
 		public options?: Partial<ExtendedErrorOptions>
 	) {
-		if (AppError.isAppError(options?.data)) {
-			if (options?.data?.options?.type) options.type = options.data.options.type;
-			if (options?.data?.options?.status) options.status = options.data.options.status;
-		    if (options?.data?.code) code = options.data.code
+		if (options?.data && AppError.isError(options?.data)) {
+            const prevError = options.data;
 
-			options.data = { from_error: options.data };
-		}
+            if (prevError.code) code = options.data.code;
+            if (prevError.options) {
+                const { type, status } = prevError.options;
+
+                if (type) options.type = type;
+                if (status) options.status = status;
+            }
+
+            options.data = { from_error: prevError };
+        }
+
+        if (!options?.logger) {
+            options = {
+                ...options,
+                logger: console
+            }
+        }
 
 		super(message);
 
@@ -75,7 +88,7 @@ export default class AppError extends Error implements ExtendedError {
 		options?.cb?.();
 	}
 
-	static isAppError(error: unknown): error is AppError {
+	static isError(error: unknown): error is AppError {
 		return error instanceof AppError;
 	}
 

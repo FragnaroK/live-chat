@@ -1,6 +1,6 @@
 import { SettingActionType } from "@Const/settings";
 import { AuthEvent } from "@Const/user";
-import { ChatUser} from "@Types/common";
+import { ChatUser, ChatUserCredentials} from "@Types/common";
 
 // Settings Context
 export interface ISettings {
@@ -30,7 +30,7 @@ export interface ISettingsStore {
 // User Context
 export interface AuthContextProps {
 	state: UserState;
-	createUser: (username: string) => void;
+	createUser: (user: ChatUserCredentials) => void;
 }
 
 export interface IUserStore {
@@ -41,6 +41,7 @@ export interface IUserStore {
 // State interface
 export interface UserState {
 	isChecking: boolean;
+	isAuth: boolean;
 	currentState: AuthEvent | null;
 }
 

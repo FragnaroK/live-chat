@@ -22,11 +22,11 @@ const ChatRoom = () => {
 		return <Loader warning={Strings.Warnings.SERVER_DELAY} label={Strings.AuthStateLabel.CHECKING_EXISTENCE} />
 	}
 
-	if ([AuthEvent.USER_NOT_FOUND, AuthEvent.USER_CREATION_PENDING].includes(state.currentState)) {
+	if ([AuthEvent.USER_NOT_FOUND, AuthEvent.USER_CREATION_PENDING, AuthEvent.USER_UNAUTHORIZED, AuthEvent.USER_TOKEN_EXPIRED].includes(state.currentState)) {
 		return <SignInDialog createUser={createUser} isChecking={state.isChecking} state={state.currentState} />
 	}
 
-	if ([AuthEvent.USER_FOUND, AuthEvent.USER_CREATION_SUCCESS].includes(state.currentState) && user) {
+	if ([AuthEvent.USER_FOUND, AuthEvent.USER_CREATION_SUCCESS, AuthEvent.USER_LOGGED_IN].includes(state.currentState) && user) {
 		return (
 			<>
 				<Settings user={user} />

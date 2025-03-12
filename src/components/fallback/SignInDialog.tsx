@@ -1,4 +1,4 @@
-import { FC, useRef } from "react";
+import { FC, useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import ChatSkeleton from "@Component/common/ChatSkeleton";
 import DelayedWarningAlert from '@Component/common/DelayedWarningAlert';
@@ -6,9 +6,14 @@ import Strings from "@Const/strings";
 import { AuthEvent } from "@Const/user";
 import AppError, { ErrorCode } from "@Class/Error";
 import Values from "@Const/values";
+import { ChatUserCredentials } from "@App/types/common";
+import ChatApi from "@App/classes/ChatApi";
+import { Loader } from "../common/Loader";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCheck, faCross } from "@fortawesome/free-solid-svg-icons";
 
 interface SignInDialogProps {
-  createUser: (username: string) => void;
+  createUser: (user: ChatUserCredentials) => void;
   isChecking: boolean;
   state: AuthEvent;
 }
@@ -28,21 +33,69 @@ const getButtonText = (stateType: AuthEvent) => {
   }
 }
 
+const chatApi = new ChatApi();
+type UsernameCheckerState = boolean | 'unchecked' | 'checking';
+
 const SignInDialog: FC<SignInDialogProps> = ({ createUser, isChecking, state }) => {
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [isCheckingUsername, setIsCheckingUsername] = useState<UsernameCheckerState>('unchecked');
+  const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
+  const inputUsernameRef = useRef<HTMLInputElement | null>(null);
+  const inputPasswordRef = useRef<HTMLInputElement | null>(null);
+
+
+  const onUsernameChange: React.ChangeEventHandler<HTMLInputElement> = useCallback(async (e) => {
+    if (!ChatApi.isValidUsername(e.target.value, Values.Username.MIN_LENGTH, Values.Username.MAX_LENGTH)) {
+      setIsCheckingUsername('unchecked');
+      if (debounceTimeout.current) {
+        clearTimeout(debounceTimeout.current);
+      }
+      return;
+    }
+
+    if (debounceTimeout.current) {
+      clearTimeout(debounceTimeout.current);
+    }
+
+    if (isCheckingUsername !== 'checking') setIsCheckingUsername('checking');
+
+    debounceTimeout.current = setTimeout(async () => {
+      const username = e.target.value;
+      if (!username.trim()) {
+        setIsCheckingUsername('unchecked');
+        return;
+      }
+
+      try {
+        const exists = await chatApi.usernameExists(username);
+        setIsCheckingUsername(exists);
+      } catch (error) {
+        setIsCheckingUsername('unchecked');
+        toast.error(Strings.Errors.SERVER_ERROR);
+      }
+    }, 2000);
+  }, [isCheckingUsername]);
 
   const onConfirmation = () => {
-    if (!inputRef.current || inputRef?.current?.value?.trim() === '') return;
-    const username = inputRef.current.value;
+    if (
+      (!inputUsernameRef.current || !inputUsernameRef?.current?.value?.trim()) ||
+      (!inputPasswordRef.current || !inputPasswordRef?.current?.value?.trim())
+    ) return;
 
-    if (username.trim() === "") {
+    const username = inputUsernameRef.current.value;
+    const password = inputPasswordRef.current.value;
+
+    if (username.trim() === "" || password.trim() === "") {
       throw new AppError(ErrorCode.MISSING_VALUE, Strings.LoginModal.MISSING_USERNAME, {
         cb: () => { toast.error(Strings.LoginModal.MISSING_USERNAME) }
       })
     }
 
-    createUser(username);
+    createUser({
+      username,
+      password
+    });
   };
+
 
   return (
     <div className="relative overflow-hidden w-full">
@@ -53,7 +106,10 @@ const SignInDialog: FC<SignInDialogProps> = ({ createUser, isChecking, state }) 
             <h2>{Strings.LoginModal.TITLE}</h2>
             <div className="flex flex-col gap-4 p-4">
               <p>{Strings.LoginModal.INSTRUCTIONS}</p>
-
+              <section className="flex w-full">
+                {isCheckingUsername === 'checking' && <Loader label="Checking username" absolute={false} className="flex justify-center align-middle items-center" />}
+                {typeof isCheckingUsername === 'boolean' ? <p><FontAwesomeIcon className="pr-2" icon={!isCheckingUsername ? faCheck : faCross} /> {!isCheckingUsername ? 'Username available' : 'Username already exists'}</p> : null}
+              </section>
               <form>
                 <input
                   required
@@ -61,12 +117,28 @@ const SignInDialog: FC<SignInDialogProps> = ({ createUser, isChecking, state }) 
                   className="input validator w-full"
                   title="Username"
                   placeholder={Strings.LoginModal.INPUT_PLACEHOLDER}
-                  ref={inputRef}
+                  ref={inputUsernameRef}
                   pattern={Values.Username.PATTERN}
                   minLength={Values.Username.MIN_LENGTH}
-                  maxLength={Values.Username.MAX_LENGTH} />
+                  maxLength={Values.Username.MAX_LENGTH}
+                  onChange={onUsernameChange}
+                />
 
                 <p className="validator-hint">{Values.Username.HINTS}</p>
+              </form>
+              <form>
+                <input
+                  required
+                  type="password"
+                  className="input validator w-full"
+                  title="Password"
+                  placeholder={Strings.LoginModal.INPUT_PWD_PLACEHOLDER}
+                  ref={inputPasswordRef}
+                  minLength={Values.Password.MIN_LENGTH} 
+                  autoComplete="new-password"
+                  />
+
+                <p className="validator-hint">{Values.Password.HINTS}</p>
               </form>
 
               {/* <DelayedWarningAlert text={Strings.Warnings.SERVER_DELAY}/> */}

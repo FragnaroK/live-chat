@@ -5,7 +5,8 @@ const Warnings = {
 } as const
 
 const Errors = {
-    MESSAGE_MISSING: "Please, write a message."
+    MESSAGE_MISSING: "Please, write a message.",
+    SERVER_ERROR: "An unexpected error occurred."
 } as const
 
 const Placeholder = {
@@ -26,7 +27,10 @@ const AuthStateLabel: Record<AuthEvent, string> = {
     USER_NOT_FOUND: "Could not find user, please login",
     USER_CREATION_PENDING: "Creating user",
     USER_CREATION_FAILED: "Could not create user!",
-    USER_CREATION_SUCCESS: "User created!"
+    USER_CREATION_SUCCESS: "User created!",
+    USER_LOGGED_IN: "User logged in!",
+    USER_TOKEN_EXPIRED: "Token expired",
+    USER_UNAUTHORIZED: "Unauthorized",
 } as const
 
 const MessageHistory = {
@@ -38,6 +42,7 @@ const LoginModal = {
     INSTRUCTIONS: "Set your username to start chatting!",
     
     INPUT_PLACEHOLDER: "Username",
+    INPUT_PWD_PLACEHOLDER: "Password",
     MISSING_USERNAME: "Username field is empty",
     
     BUTTON: "Let's go!",

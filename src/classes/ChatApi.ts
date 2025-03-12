@@ -1,30 +1,63 @@
 import { io } from "socket.io-client";
-import { ChatMessage, ChatUser } from "@Types/common";
+import { ChatMessage, ChatUser, ChatUserCredentials, NewChatMessage } from "@Types/common";
 import Logger from "node-logger-web";
 import AppError, { ErrorCode, ErrorType } from "@App/classes/Error";
 import getEnv from "@Util/getEnv";
 
 type QueryMethod = "GET" | "POST";
+type QueryReasonHeader = "NEW" | "QUERY";
+type QueryHeader = { "x-user-id": string } & HeadersInit;
+
+type CredentialsFunction = (user?: ChatUserCredentials) => Promise<ChatUser>;
 
 interface IStreamMessagesEvents {
 	onMessage: (message: ChatMessage) => void;
 }
 
+const API = {
+	path: "/chat",
+	basename: "/chat",
+	USERS: {
+		path: "/chat/users",
+		basename: "/users",
+		LOGIN: {
+			basename: "/login",
+			path: "/chat/users/login",
+		},
+		SIGNUP: {
+			basename: "/join",
+			path: "/chat/users/join",
+		},
+		USER_EXIST: {
+			basename: "/user_exist",
+			path: "/chat/users/user_exist",
+		},
+	},
+	MESSAGES: {
+		basename: "/messages",
+		path: "/chat/messages",
+	},
+} as const;
+
 const log = new Logger("Class<ChatApi>", getEnv("LOGGING", import.meta.env.VITE_LOGGING) === "true");
 
 export default class ChatApi {
-	private readonly endpoint = {
-		root: "chat",
-		chat: {
-			users: "chat/users",
-			messages: "chat/messages",
-		},
-	};
+	constructor(public user?: ChatUser | null) {}
 
-	constructor(public readonly url: string, public user?: ChatUser | null) {}
+	private static readonly url = getEnv("API_URL", import.meta.env.VITE_API_URL);
+	private readonly uri = (path: string) => `${ChatApi.url}${path}`;
 
-	private readonly queryOptions = (method: QueryMethod, body?: BodyInit, userId?: string): RequestInit => {
-		const headers: HeadersInit = { "x-user-id": this.user?.userId ?? userId ?? "" };
+	// Create query options for fetch function
+	private readonly queryOptions = (
+		method: QueryMethod,
+		body?: BodyInit,
+		reason: QueryReasonHeader = "QUERY",
+	): RequestInit => {
+		const headers: QueryHeader = {
+			"x-user-id": this.user?.userId ?? "",
+			"x-query-reason": reason,
+			Authorization: `Bearer ${this.user?.token ?? ""}`,
+		};
 
 		if (method === "GET") {
 			return { headers };
@@ -42,13 +75,22 @@ export default class ChatApi {
 	};
 
 	private readonly query = async (
-		uri: string,
+		path: string,
 		method: QueryMethod,
 		data?: string,
-		userId?: string
+		reason?: QueryReasonHeader,
 	): Promise<Response> => {
+		const uri = this.uri(path);
+
+		// Avoid query creation if user is not available and is not a login/signin query
+		if (reason === "QUERY" && !this.user)
+			throw new AppError(ErrorCode.MISSING_VALUE, "User not assigned", {
+				data: { uri, method, data, reason },
+				logger: log,
+			});
+
 		try {
-			const queryParams = this.queryOptions(method, data, userId);
+			const queryParams = this.queryOptions(method, data, reason);
 			const response = await fetch(uri, queryParams);
 			log.d(`Request to ${uri}`, method, queryParams);
 
@@ -68,7 +110,7 @@ export default class ChatApi {
 		} catch (error) {
 			// Check for a CORS-related error (fetch may throw a TypeError)
 			if (
-				(AppError.isAppError(error) && error.options?.type === "CORS") ||
+				(AppError.isError(error) && error.options?.type === "CORS") ||
 				(error instanceof TypeError && error.message.includes("fetch") && error.stack?.includes("TypeError"))
 			) {
 				log.e("CORS ERROR", { error, uri });
@@ -81,6 +123,7 @@ export default class ChatApi {
 				});
 			}
 
+			// If not cors error, throw a normal request error
 			throw new AppError(ErrorCode.REQUEST_ERROR, `Request to ${uri} failed`, {
 				data: error,
 				logger: log,
@@ -88,12 +131,10 @@ export default class ChatApi {
 		}
 	};
 
-	getAllMessages = async () => {
+	readonly getAllMessages = async () => {
 		try {
-			const queryURL = `${this.url}/${this.endpoint.chat.messages}`;
-			log.d(`Fetching messages from ${queryURL}`);
-			const response = await this.query(queryURL, "GET");
-			const messages = await response.json();
+			const response = await this.query(API.MESSAGES.path, "GET"),
+				messages = await response.json();
 			log.d("All messages fetched", messages);
 			return await messages;
 		} catch (error) {
@@ -104,17 +145,16 @@ export default class ChatApi {
 		}
 	};
 
-	sendMessage = async (message: string, onSent: () => void = () => {}) => {
+	readonly sendMessage = async (message: string, onSent: () => void = () => {}) => {
 		if (!message.trim() || !this.user) return log.e("User or message missing!");
 
-		const url = `${this.url}/${this.endpoint.chat.messages}`;
-		const newMessage: Omit<ChatMessage, "_id" | "timestamp"> = {
+		const newMessage: NewChatMessage = {
 			user: this.user,
 			message,
 		};
 
 		try {
-			await this.query(url, "POST", JSON.stringify(newMessage));
+			await this.query(API.MESSAGES.path, "POST", JSON.stringify(newMessage));
 			onSent();
 		} catch (error) {
 			throw new AppError(ErrorCode.API_ERROR, "Could not send message", {
@@ -127,13 +167,16 @@ export default class ChatApi {
 	streamMessages({ onMessage }: IStreamMessagesEvents) {
 		try {
 			if (!this.user) {
-				throw new AppError(ErrorCode.MISSING_VALUE, "User not available", {
-					logger: log,
-				});
+				throw new AppError(ErrorCode.MISSING_VALUE, "User not available", { logger: log });
 			}
 
-			const socketURL = `${this.url}/${this.endpoint.chat.messages}`;
-			const socket = io(socketURL, { query: { userId: this.user.userId } });
+			// Pass both the userId and token as query parameters so the server can verify them.
+			const socket = io(API.MESSAGES.path, {
+				query: {
+					userId: this.user.userId,
+					token: this.user.token,
+				},
+			});
 
 			socket.on("connect", () => {
 				log.d("Connected to message stream through socket");
@@ -156,29 +199,28 @@ export default class ChatApi {
 		}
 	}
 
-	fetchUser = async (userId: string): Promise<ChatUser> => {
+	readonly login: CredentialsFunction = async (credentials) => {
+		if (!credentials) return;
+
 		try {
-			const queryURL = `${this.url}/${this.endpoint.chat.users}/${userId}`;
-			log.d(`Fetching user from ${queryURL}`);
-			const response = await this.query(queryURL, "GET", undefined, userId);
+			log.d("LogIn user", credentials.username);
+			const response = await this.query(API.USERS.LOGIN.path, "POST", JSON.stringify(credentials), "NEW");
 			return await response.json();
 		} catch (error) {
-			throw new AppError(ErrorCode.API_ERROR, "Could not fetch user", {
+			throw new AppError(ErrorCode.API_ERROR, "Could not login user", {
 				data: error,
 				logger: log,
 			});
 		}
 	};
 
-	createUser = async (username: string): Promise<ChatUser> => {
-		if (!username) throw new AppError(ErrorCode.MISSING_VALUE, "Username is missing", { logger: log });
+	readonly createUser: CredentialsFunction = async (credentials) => {
+		if (!credentials) throw new AppError(ErrorCode.MISSING_VALUE, "Credentials missing", { logger: log });
 
-		const queryURL = `${this.url}/${this.endpoint.chat.users}`;
-
-		log.d("Creating user: ", username);
+		log.d("Creating user: ", credentials.username);
 
 		try {
-			const response = await this.query(queryURL, "POST", JSON.stringify({ username }));
+			const response = await this.query(API.USERS.SIGNUP.path, "POST", JSON.stringify(credentials), "NEW");
 			return await response.json();
 		} catch (error) {
 			throw new AppError(ErrorCode.API_ERROR, "Could not create user", {
@@ -186,5 +228,27 @@ export default class ChatApi {
 				logger: log,
 			});
 		}
+	};
+
+	readonly usernameExists: (username: string) => Promise<boolean> = async (username: string) => {
+		if (!username.trim()) return true;
+
+		log.d("Checking username existence", username);
+
+		try {
+			const response = await this.query(`${API.USERS.USER_EXIST.path}?username=${username}`, "GET");
+			const data = await response.json();
+			return data.exists;
+		} catch (error) {
+			throw new AppError(ErrorCode.API_ERROR, "Could not check username", {
+				data: error,
+				logger: log,
+			});
+		}
+	};
+
+	private static validUsernameRegex = /^[a-zA-Z0-9_\-\.]+$/;
+	static readonly isValidUsername = (username: string, minLength: number, maxLength: number): boolean => {
+		return username.length >= minLength && username.length <= maxLength && this.validUsernameRegex.test(username);
 	};
 }
