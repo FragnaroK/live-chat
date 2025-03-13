@@ -1,9 +1,11 @@
 import { NextFunction, Request, Response } from 'express';
 import { Namespace } from 'socket.io';
 import { ILimiterConfig } from './config';
+import { Log } from '@Server/utils/logger';
 
 export interface ControllerWrapperValue extends Partial<ILimiterConfig> {
     socket?: Namespace;
+    logger?: Log;
 }
 
 export type ControllerFunction<Params = any, ReqBody = any, ResBody = any, ReqQuery = any> = (

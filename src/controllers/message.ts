@@ -2,23 +2,30 @@ import ChatMessage from '@Model/message';
 import { WrappedAsyncControllerFunction } from '@Interface/controller';
 import ChatUtil from '@Class/chatUtil';
 import AppError from '@Server/classes/error';
-import { ChatMessageSchema } from '@Server/interfaces/schemas';
 import { ChatMessageRequestData } from '@Server/interfaces/request';
+import DefaultConfig from '@Server/config';
+ 
+
+const log = DefaultConfig.Logger.CHAT_SERVER;
 
 /**
  * Fetches messages from the database, limited by the maxMessages parameter (to be implemented).
  */
 const getAllMessages: WrappedAsyncControllerFunction = ({ maxMessages }) =>
-    async function getAllMessagesController(req, res) {
+    async function getAllMessagesController(req, res) { 
         try {
-            const messages = await ChatMessage.find({}, {}, { lean: true }).lean();
-            const sortedMessages = messages
-                .sort((m1, m2) => Number(m2.timestamp) - Number(m1.timestamp))
-                .map((msg) => msg.toObject());
+            const messages = await ChatMessage.find();
+
+            log?.d('Messages fetched from mongodb', JSON.stringify(messages).slice(0, 50));
+
+            const sortedMessages = messages.sort((m1, m2) => Number(m2.timestamp) - Number(m1.timestamp)).map((m) => m.toObject());
+
+            log?.d('Messages sorted and converted to objects:', JSON.stringify(messages).slice(0, 50));
+            log?.d("Messages length: ", sortedMessages.length);
 
             return res.ok('OK', sortedMessages);
         } catch (error) {
-            return res.error(new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not get messages'));
+            return res.error(new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not get messages', { data: error }));
         }
     };
 

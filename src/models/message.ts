@@ -1,11 +1,11 @@
 import { Schema, model, type Document } from 'mongoose';
 import type { ChatMessageSchema } from '@Interface/schemas';
-import ChatUser from '@Model/user';
+import { CleanChatUser } from '@Model/user';
 
 interface IChatMessage extends Document, ChatMessageSchema {}
 
 const chatMessageSchema = new Schema<IChatMessage>({
-    user: ChatUser.schema,
+    user: CleanChatUser.schema,
     message: { type: String, required: true },
     timestamp: { type: String, default: Date.now().toString() },
 });

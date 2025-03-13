@@ -45,16 +45,16 @@ export default class JWT {
     static readonly verify = (authHeader?: string): JwtVerifyStatus | jwt.JwtPayload | string | null => {
         if (!authHeader) return null;
 
-        const token = authHeader?.split(' ')[1].trim();
+        const token = authHeader?.split(' ')[1];
 
-        if (!token.trim()) return null;
+        if (!token || !token.trim()) return null;
 
         try {
             const verifiedToken = jwt.verify(token, this.secret);
 
             return verifiedToken;
         } catch (err) {
-            if (!err) return null;
+            if (!err) throw new AppError('APP_ERROR', 'INTERNAL_ERROR', 'JWT verification failed but error undefined');
 
             if (JWT.isJwtError(err)) {
                 switch (err.name) {
@@ -65,11 +65,11 @@ export default class JWT {
                     case 'NotBeforeError':
                         return 'ERROR';
                     default:
-                        return null;
+                        throw new AppError('APP_ERROR', 'INTERNAL_ERROR', 'JWT payload not what expected', { data: err });
                 }
             }
 
-            throw new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not verify JWT token', { data: err });
+            throw new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not verify token', { data: err });
         }
     };
 }

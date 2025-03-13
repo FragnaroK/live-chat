@@ -37,13 +37,17 @@ export default function auth(logger?: Log): MiddlewareFunction<IServerRequest> {
 
             const userId = req.headers['x-user-id'];
             const token = JWT.verify(req.headers.authorization);
-
-            if (token === 'EXPIRED') {
-                return res.error(new AppError('NOT_AUTHORIZED', 'EXPIRED_TOKEN', 'Auth token has expired'));
+            
+            if (!token) {
+                return res.error(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Missing token'));
             }
 
-            if (!token || token === 'ERROR') {
-                return res.error(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Missing or invalid auth token'));
+            if (token === 'ERROR') {
+                return res.error(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Invalid token'));
+            }
+
+            if (token === 'EXPIRED') {
+                return res.error(new AppError('NOT_AUTHORIZED', 'EXPIRED_TOKEN', 'Token has expired'));
             }
 
             if (!userId) {

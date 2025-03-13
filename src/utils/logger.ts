@@ -7,6 +7,8 @@ type LoggerType = 'middleware' | 'internal';
 interface Log extends Logger<never, boolean> {
     i: Logger['info'];
     e: Logger['error'];
+    d: Logger['debug'];
+    w: Logger['warn'];
     [key: string]: any;
 }
 
@@ -78,6 +80,8 @@ const pretty_logger = (type: LoggerType, name: string = '', debug: boolean = fal
 
     (logger as Log).i = logger.info;
     (logger as Log).e = logger.error;
+    (logger as Log).d = logger.debug;
+    (logger as Log).w = logger.warn;
 
     return logger as Log;
 };

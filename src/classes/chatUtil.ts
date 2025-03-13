@@ -91,7 +91,7 @@ class ChatMessageUtil {
     };
 
     static readonly create = async (
-        user: ChatMessageSchema['user'],
+        user: CleanChatUserSchema,
         message: string,
         maxLength = DefaultConfig.Limiter.maxMessageLength,
     ) => {

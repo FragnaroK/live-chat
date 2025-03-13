@@ -15,36 +15,51 @@ export default function auth(logger?: Log): SocketMiddlewareFunction {
             }
 
             // Extract userId and token from the handshake query
-            const userId = socket.handshake.query?.userId as string;
-            const tokenString = socket.handshake.query?.token as string;
+            const userId = socket.handshake.query?.userId;
+            const tokenString = socket.handshake.query?.token;
+            
+            if (!userId) {
+                return next(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Missing userId', { logger }));
+            }
+
+            logger?.w(`New socket connection attempt (userId: ${userId})`);
+
+            if (!tokenString || typeof tokenString !== 'string') {
+                return next(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Missing or invalid token', { logger }))
+            }
+            
             const token = JWT.verify(tokenString);
 
             // Check token expiration and validity
-            if (token === 'EXPIRED') {
-                return next(new AppError('NOT_AUTHORIZED', 'EXPIRED_TOKEN', 'Auth token has expired'));
-            }
-            if (!token || token === 'ERROR') {
-                return next(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Missing or invalid auth token'));
-            }
-            if (!userId) {
-                return next(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Missing userId'));
+            if (!token) {
+                return next(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Missing token', { logger }));
             }
 
-            logger?.warn(`New socket connection attempt (userId: ${userId})`);
+            if (token === 'ERROR') {
+                return next(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Invalid token', { logger }));
+            }
+
+            if (token === 'EXPIRED') {
+                return next(new AppError('NOT_AUTHORIZED', 'EXPIRED_TOKEN', 'Token has expired', { logger }));
+            }
 
             // Lookup the user by userId
-            const user: MChatUser | null = await ChatUser.findOne({ userId });
+            const user = await ChatUser.findOne({ userId });
+
             if (!user) {
-                return next(new AppError('NOT_FOUND', 'UNAUTHORIZED', `User not found (userId: ${userId})`));
+                return next(new AppError('NOT_FOUND', 'UNAUTHORIZED', `User not found (userId: ${userId})`, { logger }));
             }
 
             // Validate that the token belongs to the user
             if (!ChatUtil.user.isTokenOwner(user, token)) {
-                return next(new AppError(
-                    'NOT_AUTHORIZED',
-                    'UNAUTHORIZED',
-                    'This is not your token, this connection has been reported.',
-                ));
+                return next(
+                    new AppError(
+                        'NOT_AUTHORIZED',
+                        'UNAUTHORIZED',
+                        'This is not your token, this connection has been reported.',
+                        { logger }
+                    ),
+                );
             }
 
             logger?.i(`Socket auth successful: ${user.username} (${user.userId})`);
@@ -53,7 +68,7 @@ export default function auth(logger?: Log): SocketMiddlewareFunction {
             next();
         } catch (err: any) {
             logger?.e(`Error during socket authentication: ${err.message}`);
-            next(new AppError('APP_ERROR', 'INTERNAL_ERROR', `${err.message}`));
+            next(new AppError('APP_ERROR', 'INTERNAL_ERROR', `Error during authentication`, { data: err, logger }));
         }
     };
 }
