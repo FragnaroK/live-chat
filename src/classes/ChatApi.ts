@@ -171,10 +171,10 @@ export default class ChatApi {
 			}
 
 			// Pass both the userId and token as query parameters so the server can verify them.
-			const socket = io(API.MESSAGES.path, {
+			const socket = io(this.uri(API.MESSAGES.path), {
 				query: {
 					userId: this.user.userId,
-					token: this.user.token,
+					token: `Bearer ${this.user.token}`,
 				},
 			});
 

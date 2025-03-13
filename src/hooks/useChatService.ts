@@ -18,7 +18,7 @@ interface ChatServiceReturn {
 const log = new Logger("Hook<useChatService>", import.meta.env.VITE_LOGGING === "true");
 
 export default function useChatService(user: ChatUser, opt: ChatServiceOptions = {}): ChatServiceReturn {
-	const chatApi = useMemo(() => new ChatApi(import.meta.env.VITE_API_URL, user), [user]);
+	const chatApi = useMemo(() => new ChatApi(user), [user]);
 	const queryClient = useQueryClient();
 
 	// Use TanStack Query to fetch messages.

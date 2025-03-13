@@ -10,7 +10,7 @@ import { ChatUserCredentials } from "@App/types/common";
 import ChatApi from "@App/classes/ChatApi";
 import { Loader } from "../common/Loader";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCheck, faCross } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faCross, faXmark } from "@fortawesome/free-solid-svg-icons";
 
 interface SignInDialogProps {
   createUser: (user: ChatUserCredentials) => void;
@@ -108,7 +108,7 @@ const SignInDialog: FC<SignInDialogProps> = ({ createUser, isChecking, state }) 
               <p>{Strings.LoginModal.INSTRUCTIONS}</p>
               <section className="flex w-full">
                 {isCheckingUsername === 'checking' && <Loader label="Checking username" absolute={false} className="flex justify-center align-middle items-center" />}
-                {typeof isCheckingUsername === 'boolean' ? <p><FontAwesomeIcon className="pr-2" icon={!isCheckingUsername ? faCheck : faCross} /> {!isCheckingUsername ? 'Username available' : 'Username already exists'}</p> : null}
+                {typeof isCheckingUsername === 'boolean' ? <p><FontAwesomeIcon className="pr-2" icon={!isCheckingUsername ? faCheck : faXmark} /> {!isCheckingUsername ? 'Username available' : 'Username already exists'}</p> : null}
               </section>
               <form>
                 <input
