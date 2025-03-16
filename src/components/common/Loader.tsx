@@ -1,7 +1,7 @@
 import React, { FC } from 'react'
 import DelayedWarningAlert from './DelayedWarningAlert';
 import classNames from 'classnames';
-import { DefaultProps } from '@App/types/common';
+import { DefaultProps } from '@Types/common';
 
 interface LoaderProps extends Omit<DefaultProps, "user"> {
     label?: string;
@@ -9,7 +9,7 @@ interface LoaderProps extends Omit<DefaultProps, "user"> {
     absolute?: boolean
 }
 
-export const Loader: FC<LoaderProps> = React.memo(({ label, warning, absolute = true, className }) => {
+const Loader: FC<LoaderProps> = React.memo(({ label, warning, absolute = true, className }) => {
 
     const absoluteClassname = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center flex flex-col justify-center align-middle items-center'
 
@@ -22,3 +22,5 @@ export const Loader: FC<LoaderProps> = React.memo(({ label, warning, absolute = 
         </section>
     )
 })
+
+export default Loader;

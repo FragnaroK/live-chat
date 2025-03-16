@@ -1,19 +1,15 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import Logger from "node-logger-web";
-import Keyboard from "@Const/keyboard";
+import { Keyboard } from "@Lib/constants";
 
 const log = new Logger("Hook<useKeyboard>", import.meta.env.VITE_LOGGING === "true");
 
-export default function useKeyboard(
-	onSend?: () => void, 
-	sendOnEnter?: boolean,
-	onKey?: (key: string) => void, 
-) {
+export default function useKeyboard(onSend?: () => void, sendOnEnter?: boolean, onKey?: (key: string) => void) {
 	const [isShiftPressed, setIsShiftPressed] = useState(false);
 	const [isVirtualKeyboardClosed, setIsVirtualKeyboardClosed] = useState(true);
 	const prevHeight = useRef<number>(0);
 
-    // Workaround to detect virtual keyboard - Source: https://github.com/damianoc90/useIsVirtualKeyboardOpen/
+	// Workaround to detect virtual keyboard - Source: https://github.com/damianoc90/useIsVirtualKeyboardOpen/
 	const listener = () => {
 		// Review: This needs more testing, sometimes the browser does
 
@@ -40,7 +36,7 @@ export default function useKeyboard(
 					return;
 			}
 		},
-		[isShiftPressed, sendOnEnter, onSend]
+		[isShiftPressed, sendOnEnter, onSend],
 	);
 
 	const onKeyDown = useCallback(
@@ -57,7 +53,7 @@ export default function useKeyboard(
 					return;
 			}
 		},
-		[isShiftPressed, sendOnEnter]
+		[isShiftPressed, sendOnEnter],
 	);
 
 	useEffect(() => {

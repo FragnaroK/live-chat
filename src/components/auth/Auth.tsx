@@ -1,0 +1,70 @@
+import { FC, useState } from "react"
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowLeft } from "@fortawesome/free-solid-svg-icons"
+import { CredentialsFunction } from "@Types/common"
+import { AuthEvent } from "@Types/auth"
+import { Strings } from "@Lib/constants";
+import { ChatSkeleton, Button } from "@Component/common"
+import LogInDialog from "./LogInDialog"
+import SignInDialog from "./SignInDialog"
+
+type AuthType = 'signup' | 'login' | boolean;
+type AuthComponent = FC<{
+    signUp: CredentialsFunction,
+    logIn: CredentialsFunction,
+    isChecking: boolean,
+    state: AuthEvent
+}>
+
+
+const Auth: AuthComponent = ({ signUp, logIn, isChecking, state }) => {
+
+    const [authType, setAuthType] = useState<AuthType>(false);
+
+    return (
+        <div className="relative overflow-hidden w-full">
+            <ChatSkeleton />
+            <div className="z-20 absolute size-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                <dialog id="authModal" className="modal" open>
+                    <div className="modal-box">
+                        <h2>{Strings.AuthModal.TITLE}</h2>
+                        {
+                            !authType && (
+                                <>
+                                    <p className="pb-5">{Strings.AuthModal.INSTRUCTIONS}</p>
+                                    <section className="w-full flex flex-col gap-2.5">
+                                        <Button onClick={() => setAuthType('login')}>
+                                            Log In
+                                        </Button>
+                                        <Button onClick={() => setAuthType('signup')}>
+                                            Sign Up
+                                        </Button>
+                                    </section>
+                                </>
+                            )
+                        }
+                        {
+                            authType && (
+                                authType === 'login' ? (
+                                    <LogInDialog logIn={logIn} isChecking={isChecking} state={state} />
+                                ) : (
+                                    <SignInDialog signIn={signUp} isChecking={isChecking} state={state} />
+                                )
+                            )
+                        }
+                        {
+                            authType && (
+                                <Button className="btn-circle btn-ghost" tooltip="Go back" onClick={() => setAuthType(false)}>
+                                    <FontAwesomeIcon icon={faArrowLeft} />
+                                </Button>
+                            )
+                        }
+                    </div>
+                </dialog>
+            </div>
+        </div>
+    )
+
+}
+
+export default Auth;

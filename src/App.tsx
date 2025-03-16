@@ -1,7 +1,7 @@
 import classNames from 'classnames'
-import '@App/App.css'
-import ChatRoom from '@Chat/Room'
-import useSettingsStore from '@Hook/useSettingsStore';
+import '@Style/App.css'
+import ChatRoom from '@App/components/features/chat/Room'
+import useSettingsStore from '@App/stores/settings';
 import useKeyboard from './hooks/useKeyboard';
 
 function App() {

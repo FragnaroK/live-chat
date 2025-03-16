@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChatMessage, ChatUser } from "@Types/common";
-import ChatApi from "@Class/ChatApi";
+import { ChatUser, ChatMessage } from "@Types/common";
+import { ChatApi } from "@Lib/api";
 import Logger from "node-logger-web";
-import AppError, { ErrorCode } from "@Class/Error";
+import AppError from "@Class/Error";
 
 interface ChatServiceOptions {
 	disableFetch?: boolean;
@@ -21,7 +21,6 @@ export default function useChatService(user: ChatUser, opt: ChatServiceOptions =
 	const chatApi = useMemo(() => new ChatApi(user), [user]);
 	const queryClient = useQueryClient();
 
-	// Use TanStack Query to fetch messages.
 	const {
 		data: messagesData,
 		refetch,
@@ -50,7 +49,7 @@ export default function useChatService(user: ChatUser, opt: ChatServiceOptions =
 
 	const sendMessage = async (message: string, onSent: () => void = () => {}) => {
 		await chatApi.sendMessage(message, onSent).catch((error) => {
-			throw new AppError(ErrorCode.APP_ERROR, "Could not send message", {
+			throw new AppError('APP_ERROR', "Could not send message", {
 				data: error,
 				logger: log,
 			});

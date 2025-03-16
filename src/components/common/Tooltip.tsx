@@ -1,4 +1,4 @@
-import { DefaultProps } from "@App/types/common"
+import { DefaultProps } from "@Types/common"
 import classNames from "classnames";
 import React, { FC } from "react"
 

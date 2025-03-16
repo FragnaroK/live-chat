@@ -1,0 +1,95 @@
+.
+├── declarations.d.ts
+├── eslint.config.js
+├── index.html
+├── package.json
+├── pnpm-lock.yaml
+├── postcss.config.ts
+├── public
+├── README.md
+├── src
+│   ├── App.css
+│   ├── App.tsx
+│   ├── assets
+│   │   └── help.md
+│   ├── chat
+│   │   ├── Bubble.tsx
+│   │   ├── History.tsx
+│   │   ├── Input.tsx
+│   │   └── Room.tsx
+│   ├── classes
+│   │   ├── ChatApi.ts
+│   │   └── Error.ts
+│   ├── components
+│   │   ├── auth
+│   │   │   ├── Auth.tsx
+│   │   │   ├── LogInDialog.tsx
+│   │   │   └── SignInDialog.tsx
+│   │   ├── common
+│   │   │   ├── Button.tsx
+│   │   │   ├── ChatSkeleton.tsx
+│   │   │   ├── DelayedWarningAlert.tsx
+│   │   │   ├── Loader.tsx
+│   │   │   ├── MarkdownComponents.tsx
+│   │   │   ├── MarkdownPreview.tsx
+│   │   │   ├── Tooltip.tsx
+│   │   │   └── With.tsx
+│   │   ├── fallback
+│   │   │   └── ErrorDialog.tsx
+│   │   └── modal
+│   │       ├── Help.tsx
+│   │       └── settings
+│   │           ├── SettingsDialog.tsx
+│   │           └── Settings.tsx
+│   ├── constants
+│   │   ├── const.ts
+│   │   ├── keyboard.ts
+│   │   ├── settings.ts
+│   │   ├── strings.ts
+│   │   ├── toast.ts
+│   │   ├── user.ts
+│   │   └── values.ts
+│   ├── contexts
+│   │   ├── AuthProvider.tsx
+│   │   └── Providers.tsx
+│   ├── hooks
+│   │   ├── useAuthProvider.ts
+│   │   ├── useChatService.ts
+│   │   ├── useDelay.ts
+│   │   ├── useKeyboard.ts
+│   │   ├── useLogIn.ts
+│   │   ├── useScroll.ts
+│   │   ├── useSettingsStore.ts
+│   │   ├── useSignUp.ts
+│   │   └── useUserStore.ts
+│   ├── index.css
+│   ├── main.tsx
+│   ├── styles
+│   │   ├── chat
+│   │   │   ├── ChatBubble.css
+│   │   │   ├── ChatHistory.css
+│   │   │   └── ChatInput.css
+│   │   └── common
+│   │       └── SettingsDialog.css
+│   ├── types
+│   │   ├── auth.ts
+│   │   ├── common.ts
+│   │   ├── message.ts
+│   │   ├── providers.ts
+│   │   └── user.ts
+│   ├── utils
+│   │   ├── formatDate.ts
+│   │   ├── getEnv.ts
+│   │   ├── isEqual.ts
+│   │   ├── isNewDay.ts
+│   │   ├── is.ts
+│   │   └── wait.ts
+│   └── vite-env.d.ts
+├── tailwind.config.js
+├── tree.txt
+├── tsconfig.app.json
+├── tsconfig.json
+├── tsconfig.node.json
+└── vite.config.ts
+
+20 directories, 73 files

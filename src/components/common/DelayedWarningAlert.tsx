@@ -1,4 +1,4 @@
-import { DefaultProps } from "@App/types/common";
+import { DefaultProps } from "@Types/common";
 import useDelay from "@Hook/useDelay";
 import classNames from "classnames";
 import React, { FC } from "react";
@@ -8,9 +8,9 @@ interface DelayedWarningAlertProps extends Omit<DefaultProps, "user"> {
     delay?: number;
 }
 const DelayedWarningAlert: FC<DelayedWarningAlertProps> = React.memo(({ text = "Warning: Message not provided", delay = 10000, className, ...props }) => {
-    const { show } = useDelay(delay);
+    const { done } = useDelay(delay);
 
-    return show && (
+    return done && (
         <div role="alert" className={classNames("alert alert-warning", className)} {...props}>
             <svg
                 xmlns="http://www.w3.org/2000/svg"

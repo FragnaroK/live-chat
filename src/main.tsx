@@ -1,14 +1,15 @@
 import 'normalize.css'
-import '@App/index.css'
+import '@Style/global/variables.css'
+import '@Style/global/index.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from '@App'
+import { ErrorBoundary } from 'react-error-boundary'
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { faPaperPlane, faUser } from '@fortawesome/free-regular-svg-icons'
-import { ErrorBoundary } from 'react-error-boundary'
-import { ErrorDialog } from '@Component/fallback/ErrorDialog';
-import { Providers } from '@Context/Providers';
 import { faEnvelope, faExternalLink } from '@fortawesome/free-solid-svg-icons'
+import { Providers } from '@App/providers/Providers';
+import { ErrorDialog } from '@App/components/modals/ErrorDialog';
+import App from '@App'
 
 library.add(faPaperPlane, faUser, faExternalLink, faEnvelope);
 

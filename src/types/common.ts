@@ -7,6 +7,28 @@ export interface DefaultProps<Children = ReactNode> {
 	id?: string;
 }
 
+export type ExtendedCSSProperties = CSSProperties & { [key: string]: string };
+
+export type WithRequired<T, K extends keyof T> = T & { [P in K]-?: T[P] };
+
+
+// User
+
+export interface ChatUser {
+    username: string;
+    userId: string;
+    color: string;
+    token?: string;
+} 
+
+export interface ChatUserCredentials extends Partial<ChatUser> {
+	password?: string;
+}
+export type CredentialsFunction = (user: ChatUserCredentials) => void;
+
+
+// Message
+
 export interface ChatMessage {
 	user: ChatUser;
 	message: string;
@@ -15,20 +37,3 @@ export interface ChatMessage {
 }
 
 export interface NewChatMessage extends Omit<ChatMessage, "_id" | "timestamp"> {}
-
-export interface ChatUser {
-	username: string;
-	userId: string;
-	color: string;
-	token?: string;
-}
-
-export interface ChatUserCredentials extends Partial<ChatUser> {
-	password?: string;
-}
- 
-export type ExtendedCSSProperties = CSSProperties & { [key: string]: string }
-
-export type WithRequired<T, K extends keyof T> = T & { [P in K]-?: T[P] }
- 
-

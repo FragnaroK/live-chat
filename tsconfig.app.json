@@ -25,18 +25,18 @@
 		"paths": {
 			"@App/*": ["src/*"],
 			"@App": ["src/App.tsx"],
-			"@Chat/*": ["src/chat/*"],
 			"@Types/*": ["src/types/*"],
-			"@Util/*": ["src/utils/*"],
+			"@Lib/*": ["src/lib/*"],
 			"@Service/*": ["src/services/*"],
 			"@Component/*": ["src/components/*"],
 			"@Style/*": ["src/styles/*"],
 			"@Hook/*": ["src/hooks/*"],
-			"@Const/*": ["src/constants/*"],
-			"@Const": ["src/constants/const.ts"],
+			"@Hooks": ["src/hooks/index.ts"],
+			"@Const": ["src/lib/constants/const.ts"],
 			"@Asset/*": ["src/assets/*"],
-			"@Context/*": ["src/contexts/*"],
-			"@Class/*": ["src/classes/*"]
+			"@Provider/*": ["src/providers/*"],
+			"@Class/*": ["src/classes/*"],
+			"@Store/*": ["src/stores/*"],
 		}
 	},
 	"include": ["src"]
