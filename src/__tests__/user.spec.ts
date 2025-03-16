@@ -1,19 +1,27 @@
 import request from 'supertest';
 import server from '@Server/index';
-import type { ChatUserSchema } from '@Interface/schemas';
+import type { ChatUserSchema, CleanChatUserSchema } from '@Interface/schemas';
 import ChatUser from '@Model/user';
 import type { ChatServer } from '@Server';
-import { MissingValues, NotFoundError } from '@Class/error';
+import TestAgent from 'supertest/lib/agent';
+import Routes from '@Server/constants/routes';
+import AppError from '@Server/classes/error';
+import Values from '@Server/constants/values';
 
 describe('Users API', () => {
     let serverInstance: ChatServer;
     const endpoint = '/chat/users';
-    const validPayload: Omit<ChatUserSchema, 'userId' | 'color'> = {
-        username: 'TestSubject',
+    let user: Partial<ChatUserSchema> = {
+        username: 'TestUser',
+        password: 'testpassword',
     };
 
     beforeAll(async () => {
         serverInstance = await server;
+
+        await ChatUser.deleteMany({});
+
+        return serverInstance;
     });
 
     afterAll(async () => {
@@ -25,76 +33,57 @@ describe('Users API', () => {
     beforeEach(async () => {
         expect(serverInstance).toBeDefined();
         expect(serverInstance.app).toBeDefined();
-
-        // Clear the database before each test
-        await ChatUser.deleteMany({});
     });
 
-    describe(`GET ~ ${endpoint}`, () => {
-        test('should fetch all users (empty list initially)', async () => {
-            const response = await request(serverInstance.app).get(endpoint).expect(200);
-            const users = response.body;
-
-            expect(Array.isArray(users)).toBe(true);
-            expect(users.length).toBe(0);
-        });
-    });
-
-    describe(`POST ~ ${endpoint}`, () => {
+    describe(`POST ~ ${Routes.ROOT.USERS.SIGNUP.path}`, () => {
         test('should create a user', async () => {
-            const response = await request(serverInstance.app)
-                .post(endpoint)
-                .send(validPayload)
-                .set('Content-Type', 'application/json')
-                .set('Accept', 'application/json')
-                .expect(201);
+            const response = await request(serverInstance.app).post(Routes.ROOT.USERS.SIGNUP.path).send(user).expect(201);
 
             const createdUser = response.body;
 
-            expect(createdUser).toMatchObject(validPayload);
+            expect(createdUser.username).toBe(user.username);
             expect(createdUser).toHaveProperty('userId');
-            expect(createdUser.userId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+            expect(createdUser).toHaveProperty('token');
         });
 
         test('should reject invalid payload', async () => {
-            const invalidPayload = { color: '#000000' }; // Missing `username`
+            const invalidPayload = { username: 'TestUserNoPassword' }; // Missing `username`
 
             const response = await request(serverInstance.app)
-                .post(endpoint)
+                .post(Routes.ROOT.USERS.SIGNUP.path)
                 .send(invalidPayload)
-                .set('Content-Type', 'application/json')
-                .set('Accept', 'application/json')
-                .expect(400);
+                .expect(Values.HttpStatus.BAD_REQUEST);
 
             expect(response.body).toHaveProperty('code');
-            expect(response.body.code).toBe(new MissingValues().code);
+            expect(response.body.code).toBe(new AppError('MISSING_VALUE', 'BAD_REQUEST').code);
         });
     });
 
-    describe(`GET ~ ${endpoint}/:userId`, () => {
+    describe(`GET ~ ${Routes.ROOT.USERS.LOGIN.path}`, () => {
         test('should fetch an existing user', async () => {
             const responsePOST = await request(serverInstance.app)
-                .post(endpoint)
-                .send(validPayload)
-                .set('Content-Type', 'application/json')
+                .post(Routes.ROOT.USERS.LOGIN.path)
+                .send(user)
                 .set('Accept', 'application/json')
-                .expect(201);
-
-            const createdUser = responsePOST.body;
-
-            const responseGET = await request(serverInstance.app).get(`${endpoint}/${createdUser.userId}`).expect(200);
-            const fetchedUser = responseGET.body;
-
-            expect(fetchedUser).toMatchObject(createdUser);
+                .set('Content-Type', 'application/json')
+                .set('x-query-reason', 'NEW')
+                .expect(200);
         });
 
         test('should return 404 for non-existent user', async () => {
-            const invalidUserId = '00000000-0000-0000-0000-000000000000';
-
-            const response = await request(serverInstance.app).get(`${endpoint}/${invalidUserId}`).expect(404);
+            const response = await request(serverInstance.app)
+                .post(Routes.ROOT.USERS.LOGIN.path)
+                .send({
+                    username: 'unknownUser',
+                    password: 'unknownPassword'
+                })
+                .set('Accept', 'application/json')
+                .set('Content-Type', 'application/json')
+                .set('x-query-reason', 'NEW')
+                .expect(404);
 
             expect(response.body).toHaveProperty('code');
-            expect(response.body.code).toBe(new NotFoundError().code);
+            expect(response.body.code).toBe(new AppError('NOT_FOUND', 'NOT_FOUND').code);
         });
     });
 });

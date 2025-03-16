@@ -27,7 +27,7 @@ export default class MongoConnection {
      * @param onClosed `err` passed as first argument in callback if there was an error while disconnecting
      */
     public close(onClosed: (err: Error) => void) {
-        this.logger?.info('Closing the MongoDB conection');
+        this.logger?.i('Closing the MongoDB conection');
         mongoose.connection.close().catch(onClosed);
     }
 
@@ -36,6 +36,7 @@ export default class MongoConnection {
      * @param onConnectedCallback Function to be called when connection is extablished
      */
     public async connect(onConnectedCallback?: Function) {
+        this.logger?.i('Connecting to MongoDB');
         if (onConnectedCallback) {
             this.onConnectedCallback = onConnectedCallback;
         }
@@ -57,14 +58,14 @@ export default class MongoConnection {
      * `onReconnected` callback for mongoose
      */
     private readonly onReconnected = () => {
-        this.logger?.info('Reconnected to MongoDB');
+        this.logger?.i('Reconnected to MongoDB');
     };
 
     /**
      * `onError` callback for mongoose
      */
     private readonly onError = () => {
-        this.logger?.error(`Could not connect to MongoDB at ${this.mongoUrl}`);
+        this.logger?.e(`Could not connect to MongoDB at ${this.mongoUrl}`);
     };
 
     /**
@@ -72,10 +73,12 @@ export default class MongoConnection {
      */
     private readonly onDisconnected = () => {
         if (!this.isConnectedBefore) {
-            this.logger?.info('Retrying MongoDB connection');
+            this.logger?.w('Retrying MongoDB connection');
             setTimeout(() => {
                 this.connect();
             }, 2000);
         }
+
+        this.logger?.i('Disconnected from MongoDB');
     };
 }

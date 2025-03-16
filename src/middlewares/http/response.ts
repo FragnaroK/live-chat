@@ -7,7 +7,10 @@ export default function responseHelpers(logger?: Log): MiddlewareFunction {
     return (req, resp, next) => {
         resp.error = (error) => {
             logger?.e(error, error.message);
-            return resp.status(Values.HttpStatus[error.status]).json(error);
+            return resp.status(Values.HttpStatus[error.status]).json({
+                code: error.code,
+                message: error.message,
+            });
         };
 
         resp.ok = <Data = {}>(status: StatusKeys = "OK", data?: Data, message?: string) => {
@@ -15,7 +18,7 @@ export default function responseHelpers(logger?: Log): MiddlewareFunction {
             return resp.status(Values.HttpStatus[status]).json(data);
         };
 
-        logger?.debug('(Middleware) responseHelpers: Response objecte extended', resp.ok, resp.error);
+        logger?.debug('(Middleware) responseHelpers: Response object extended', resp.ok, resp.error);
 
         next();
     };
