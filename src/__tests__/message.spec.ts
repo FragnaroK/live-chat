@@ -6,10 +6,14 @@ import type { ChatServer } from '@Server';
 import AppError from '@Server/classes/error';
 import ChatUser from '@Server/models/user';
 import Routes from '@Server/constants/routes';
-import TestAgent from 'supertest/lib/agent';
+import Values from '@Server/constants/values';
 
 describe('Messages API', () => {
     const endpoint = '/chat/messages';
+    let headers: any = {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+    }
     let serverInstance: ChatServer;
     let user: CleanChatUserSchema;
     let messageUser: Omit<CleanChatUserSchema, 'token'>;
@@ -25,9 +29,9 @@ describe('Messages API', () => {
                 username: 'TestUser',
                 password: 'testpassword',
             })
-            .set('Content-Type', 'application/json')
-            .set('Accept', 'application/json')
-            .expect(201);
+            .set(headers)
+            .set('x-query-reason', 'NEW')
+            .expect(Values.HttpStatus.CREATED);
 
         user = createUser.body;
 
@@ -37,9 +41,17 @@ describe('Messages API', () => {
 
         messageUser = {
             userId: user.userId,
-            username: 'TestUser',
-            color: '#000000',
+            username: user.username,
+            color: user.color,
         };
+
+        headers = {
+            ...headers,
+            'x-user-id': user.userId,
+            'Authorization': `Bearer ${user.token}`,
+            'x-query-reason': 'QUERY'
+        }
+
 
         return serverInstance;
     });
@@ -47,6 +59,15 @@ describe('Messages API', () => {
     beforeEach(async () => {
         expect(serverInstance).toBeDefined();
         expect(serverInstance.app).toBeDefined();
+
+        expect(user).toBeDefined();
+        expect(user).toHaveProperty('userId');
+        expect(user).toHaveProperty('token');
+
+        expect(messageUser).toBeDefined();
+        expect(messageUser).toHaveProperty('userId');
+        expect(messageUser).toHaveProperty('username');
+        expect(messageUser).toHaveProperty('color');
 
         // Empty the database before each test
         await ChatMessage.deleteMany({});
@@ -58,16 +79,13 @@ describe('Messages API', () => {
         }
     });
 
-    describe(`GET ${endpoint}`, () => {
+    describe(`GET ${Routes.ROOT.MESSAGES.path}`, () => {
         test('should GET all the messages', async () => {
             const response = await request(serverInstance.app)
-                .get(endpoint)
-                .set('Accept', 'application/json')
-                .set('Content-Type', 'application/json')
-                .set('x-user-id', user.userId)
+                .get(Routes.ROOT.MESSAGES.path)
+                .set(headers)
                 .set('x-query-reason', 'QUERY')
-                .set('Authorization', `Bearer ${user.token}`)
-                .expect(200);
+                .expect(Values.HttpStatus.OK);
             const messages = response.body;
 
             expect(Array.isArray(messages)).toBe(true); // Should return an array
@@ -75,7 +93,7 @@ describe('Messages API', () => {
         });
     });
 
-    describe(`POST ${endpoint}`, () => {
+    describe(`POST ${Routes.ROOT.MESSAGES.path}`, () => {
         test('should POST a message', async () => {
             const payload: Partial<ChatMessageSchema> = {
                 message: 'This is a test message',
@@ -83,14 +101,11 @@ describe('Messages API', () => {
             };
 
             const response = await request(serverInstance.app)
-                .post(endpoint)
+                .post(Routes.ROOT.MESSAGES.path)
                 .send(payload)
-                .set('Accept', 'application/json')
-                .set('Content-Type', 'application/json')
-                .set('x-user-id', user.userId)
+                .set(headers)
                 .set('x-query-reason', 'QUERY')
-                .set('Authorization', `Bearer ${user.token}`)
-                .expect(201);
+                .expect(Values.HttpStatus.CREATED);
 
             const messageSent = response.body;
 
@@ -101,14 +116,11 @@ describe('Messages API', () => {
             const invalidPayload = { message: 'This is a message' }; // Missing `username`
 
             const response = await request(serverInstance.app)
-                .post(endpoint)
+                .post(Routes.ROOT.MESSAGES.path)
                 .send(invalidPayload)
-                .set('Accept', 'application/json')
-                .set('Content-Type', 'application/json')
-                .set('x-user-id', user.userId)
+                .set(headers)
                 .set('x-query-reason', 'QUERY')
-                .set('Authorization', `Bearer ${user.token}`)
-                .expect(400);
+                .expect(Values.HttpStatus.BAD_REQUEST);
 
             expect(response.body).toHaveProperty('code');
             expect(response.body.code).toBe(new AppError('MISSING_VALUE', 'BAD_REQUEST').code);
@@ -121,14 +133,11 @@ describe('Messages API', () => {
             };
 
             const response = await request(serverInstance.app)
-                .post(endpoint)
+                .post(Routes.ROOT.MESSAGES.path)
                 .send(forbiddenPayload)
-                .set('Accept', 'application/json')
-                .set('Content-Type', 'application/json')
-                .set('x-user-id', user.userId)
+                .set(headers)
                 .set('x-query-reason', 'QUERY')
-                .set('Authorization', `Bearer ${user.token}`)
-                .expect(201);
+                .expect(Values.HttpStatus.CREATED);
 
             const messageSent = response.body;
 

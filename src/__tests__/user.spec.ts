@@ -1,16 +1,19 @@
 import request from 'supertest';
 import server from '@Server/index';
-import type { ChatUserSchema, CleanChatUserSchema } from '@Interface/schemas';
+import type { ChatUserSchema } from '@Interface/schemas';
 import ChatUser from '@Model/user';
 import type { ChatServer } from '@Server';
-import TestAgent from 'supertest/lib/agent';
 import Routes from '@Server/constants/routes';
 import AppError from '@Server/classes/error';
 import Values from '@Server/constants/values';
 
 describe('Users API', () => {
     let serverInstance: ChatServer;
-    const endpoint = '/chat/users';
+    const headers = {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'x-query-reason': 'NEW'
+    }
     let user: Partial<ChatUserSchema> = {
         username: 'TestUser',
         password: 'testpassword',
@@ -61,12 +64,10 @@ describe('Users API', () => {
 
     describe(`GET ~ ${Routes.ROOT.USERS.LOGIN.path}`, () => {
         test('should fetch an existing user', async () => {
-            const responsePOST = await request(serverInstance.app)
+           await request(serverInstance.app)
                 .post(Routes.ROOT.USERS.LOGIN.path)
                 .send(user)
-                .set('Accept', 'application/json')
-                .set('Content-Type', 'application/json')
-                .set('x-query-reason', 'NEW')
+                .set(headers)
                 .expect(200);
         });
 
@@ -77,10 +78,8 @@ describe('Users API', () => {
                     username: 'unknownUser',
                     password: 'unknownPassword'
                 })
-                .set('Accept', 'application/json')
-                .set('Content-Type', 'application/json')
-                .set('x-query-reason', 'NEW')
-                .expect(404);
+                .set(headers)
+                .expect(Values.HttpStatus.NOT_FOUND);
 
             expect(response.body).toHaveProperty('code');
             expect(response.body.code).toBe(new AppError('NOT_FOUND', 'NOT_FOUND').code);

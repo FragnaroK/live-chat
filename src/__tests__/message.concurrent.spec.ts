@@ -5,11 +5,14 @@ import type { ChatMessageSchema, CleanChatUserSchema } from '@Interface/schemas'
 import type { ChatServer } from '@Server';
 import ChatUser from '@Server/models/user';
 import Routes from '@Server/constants/routes';
-import TestAgent from 'supertest/lib/agent';
+import { Values } from '@Server/constants/const';
 
 describe('MESSAGES - Concurrent Requests', () => {
-    const endpoint = Routes.ROOT.MESSAGES.path;
     let serverInstance: ChatServer;
+    let headers: any = {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+    };
     let user: CleanChatUserSchema;
     let messageUser: Omit<CleanChatUserSchema, 'token'>;
 
@@ -24,9 +27,9 @@ describe('MESSAGES - Concurrent Requests', () => {
                 username: 'TestUser',
                 password: 'testpassword',
             })
-            .set('Content-Type', 'application/json')
-            .set('Accept', 'application/json')
-            .expect(201);
+            .set(headers)
+            .set('x-query-reason', 'NEW')
+            .expect(Values.HttpStatus.CREATED);
 
         user = createUser.body;
 
@@ -36,8 +39,15 @@ describe('MESSAGES - Concurrent Requests', () => {
 
         messageUser = {
             userId: user.userId,
-            username: 'TestUser',
-            color: '#000000',
+            username: user.username,
+            color: user.color,
+        };
+
+        headers = {
+            ...headers,
+            'x-user-id': user.userId,
+            Authorization: `Bearer ${user.token}`,
+            'x-query-reason': 'QUERY',
         };
 
         return serverInstance;
@@ -50,6 +60,11 @@ describe('MESSAGES - Concurrent Requests', () => {
         expect(user).toBeDefined();
         expect(user).toHaveProperty('userId');
         expect(user).toHaveProperty('token');
+
+        expect(messageUser).toBeDefined();
+        expect(messageUser).toHaveProperty('userId');
+        expect(messageUser).toHaveProperty('username');
+        expect(messageUser).toHaveProperty('color');
 
         await ChatMessage.deleteMany({});
     });
@@ -67,16 +82,12 @@ describe('MESSAGES - Concurrent Requests', () => {
             user: messageUser,
         }));
 
-        const postPromises = messages.map((payload) =>
+        const postPromises = messages.map((msg) =>
             request(serverInstance.app)
-                .post(endpoint)
-                .send(payload)
-                .set('Accept', 'application/json')
-                .set('Content-Type', 'application/json')
-                .set('x-user-id', user.userId)
-                .set('x-query-reason', 'QUERY')
-                .set('Authorization', `Bearer ${user.token}`)
-                .expect(201),
+                .post(Routes.ROOT.MESSAGES.path)
+                .send(msg)
+                .set(headers)
+                .expect(Values.HttpStatus.CREATED),
         );
 
         const postResponses = await Promise.all(postPromises);
@@ -86,13 +97,10 @@ describe('MESSAGES - Concurrent Requests', () => {
         });
 
         const getResponse = await request(serverInstance.app)
-            .get(endpoint)
-            .set('Accept', 'application/json')
-            .set('Content-Type', 'application/json')
-            .set('x-user-id', user.userId)
-            .set('x-query-reason', 'QUERY')
-            .set('Authorization', `Bearer ${user.token}`)
-            .expect(200);
+            .get(Routes.ROOT.MESSAGES.path)
+            .set(headers)
+            .expect(Values.HttpStatus.OK);
+
         const fetchedMessages = getResponse.body;
 
         expect(Array.isArray(fetchedMessages)).toBe(true);
