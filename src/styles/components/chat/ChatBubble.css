@@ -9,8 +9,8 @@ article.chat {
 		z-index: var(--mid-layer);
 		transform: translateZ(0);
 		max-height: 0;
-		animation: newMessageTransition calc(0.5s * var(--isAnimated)) 1 linear normal both,
-			fadeIn calc(1s * var(--isAnimated)) calc(0.25s * var(--isAnimated)) 1 ease-in-out normal both;
+		animation: newMessageTransition calc(0.5s * var(--isAnimated)) 1 linear normal both ,
+			fadeIn calc(1s * var(--isAnimated)) calc(0.25s * var(--isAnimated)) 1 ease-in-out normal both !important;
 	}
 	
 	&:hover {

@@ -16,26 +16,20 @@ export const SettingsDialog = forwardRef<HTMLDialogElement, SettingsModalProps>(
 
     const [modifiedSettings, setModifiedSettings] = useState<ISettings>(settings);
 
-    const handleChange = (key: keyof ISettings, newValue: string | boolean) => {
-        setModifiedSettings((prev) => ({
-            ...prev,
-            [key]: { ...prev[key], value: newValue },
-        }));
-    };
-
-    const handleSave = useCallback(() => {
-        log.d("Saving new settings", modifiedSettings);
-        onSave(modifiedSettings);
-    }, [modifiedSettings, onSave]);
+    const handleSave = useCallback((key: keyof ISettings, newValue: string | boolean) => {
+        const newSettings = { ...settings, [key]: { ...settings[key], value: newValue } };
+        log.d("Saving new settings", newSettings);
+        onSave(newSettings);
+    }, [onSave, settings]);
 
     const handleLogOut = useCallback(() => {
-        log.d("Logging out", modifiedSettings);
-        onLogOut(Boolean(modifiedSettings.clearLocalData.value));
-    }, [modifiedSettings]);
+        log.d("Logging out", settings);
+        onLogOut(Boolean(settings.clearLocalData.value));
+    }, [settings]);
 
     useEffect(() => {
         setModifiedSettings(settings);
-    }, [settings])
+    }, [settings]);
 
     return (
         <dialog id="settings_modal" className="modal" ref={ref}>
@@ -57,7 +51,7 @@ export const SettingsDialog = forwardRef<HTMLDialogElement, SettingsModalProps>(
                                     className="grow"
                                     placeholder={Strings.Placeholder.SETTING_TEXT_INPUT}
                                     value={value}
-                                    onChange={(e) => handleChange(key, e.target.value)}
+                                    onChange={(e) => handleSave(key, e.target.value)}
                                 />
                             </label>
                         ) : (
@@ -66,7 +60,7 @@ export const SettingsDialog = forwardRef<HTMLDialogElement, SettingsModalProps>(
                                     type="checkbox"
                                     checked={value}
                                     className="checkbox checkbox-sm"
-                                    onChange={(e) => handleChange(key, e.target.checked)}
+                                    onChange={(e) => handleSave(key, e.target.checked)}
                                 />
                                 <span className="label-text">{label}</span>
                             </label>
@@ -85,11 +79,6 @@ export const SettingsDialog = forwardRef<HTMLDialogElement, SettingsModalProps>(
                         <form method="dialog">
                             <button className="btn btn-error">
                                 {Strings.SettingsModal.BTN_CLOSE}
-                            </button>
-                        </form>
-                        <form method="dialog">
-                            <button className="btn btn-success" onClick={handleSave}>
-                                {Strings.SettingsModal.BTN_SAVE}
                             </button>
                         </form>
                     </div>

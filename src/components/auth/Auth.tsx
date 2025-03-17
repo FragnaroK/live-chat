@@ -7,6 +7,7 @@ import { Strings } from "@Lib/constants";
 import { ChatSkeleton, Button } from "@Component/common"
 import LogInDialog from "./LogInDialog"
 import SignInDialog from "./SignInDialog"
+import { eventStateMap } from "@App/providers/AuthProvider";
 
 type AuthType = 'signup' | 'login' | boolean;
 type AuthComponent = FC<{
