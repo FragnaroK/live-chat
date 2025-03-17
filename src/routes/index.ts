@@ -3,7 +3,7 @@ import message from '@Route/message';
 import user from '@Route/user';
 import type { IServerConfig } from '@Interface/config';
 import { Server as SocketIOServer } from 'socket.io';
-import Routes from '@Server/constants/routes';
+import Routes from '@Server/constants/api';
 
 export default function rootRoute(config: IServerConfig, io: SocketIOServer) {
     const router = express.Router();

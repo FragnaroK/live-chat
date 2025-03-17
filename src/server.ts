@@ -10,7 +10,7 @@ import cors from 'cors';
 import auth from '@Middleware/http/auth';
 import responseHelpers from '@Middleware/http/response';
 import deepMerge from '@Util/deepMerge';
-import Routes from './constants/routes';
+import { API } from '@Server/constants';
 import DefaultConfig from '@Server/config';
 
 
@@ -98,8 +98,8 @@ export class ChatServer {
         });
 
         // Setup routes
-        this.app.use(Routes.DOCS.path, swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-        this.app.use(Routes.ROOT.path, router(this.CONFIG, this.socketInstance));
+        this.app.use(API.DOCS.path, swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+        this.app.use(API.ROOT.path, router(this.CONFIG, this.socketInstance));
 
         // Server error listener
         this.serverInstance.on('error', (error: NodeJS.ErrnoException) => {

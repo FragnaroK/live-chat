@@ -3,17 +3,16 @@ import server from '@Server/index';
 import type { ChatUserSchema } from '@Interface/schemas';
 import ChatUser from '@Model/user';
 import type { ChatServer } from '@Server';
-import Routes from '@Server/constants/routes';
+import { API, Values } from '@Server/constants';
 import AppError from '@Server/classes/error';
-import Values from '@Server/constants/values';
 
 describe('Users API', () => {
     let serverInstance: ChatServer;
     const headers = {
-        'Accept': 'application/json',
+        Accept: 'application/json',
         'Content-Type': 'application/json',
-        'x-query-reason': 'NEW'
-    }
+        'x-query-reason': 'NEW',
+    };
     let user: Partial<ChatUserSchema> = {
         username: 'TestUser',
         password: 'testpassword',
@@ -38,9 +37,9 @@ describe('Users API', () => {
         expect(serverInstance.app).toBeDefined();
     });
 
-    describe(`POST ~ ${Routes.ROOT.USERS.SIGNUP.path}`, () => {
+    describe(`POST ~ ${API.ROOT.USERS.SIGNUP.path}`, () => {
         test('should create a user', async () => {
-            const response = await request(serverInstance.app).post(Routes.ROOT.USERS.SIGNUP.path).send(user).expect(201);
+            const response = await request(serverInstance.app).post(API.ROOT.USERS.SIGNUP.path).send(user).expect(201);
 
             const createdUser = response.body;
 
@@ -53,7 +52,7 @@ describe('Users API', () => {
             const invalidPayload = { username: 'TestUserNoPassword' }; // Missing `username`
 
             const response = await request(serverInstance.app)
-                .post(Routes.ROOT.USERS.SIGNUP.path)
+                .post(API.ROOT.USERS.SIGNUP.path)
                 .send(invalidPayload)
                 .expect(Values.HttpStatus.BAD_REQUEST);
 
@@ -62,21 +61,17 @@ describe('Users API', () => {
         });
     });
 
-    describe(`GET ~ ${Routes.ROOT.USERS.LOGIN.path}`, () => {
+    describe(`GET ~ ${API.ROOT.USERS.LOGIN.path}`, () => {
         test('should fetch an existing user', async () => {
-           await request(serverInstance.app)
-                .post(Routes.ROOT.USERS.LOGIN.path)
-                .send(user)
-                .set(headers)
-                .expect(200);
+            await request(serverInstance.app).post(API.ROOT.USERS.LOGIN.path).send(user).set(headers).expect(200);
         });
 
         test('should return 404 for non-existent user', async () => {
             const response = await request(serverInstance.app)
-                .post(Routes.ROOT.USERS.LOGIN.path)
+                .post(API.ROOT.USERS.LOGIN.path)
                 .send({
                     username: 'unknownUser',
-                    password: 'unknownPassword'
+                    password: 'unknownPassword',
                 })
                 .set(headers)
                 .expect(Values.HttpStatus.NOT_FOUND);

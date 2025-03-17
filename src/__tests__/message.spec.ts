@@ -5,15 +5,13 @@ import type { ChatMessageSchema, CleanChatUserSchema } from '@Interface/schemas'
 import type { ChatServer } from '@Server';
 import AppError from '@Server/classes/error';
 import ChatUser from '@Server/models/user';
-import Routes from '@Server/constants/routes';
-import Values from '@Server/constants/values';
+import { API, Values } from '@Server/constants';
 
 describe('Messages API', () => {
-    const endpoint = '/chat/messages';
     let headers: any = {
-        'Accept': 'application/json',
+        Accept: 'application/json',
         'Content-Type': 'application/json',
-    }
+    };
     let serverInstance: ChatServer;
     let user: CleanChatUserSchema;
     let messageUser: Omit<CleanChatUserSchema, 'token'>;
@@ -24,7 +22,7 @@ describe('Messages API', () => {
         await ChatUser.deleteMany({});
 
         const createUser = await request(serverInstance.app)
-            .post(Routes.ROOT.USERS.SIGNUP.path)
+            .post(API.ROOT.USERS.SIGNUP.path)
             .send({
                 username: 'TestUser',
                 password: 'testpassword',
@@ -48,10 +46,9 @@ describe('Messages API', () => {
         headers = {
             ...headers,
             'x-user-id': user.userId,
-            'Authorization': `Bearer ${user.token}`,
-            'x-query-reason': 'QUERY'
-        }
-
+            Authorization: `Bearer ${user.token}`,
+            'x-query-reason': 'QUERY',
+        };
 
         return serverInstance;
     });
@@ -79,10 +76,10 @@ describe('Messages API', () => {
         }
     });
 
-    describe(`GET ${Routes.ROOT.MESSAGES.path}`, () => {
+    describe(`GET ${API.ROOT.MESSAGES.path}`, () => {
         test('should GET all the messages', async () => {
             const response = await request(serverInstance.app)
-                .get(Routes.ROOT.MESSAGES.path)
+                .get(API.ROOT.MESSAGES.path)
                 .set(headers)
                 .set('x-query-reason', 'QUERY')
                 .expect(Values.HttpStatus.OK);
@@ -93,7 +90,7 @@ describe('Messages API', () => {
         });
     });
 
-    describe(`POST ${Routes.ROOT.MESSAGES.path}`, () => {
+    describe(`POST ${API.ROOT.MESSAGES.path}`, () => {
         test('should POST a message', async () => {
             const payload: Partial<ChatMessageSchema> = {
                 message: 'This is a test message',
@@ -101,7 +98,7 @@ describe('Messages API', () => {
             };
 
             const response = await request(serverInstance.app)
-                .post(Routes.ROOT.MESSAGES.path)
+                .post(API.ROOT.MESSAGES.path)
                 .send(payload)
                 .set(headers)
                 .set('x-query-reason', 'QUERY')
@@ -116,7 +113,7 @@ describe('Messages API', () => {
             const invalidPayload = { message: 'This is a message' }; // Missing `username`
 
             const response = await request(serverInstance.app)
-                .post(Routes.ROOT.MESSAGES.path)
+                .post(API.ROOT.MESSAGES.path)
                 .send(invalidPayload)
                 .set(headers)
                 .set('x-query-reason', 'QUERY')
@@ -133,7 +130,7 @@ describe('Messages API', () => {
             };
 
             const response = await request(serverInstance.app)
-                .post(Routes.ROOT.MESSAGES.path)
+                .post(API.ROOT.MESSAGES.path)
                 .send(forbiddenPayload)
                 .set(headers)
                 .set('x-query-reason', 'QUERY')

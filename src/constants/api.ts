@@ -1,7 +1,7 @@
-const Routes = {
+const API = {
     DOCS: {
         path: '/api-docs',
-        basename: '/api-docs'
+        basename: '/api-docs',
     },
     ROOT: {
         path: '/chat',
@@ -26,7 +26,8 @@ const Routes = {
             basename: '/messages',
             path: '/chat/messages',
         },
-    },
-} as const;
+    }
+};
 
-export default Routes;
+
+export default API;

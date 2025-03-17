@@ -4,8 +4,7 @@ import server from '@Server/index';
 import type { ChatMessageSchema, CleanChatUserSchema } from '@Interface/schemas';
 import type { ChatServer } from '@Server';
 import ChatUser from '@Server/models/user';
-import Routes from '@Server/constants/routes';
-import { Values } from '@Server/constants/const';
+import { Values, API } from '@Server/constants';
 
 describe('MESSAGES - Concurrent Requests', () => {
     let serverInstance: ChatServer;
@@ -22,7 +21,7 @@ describe('MESSAGES - Concurrent Requests', () => {
         await ChatUser.deleteMany({});
 
         const createUser = await request(serverInstance.app)
-            .post(Routes.ROOT.USERS.SIGNUP.path)
+            .post(API.ROOT.USERS.SIGNUP.path)
             .send({
                 username: 'TestUser',
                 password: 'testpassword',
@@ -84,7 +83,7 @@ describe('MESSAGES - Concurrent Requests', () => {
 
         const postPromises = messages.map((msg) =>
             request(serverInstance.app)
-                .post(Routes.ROOT.MESSAGES.path)
+                .post(API.ROOT.MESSAGES.path)
                 .send(msg)
                 .set(headers)
                 .expect(Values.HttpStatus.CREATED),
@@ -97,7 +96,7 @@ describe('MESSAGES - Concurrent Requests', () => {
         });
 
         const getResponse = await request(serverInstance.app)
-            .get(Routes.ROOT.MESSAGES.path)
+            .get(API.ROOT.MESSAGES.path)
             .set(headers)
             .expect(Values.HttpStatus.OK);
 

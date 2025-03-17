@@ -1,4 +1,4 @@
-import { Values } from "@Server/constants/const";
+import { Values } from "@Server/constants";
 import { ChatMessageSchema, ChatUserSchema, CleanChatUserSchema } from "./schemas";
 
 export type StatusKeys = keyof typeof Values.HttpStatus

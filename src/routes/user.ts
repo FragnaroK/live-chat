@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { IServerConfig } from '@Interface/config';
 import asyncHandler from '@Util/asyncHandler';
 import UserController from '@Controller/user';
-import Routes from '@Server/constants/routes';
+import Routes from '@Server/constants/api';
 
 export default function userRoutes(config: IServerConfig) {
     const router = Router({ mergeParams: true });

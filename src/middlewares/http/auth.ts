@@ -4,12 +4,11 @@ import { IServerRequest, QueryReasonHeader } from '@Interface/request';
 import { MiddlewareFunction } from '@Interface/middleware';
 import AppError from '@Server/classes/error';
 import JWT from '@Server/classes/jwt';
-import Routes from '@Server/constants/routes';
+import { API } from '@Server/constants';
 import ChatUtil from '@Server/classes/chatUtil';
 
-const allowedPostPaths = [Routes.ROOT.USERS.SIGNUP.path.toString(), Routes.ROOT.USERS.LOGIN.path.toString()];
-
-const allowedGetPaths = [Routes.ROOT.USERS.USER_EXIST.path.toString()];
+const allowedPostPaths = [API.ROOT.USERS.SIGNUP.path, API.ROOT.USERS.LOGIN.path];
+const allowedGetPaths = [API.ROOT.USERS.USER_EXIST.path];
 
 export default function auth(logger?: Log): MiddlewareFunction<IServerRequest> {
     return async (req, res, next) => {
@@ -37,7 +36,7 @@ export default function auth(logger?: Log): MiddlewareFunction<IServerRequest> {
 
             const userId = req.headers['x-user-id'];
             const token = JWT.verify(req.headers.authorization);
-            
+
             if (!token) {
                 return res.error(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Missing token'));
             }
