@@ -71,6 +71,9 @@ describe('Messages API', () => {
     });
 
     afterAll(async () => {
+        await ChatUser.deleteMany({});
+        await ChatMessage.deleteMany({});
+        
         if (serverInstance) {
             await serverInstance.stop();
         }
