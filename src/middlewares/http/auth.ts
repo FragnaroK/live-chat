@@ -22,6 +22,12 @@ export default function auth(logger?: Log): MiddlewareFunction<IServerRequest> {
             const reason = req.headers['x-query-reason'] as QueryReasonHeader;
             const url = req.path;
 
+            if (API.HEALTH.path === url) {
+                logger?.info('Health check requested, Skipping auth...');
+                next();
+                return;
+            }
+
             if (allowedPostPaths.includes(url) && methods.includes('POST') && reason === 'NEW') {
                 logger?.warn('User creation or login requested, Skipping auth...');
                 next();
