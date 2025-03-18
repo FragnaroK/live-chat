@@ -101,6 +101,12 @@ export class ChatServer {
         this.app.use(API.DOCS.path, swaggerUi.serve, swaggerUi.setup(swaggerDocument));
         this.app.use(API.ROOT.path, router(this.CONFIG, this.socketInstance));
 
+
+        // TODO: Add feature to check server health
+        this.app.get('/healthz', (req, res) => {
+            res.status(200).send('OK');
+        });
+
         // Server error listener
         this.serverInstance.on('error', (error: NodeJS.ErrnoException) => {
             if (error.code === 'EADDRINUSE') {
