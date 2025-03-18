@@ -28,7 +28,7 @@ describe('USER ~ Concurrent Requests', () => {
 
     afterAll(async () => {
         await ChatUser.deleteMany({});
-
+        
         if (serverInstance) {
             await serverInstance.stop();
         }

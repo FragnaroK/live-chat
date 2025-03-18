@@ -4,17 +4,7 @@ import type { ChatUserSchema, CleanChatUserSchema } from '@Interface/schemas';
 import ChatUser from '@Model/user';
 import AppError from '@Server/classes/error';
 import JWT from '@Server/classes/jwt';
-import DefaultConfig from '@Server/config';
 import { ChatUserRequestData } from '@Server/interfaces/request';
-
-// const getAllUsers: AsyncControllerFunction = async (req, res) => {
-//     try {
-//         const users = await ChatUser.find();
-//         return res.ok('OK', users);
-//     } catch (error) {
-//         return res.error(new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not get users'));
-//     }
-// };
 
 const checkUsername: WrappedAsyncControllerFunction<any, any, any, { username: string }> =
     ({ maxUsernameLength }) =>
@@ -90,7 +80,10 @@ const loginUser: AsyncControllerFunction<unknown, ChatUserRequestData> = async (
             return res.ok<CleanChatUserSchema>('OK', cleanUser);
         }
 
-        if (user.password !== password) {
+        if (!password) return res.error(new AppError('MISSING_VALUE', 'BAD_REQUEST', 'Password is required'));
+
+        const passwordMatch = await ChatUtil.user.comparePasswords(password, user.password);
+        if (!passwordMatch) {
             return res.error(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Wrong password'));
         }
 
@@ -115,8 +108,6 @@ const createUser: WrappedAsyncControllerFunction<any, ChatUserSchema, Omit<ChatU
             }
 
             if (!ChatUtil.user.isValidUsername(username, maxUsernameLength)) {
-                DefaultConfig.Logger.CHAT_SERVER?.e('Username is invalid, responding with error');
-
                 return res.error(
                     new AppError(
                         'INVALID_VALUE',
@@ -129,7 +120,6 @@ const createUser: WrappedAsyncControllerFunction<any, ChatUserSchema, Omit<ChatU
             const isUsernameExistent = await ChatUtil.user.itExists(username);
 
             if (isUsernameExistent) {
-                DefaultConfig.Logger.CHAT_SERVER?.e(isUsernameExistent, 'Username already exists, responding with error');
                 return res.error(new AppError('INVALID_VALUE', 'BAD_REQUEST', 'Invalid username. Username is not unique.'));
             }
 
@@ -137,7 +127,6 @@ const createUser: WrappedAsyncControllerFunction<any, ChatUserSchema, Omit<ChatU
 
             return res.ok<CleanChatUserSchema>('CREATED', chatUser);
         } catch (error) {
-            DefaultConfig.Logger.CHAT_SERVER?.e(error, 'Could not create user');
             return res.error(new AppError('APP_ERROR', 'INTERNAL_ERROR', 'Could not create user', { data: error }));
         }
     };

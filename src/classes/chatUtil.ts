@@ -1,14 +1,13 @@
 import ChatUser from '@Model/user';
-import { ChatMessageSchema, ChatUserSchema, CleanChatUserSchema } from '@Interface/schemas';
+import { ChatUserSchema, CleanChatUserSchema } from '@Interface/schemas';
 import ChatMessage from '@Model/message';
 import createDOMPurify from 'dompurify';
 import { JSDOM } from 'jsdom';
 import randomColor from '@Util/randomColor';
 import DefaultConfig from '@Server/config';
-import jwt from 'jsonwebtoken';
-import getEnv from '@Server/utils/getEnv';
 import AppError from './error';
 import JWT from './jwt';
+import BcryptService from '@Service/bcrypt';
 
 const window = new JSDOM('').window;
 const DOMPurify = createDOMPurify(window);
@@ -18,16 +17,12 @@ class ChatUserUtil {
 
     static readonly create = async (username: string, password: string): Promise<Omit<ChatUserSchema, 'password'>> => {
         try {
-            let uuid = crypto.randomUUID();
-
-            while ((await ChatUser.exists({ userId: uuid })) !== null) {
-                uuid = crypto.randomUUID();
-            }
+            const hashedPassword = await this.hashPassword(password);
 
             const newUser = new ChatUser({
                 username,
-                password,
-                userId: uuid,
+                password: hashedPassword,
+                userId: await this.generateUserId(),
                 color: randomColor(),
             });
 
@@ -41,9 +36,21 @@ class ChatUserUtil {
 
             return cleanUser;
         } catch (error) {
-            throw new AppError('APP_ERROR', 'INTERNAL_ERROR', 'An error arised during token or user creation', { data: error })
+            throw new AppError('APP_ERROR', 'INTERNAL_ERROR', 'An error arised during token or user creation', {
+                data: error,
+            });
         }
     };
+
+    static async generateUserId(): Promise<string> {
+        let uuid = crypto.randomUUID();
+
+        while ((await ChatUser.exists({ userId: uuid })) !== null) {
+            uuid = crypto.randomUUID();
+        }
+
+        return uuid;
+    }
 
     static isValidUsername(username: string, maxLength: number = DefaultConfig.Limiter.maxUsernameLength): boolean {
         return username.length <= maxLength && this.validUsernameRegex.test(username);
@@ -76,6 +83,14 @@ class ChatUserUtil {
 
     static readonly itExists = async (username: string) => {
         return await ChatUser.exists({ username });
+    };
+
+    static readonly hashPassword = async (password: string): Promise<string> => {
+        return await BcryptService.hashPassword(password);
+    };
+    
+    static readonly comparePasswords = async (password: string, hashedPassword: string): Promise<boolean> => {
+        return await BcryptService.comparePasswords(password, hashedPassword);
     };
 }
 
