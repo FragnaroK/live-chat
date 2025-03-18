@@ -3,6 +3,10 @@ const API = {
         path: '/api-docs',
         basename: '/api-docs',
     },
+    HEALTH: {
+        path: '/healthz',
+        basename: '/healthz',
+    },
     ROOT: {
         path: '/chat',
         basename: '/chat',

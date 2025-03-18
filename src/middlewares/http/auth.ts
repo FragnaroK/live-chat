@@ -8,7 +8,7 @@ import { API } from '@Server/constants';
 import ChatUtil from '@Server/classes/chatUtil';
 
 const allowedPostPaths = [API.ROOT.USERS.SIGNUP.path, API.ROOT.USERS.LOGIN.path];
-const allowedGetPaths = [API.ROOT.USERS.USER_EXIST.path];
+const allowedGetPaths = [API.ROOT.USERS.USER_EXIST.path, API.HEALTH.path];
 
 export default function auth(logger?: Log): MiddlewareFunction<IServerRequest> {
     return async (req, res, next) => {

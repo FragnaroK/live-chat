@@ -103,7 +103,7 @@ export class ChatServer {
 
 
         // TODO: Add feature to check server health
-        this.app.get('/healthz', (req, res) => {
+        this.app.get(API.HEALTH.path, (req, res) => {
             res.status(200).send('OK');
         });
 
