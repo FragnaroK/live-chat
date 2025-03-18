@@ -36,7 +36,7 @@ export default class AppError extends Error implements ExtendedError {
 			if (prevError.options) {
 				const { type, status } = prevError.options;
 
-				if (type) options.type = type;
+				if (type) options.type = type === 'CORS' ? type : options.type;
 				if (status) options.status = status;
 			}
 

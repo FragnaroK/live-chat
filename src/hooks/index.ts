@@ -1,14 +1,14 @@
-import useAuth from './useAuth';
+import useUserService from './useUserService';
 import useAuthProvider from './useAuthProvider';
-import useChatService from './useChatService';
+import useMessageService from './useMessageService';
 import useDelay from './useDelay';
 import useKeyboard from './useKeyboard';
 import useScroll from './useScroll';
 
 export {
-    useAuth,
+    useUserService,
     useAuthProvider,
-    useChatService,
+    useMessageService,
     useDelay,
     useKeyboard,
     useScroll

@@ -4,21 +4,20 @@ import { faArrowLeft } from "@fortawesome/free-solid-svg-icons"
 import { CredentialsFunction } from "@Types/common"
 import { AuthEvent } from "@Types/auth"
 import { Strings } from "@Lib/constants";
-import { ChatSkeleton, Button } from "@Component/common"
+import { ChatSkeleton, Button, Loader } from "@Component/common"
 import LogInDialog from "./LogInDialog"
 import SignInDialog from "./SignInDialog"
-import { eventStateMap } from "@App/providers/AuthProvider";
 
 type AuthType = 'signup' | 'login' | boolean;
 type AuthComponent = FC<{
     signUp: CredentialsFunction,
     logIn: CredentialsFunction,
-    isChecking: boolean,
+    isPending: boolean,
     state: AuthEvent
 }>
 
 
-const Auth: AuthComponent = ({ signUp, logIn, isChecking, state }) => {
+const Auth: AuthComponent = ({ signUp, logIn, isPending, state }) => {
 
     const [authType, setAuthType] = useState<AuthType>(false);
 
@@ -30,7 +29,7 @@ const Auth: AuthComponent = ({ signUp, logIn, isChecking, state }) => {
                     <div className="modal-box">
                         <h2>{Strings.AuthModal.TITLE}</h2>
                         {
-                            !authType && (
+                            (!authType && !isPending) && (
                                 <>
                                     <p className="pb-5">{Strings.AuthModal.INSTRUCTIONS}</p>
                                     <section className="w-full flex flex-col gap-2.5">
@@ -47,17 +46,24 @@ const Auth: AuthComponent = ({ signUp, logIn, isChecking, state }) => {
                         {
                             authType && (
                                 authType === 'login' ? (
-                                    <LogInDialog logIn={logIn} isChecking={isChecking} state={state} />
+                                    <LogInDialog logIn={logIn} isPending={isPending} state={state} />
                                 ) : (
-                                    <SignInDialog signIn={signUp} isChecking={isChecking} state={state} />
+                                    <SignInDialog signIn={signUp} isPending={isPending} state={state} />
                                 )
                             )
                         }
                         {
-                            authType && (
+                            (authType && !isPending) && (
                                 <Button className="btn-circle btn-ghost" tooltip="Go back" onClick={() => setAuthType(false)}>
                                     <FontAwesomeIcon icon={faArrowLeft} />
                                 </Button>
+                            )
+                        }
+                        {
+                            (!authType && isPending) && (
+                                <section className="flex justify-center align-middle items-center">
+                                    <Loader absolute={false} className="flex flex-col gap-5 justify-center align-middle items-center" label="Existing user found, trying to log in" />
+                                </section>
                             )
                         }
                     </div>

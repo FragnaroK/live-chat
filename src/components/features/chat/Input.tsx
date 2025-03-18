@@ -10,7 +10,7 @@ import AppError from '@Class/Error';
 import { Strings } from '@Lib/constants';
 import { wait } from '@Lib/utils';
 import useSettingsStore from '@Store/settings';
-import { useChatService, useKeyboard } from '@Hooks'
+import { useMessageService, useKeyboard } from '@Hooks'
 import { MarkdownPreview } from '@Component/features/markdown';
 import { Button } from '@Component/common';
 
@@ -18,7 +18,7 @@ const log = new Logger('Component<ChatInput>', import.meta.env.VITE_LOGGING === 
 
 const ChatInput: FC<DefaultProps> = React.memo(({ user }) => {
 
-    const { sendMessage } = useChatService(user, { disableFetch: true })
+    const { sendMessage } = useMessageService(user, { disableFetch: true })
     const { settings: { sendOnEnter, showMessagePreview }, toggleSetting } = useSettingsStore();
     const [isLoading, setIsLoading] = useState(false);
     const [inputText, setInputText] = useState<string>('');

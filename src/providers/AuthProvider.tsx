@@ -5,10 +5,9 @@ import { CredentialsFunction } from "@Types/common";
 import { AuthEvent } from "@Types/auth";
 import AppError from "@Class/Error";
 import { Values } from "@Lib/constants";
-import { ChatApi } from "@Lib/api";
-import { getEnv } from "@Lib/utils";
+import { getEnv, wait } from "@Lib/utils";
 import useUserStore from '@Store/user';
-import useAuth from "@Hook/useAuth";
+import useUserService from "@Hook/useUserService";
 
 export interface AuthContextProps {
   state: UserState;
@@ -55,13 +54,9 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const store = useUserStore();
   const { showBoundary } = useErrorBoundary();
   const [state, dispatch] = useReducer(userStateReducer, { isChecking: true, currentState: null, isAuth: false, isPending: false });
-  const chatApi = useMemo(() => new ChatApi(store.user), [store.user]);
 
-  const { logIn, signUp } = useAuth(chatApi, {
+  const { logIn, signUp } = useUserService({
     onTrigger: (event) => {
-      dispatch(event === 'login' ? 'USER_LOGIN_PENDING' : 'USER_CREATION_PENDING');
-    },
-    onMutate: (event) => {
       dispatch(event === 'login' ? 'USER_LOGIN_PENDING' : 'USER_CREATION_PENDING');
     },
     onSuccess: (event, user) => {

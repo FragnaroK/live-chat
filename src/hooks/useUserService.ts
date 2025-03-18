@@ -1,11 +1,13 @@
-import { ChatApi } from "@Lib/api";
+import { UserService } from "@Lib/api/services";
 import AppError from "@Class/Error";
-import { ChatUserCredentials, ChatUser, CredentialsFunction } from "@Types/common";
-import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { ChatUserCredentials, ChatUser } from "@Types/common";
+import { useMutation, QueryClient, useQueryClient } from "@tanstack/react-query";
 import Logger from "node-logger-web";
 import toast from "react-hot-toast";
 import { Strings } from "@Lib/constants";
 import { useErrorBoundary } from "react-error-boundary";
+import { useMemo } from "react";
+import { wait } from "@App/lib/utils";
 
 type QueryType = "login" | "signup";
 
@@ -16,19 +18,17 @@ type QueryEventCallbacks = {
 	onError?: (event: QueryType, error: any) => void;
 };
 
-type AuthHook = (
-	api: ChatApi,
-	events: QueryEventCallbacks,
-) => {
-	logIn: CredentialsFunction;
-	signUp: CredentialsFunction;
+type UserServiceHook = (events: QueryEventCallbacks) => {
+	logIn: (user: ChatUserCredentials) => void;
+	signUp: (user: ChatUserCredentials) => void;
 };
 
-const logger = new Logger("Hook<useAuth>", import.meta.env.VITE_LOGGING === "true");
+const logger = new Logger("Hook<useUserService>", import.meta.env.VITE_LOGGING === "true");
 
-const useAuth: AuthHook = (api, event) => {
-	const queryClient = useQueryClient();
+const useUserService: UserServiceHook = (event) => {
+	const userService = useMemo(() => new UserService(), []);
 	const { showBoundary } = useErrorBoundary();
+	const queryClient = useQueryClient();
 
 	const handleSuccess = (user: ChatUser, isLogin: boolean) => {
 		const e = isLogin ? "login" : "signup";
@@ -57,19 +57,20 @@ const useAuth: AuthHook = (api, event) => {
 	const login = useMutation({
 		retry: 3,
 		retryDelay: 2000,
-		mutationFn: (user: ChatUserCredentials) => {
-			if (!user.username) {
+		mutationFn: async (credentials: ChatUserCredentials) => {
+			if (!credentials.username) {
 				toast.error(Strings.LoginModal.ON_MISSING_VALUE_TOAST);
 				return Promise.reject("Missing username");
 			}
 
-			if (!user.password && !user.token) {
+			if (!credentials.password && !credentials.token) {
 				toast.error(Strings.LoginModal.ON_MISSING_VALUE_TOAST);
 				return Promise.reject("Missing password");
 			}
 
 			event.onTrigger?.("login");
-			return api.login(user);
+
+			return userService.login(credentials);
 		},
 		onMutate: () => event.onMutate?.("login"),
 		onSuccess: (user: ChatUser) => handleSuccess(user, true),
@@ -79,14 +80,14 @@ const useAuth: AuthHook = (api, event) => {
 	const signup = useMutation({
 		retry: 3,
 		retryDelay: 1000,
-		mutationFn: (user: ChatUserCredentials) => {
-			if (!user.password || !user.username) {
+		mutationFn: (credentials: ChatUserCredentials) => {
+			if (!credentials.password || !credentials.username) {
 				toast.error(Strings.SignupModal.ON_MISSING_VALUE_TOAST);
 				return Promise.reject("Missing username or password");
 			}
 
 			event.onTrigger?.("signup");
-			return api.createUser(user);
+			return userService.createUser(credentials);
 		},
 		onMutate: () => event.onMutate?.("signup"),
 		onSuccess: (user: ChatUser) => handleSuccess(user, false),
@@ -99,4 +100,4 @@ const useAuth: AuthHook = (api, event) => {
 	};
 };
 
-export default useAuth;
+export default useUserService;

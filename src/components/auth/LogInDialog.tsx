@@ -10,7 +10,7 @@ import Logger from "node-logger-web";
 
 interface LogInDialogProps {
   logIn: (user: ChatUserCredentials) => void;
-  isChecking: boolean;
+  isPending: boolean;
   state: AuthEvent;
 }
 
@@ -33,7 +33,7 @@ const getButtonText = (stateType: AuthEvent) => {
 
 const logger = new Logger("Component<LogInDialog>", import.meta.env.VITE_LOGGING === "true");
 
-const LogInDialog: FC<LogInDialogProps> = ({ logIn, isChecking, state }) => {
+const LogInDialog: FC<LogInDialogProps> = ({ logIn, isPending, state }) => {
   const inputRef = {
     username: useRef<HTMLInputElement | null>(null),
     password: useRef<HTMLInputElement | null>(null)
@@ -68,7 +68,7 @@ const LogInDialog: FC<LogInDialogProps> = ({ logIn, isChecking, state }) => {
           <section>
             <input
               required
-              type="input"
+              type="text"
               className="input validator w-full"
               title="Username"
               placeholder={Strings.LoginModal.INPUT_PLACEHOLDER}
@@ -76,6 +76,7 @@ const LogInDialog: FC<LogInDialogProps> = ({ logIn, isChecking, state }) => {
               pattern={Values.Username.PATTERN}
               minLength={Values.Username.MIN_LENGTH}
               maxLength={Values.Username.MAX_LENGTH}
+              autoComplete="username"
             />
 
             <p className="validator-hint">{Values.Username.HINTS}</p>
@@ -89,7 +90,7 @@ const LogInDialog: FC<LogInDialogProps> = ({ logIn, isChecking, state }) => {
               placeholder={Strings.LoginModal.INPUT_PWD_PLACEHOLDER}
               ref={inputRef.password}
               minLength={Values.Password.MIN_LENGTH}
-              autoComplete="new-password"
+              autoComplete="current-password"
             />
 
             <p className="validator-hint">{Values.Password.HINTS}</p>
@@ -97,10 +98,10 @@ const LogInDialog: FC<LogInDialogProps> = ({ logIn, isChecking, state }) => {
         </form>
 
         {/* <DelayedWarningAlert text={Strings.Warnings.SERVER_DELAY}/> */}
-        {isChecking && <DelayedWarningAlert text={Strings.Warnings.SERVER_DELAY} />}
+        {isPending && <DelayedWarningAlert text={Strings.Warnings.SERVER_DELAY} />}
 
-        <button className="btn" onClick={onConfirmation} disabled={isChecking}>
-          {isChecking && <span className="loading loading-spinner"></span>}
+        <button className="btn" onClick={onConfirmation} disabled={isPending}>
+          {isPending && <span className="loading loading-spinner"></span>}
           {getButtonText(state)}
         </button>
       </div>

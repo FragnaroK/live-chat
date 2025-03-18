@@ -1,25 +1,22 @@
 import '@Style/components/chat/ChatHistory.css'
 import React, { FC, useRef, useLayoutEffect } from 'react'
-import classNames from 'classnames'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faArrowDown } from '@fortawesome/free-solid-svg-icons'
 import { DefaultProps, ExtendedCSSProperties } from '@Types/common'
 import { Strings } from '@Lib/constants'
 import { formatDate, isNewDay } from '@Lib/utils'
 import useSettingsStore from '@Store/settings'
-import { useChatService, useScroll } from '@Hooks'
+import { useMessageService, useScroll } from '@Hooks'
 import { ChatBubble } from '@Component/features/chat'
-import { Loader, Button } from '@Component/common'
+import { Loader } from '@Component/common'
 
 const ChatHistory: FC<DefaultProps> = ({ user }) => {
 
-  const { messages, isServerUp } = useChatService(user);
+  const { messages, isServerUp } = useMessageService(user);
   const { settings: { disableAutoScroll } } = useSettingsStore();
   const scrollContainerRef = useRef<HTMLElement | null>(null);
-  const { onTop, goToTop } = useScroll(scrollContainerRef)
+  const { goToTop } = useScroll(scrollContainerRef)
 
   useLayoutEffect(() => {
-    if (!disableAutoScroll.value && !onTop) goToTop(250);
+    if (!disableAutoScroll.value) goToTop(250);
   }, [messages]);
 
 
@@ -56,7 +53,7 @@ const ChatHistory: FC<DefaultProps> = ({ user }) => {
             })
         }
       </main>
-      <section className='history-actions top-2.5'>
+      {/* <section className='history-actions top-2.5'>
         <Button
           className={classNames('btn-ghost', { 'opacity-0': onTop })}
           id="btn-scrollreset"
@@ -67,7 +64,7 @@ const ChatHistory: FC<DefaultProps> = ({ user }) => {
         >
           <FontAwesomeIcon icon={faArrowDown} bounce={!onTop} />
         </Button>
-      </section>
+      </section> */}
     </article>
   )
 }

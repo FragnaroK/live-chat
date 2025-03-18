@@ -20,7 +20,7 @@ const ChatRoom = () => {
 	}
 
 	if (eventStateMap.isNotAuth.includes(state.currentState) || eventStateMap.isPending.includes(state.currentState)) {
-		return <Auth logIn={logIn} signUp={signUp} isChecking={state.isPending} state={state.currentState} />
+		return <Auth logIn={logIn} signUp={signUp} isPending={state.isPending} state={state.currentState} />
 	}
 
 	if (eventStateMap.isAuth.includes(state.currentState) && user) {

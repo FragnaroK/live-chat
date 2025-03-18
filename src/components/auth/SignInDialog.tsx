@@ -1,4 +1,4 @@
-import { FC, useCallback, useRef, useState } from "react";
+import { FC, useCallback, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import classNames from "classnames";
 import Logger from "node-logger-web";
@@ -7,13 +7,13 @@ import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { ChatUserCredentials } from "@Types/common";
 import { Strings, Values } from "@Lib/constants";
 import { AuthEvent } from "@Types/auth";
-import { ChatApi } from "@Lib/api";
 import AppError from "@Class/Error";
 import { Loader, DelayedWarningAlert } from "@Component/common";
+import { UserService } from "@App/lib/api";
 
 interface SignInDialogProps {
   signIn: (user: ChatUserCredentials) => void;
-  isChecking: boolean;
+  isPending: boolean;
   state: AuthEvent;
 }
 
@@ -33,10 +33,11 @@ const getButtonText = (stateType: AuthEvent) => {
 }
 
 const logger = new Logger("Component<SignInDialog>", import.meta.env.VITE_LOGGING === "true");
-const chatApi = new ChatApi();
+
 type UsernameCheckerState = boolean | 'unchecked' | 'checking';
 
-const SignInDialog: FC<SignInDialogProps> = ({ signIn, isChecking, state }) => {
+const SignInDialog: FC<SignInDialogProps> = ({ signIn, isPending, state }) => {
+  const userService = useMemo(() => new UserService(), []);
   const [usernameExist, setUsernameExist] = useState<UsernameCheckerState>('unchecked');
   const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
   const inputRef = {
@@ -46,7 +47,7 @@ const SignInDialog: FC<SignInDialogProps> = ({ signIn, isChecking, state }) => {
 
 
   const onUsernameChange: React.ChangeEventHandler<HTMLInputElement> = useCallback(async (e) => {
-    if (!ChatApi.isValidUsername(e.target.value, Values.Username.MIN_LENGTH, Values.Username.MAX_LENGTH)) {
+    if (!userService.isValidUsername(e.target.value, Values.Username.MIN_LENGTH, Values.Username.MAX_LENGTH)) {
       setUsernameExist('unchecked');
       if (debounceTimeout.current) {
         clearTimeout(debounceTimeout.current);
@@ -68,7 +69,7 @@ const SignInDialog: FC<SignInDialogProps> = ({ signIn, isChecking, state }) => {
       }
 
       try {
-        const exists = await chatApi.usernameExists(username);
+        const exists = await userService.usernameExists(username);
         setUsernameExist(exists);
       } catch (error) {
         setUsernameExist('unchecked');
@@ -110,7 +111,7 @@ const SignInDialog: FC<SignInDialogProps> = ({ signIn, isChecking, state }) => {
           <section>
             <input
               required
-              type="input"
+              type="text"
               className="input validator w-full"
               title="Username"
               placeholder={Strings.SignupModal.INPUT_PLACEHOLDER}
@@ -141,10 +142,10 @@ const SignInDialog: FC<SignInDialogProps> = ({ signIn, isChecking, state }) => {
         </form>
 
         {/* <DelayedWarningAlert text={Strings.Warnings.SERVER_DELAY}/> */}
-        {isChecking && <DelayedWarningAlert text={Strings.Warnings.SERVER_DELAY} />}
+        {isPending && <DelayedWarningAlert text={Strings.Warnings.SERVER_DELAY} />}
 
-        <button className="btn" onClick={onConfirmation} disabled={isChecking}>
-          {isChecking && <span className="loading loading-spinner"></span>}
+        <button className="btn" onClick={onConfirmation} disabled={isPending}>
+          {isPending && <span className="loading loading-spinner"></span>}
           {getButtonText(state)}
         </button>
       </div>
