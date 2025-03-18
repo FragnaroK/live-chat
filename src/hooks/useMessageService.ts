@@ -30,7 +30,6 @@ export default function useMessageService(user: ChatUser, opt: MessageServiceOpt
 		queryKey: ["messages", user?.userId],
 		queryFn: () => messageService.getAllMessages(user),
 		enabled: !opt.disableFetch && !!user,
-		staleTime: 30000, // 30 seconds
 	});
 
 	const messages = messagesData ?? [];
@@ -72,7 +71,7 @@ export default function useMessageService(user: ChatUser, opt: MessageServiceOpt
 		refetch();
 
 		return () => {
-			messageService.disconnectStream(socketInstance);
+			socketInstance.disconnect();
 			setSocket(null);
 		};
 	}, [opt.disableFetch, user?.userId, refetch]);
