@@ -12,7 +12,7 @@ export type RequestOptions = RequestInit & {
 };
 
 export default class ApiClient {
-	constructor(private baseUrl: string = getEnv("API_URL", import.meta.env.VITE_API_URL)) {}
+	constructor(private readonly baseUrl: string = getEnv("API_URL", import.meta.env.VITE_API_URL)) {}
 
 	async get<T>(path: string, user?: ChatUser | ChatUserCredentials, options?: RequestOptions): Promise<T> {
 		return this.request<T>("GET", path, user, options);
@@ -20,6 +20,10 @@ export default class ApiClient {
 
 	async post<T>(path: string, user?: ChatUser | ChatUserCredentials, options?: RequestOptions): Promise<T> {
 		return this.request<T>("POST", path, user, options);
+	}
+
+	url(path: string): string {
+		return `${this.baseUrl}${path}`;
 	}
 
 	private getHeaderAuth(user?: ChatUser | ChatUserCredentials): QueryHeader | {} {

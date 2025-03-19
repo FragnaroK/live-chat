@@ -34,13 +34,12 @@ export default function useMessageService(user: ChatUser, opt: MessageServiceOpt
 
 	const messages = messagesData ?? [];
 	const [isServerUp, setIsServerUp] = useState(false);
-	const [socket, setSocket] = useState<Socket | null>(null);
+	const [, setSocket] = useState<Socket | null>(null);
 
 	const initMessageStream = () => {
 		const socketInstance = messageService.streamMessages(user, {
 			onMessage: (newMessage) => {
 				log.d("New message received via Socket.IO:", newMessage);
-				// Update the cached messages in React Query
 				queryClient.setQueryData<ChatMessage[]>(["messages", user?.userId], (prev = []) => [newMessage, ...prev]);
 			},
 		});
@@ -52,9 +51,6 @@ export default function useMessageService(user: ChatUser, opt: MessageServiceOpt
 	const sendMessage = async (message: string, onSent?: () => void) => {
 		try {
 			await messageService.sendMessage(message, user, onSent);
-
-			// Optionally invalidate the query to trigger a refetch
-			// queryClient.invalidateQueries({ queryKey: ["messages", user?.userId] });
 		} catch (error) {
 			throw new AppError("APP_ERROR", "Could not send message", {
 				data: error,
@@ -63,7 +59,6 @@ export default function useMessageService(user: ChatUser, opt: MessageServiceOpt
 		}
 	};
 
-	// Initialize socket connection when component mounts
 	useEffect(() => {
 		if (opt.disableFetch || !user) return;
 
@@ -76,7 +71,6 @@ export default function useMessageService(user: ChatUser, opt: MessageServiceOpt
 		};
 	}, [opt.disableFetch, user?.userId, refetch]);
 
-	// Update server status
 	useEffect(() => {
 		if (isSuccess) {
 			setIsServerUp(true);

@@ -5,7 +5,7 @@ import { CredentialsFunction } from "@Types/common";
 import { AuthEvent } from "@Types/auth";
 import AppError from "@Class/Error";
 import { Values } from "@Lib/constants";
-import { getEnv, wait } from "@Lib/utils";
+import { getEnv } from "@Lib/utils";
 import useUserStore from '@Store/user';
 import useUserService from "@Hook/useUserService";
 
@@ -33,7 +33,7 @@ const eventStateMap: Record<string, AuthEvent[]> = {
   isPending: ['USER_CREATION_PENDING', 'USER_LOGIN_PENDING']
 }
 
-const userStateReducer = (state: UserState, type: AuthEvent): UserState => {
+const userStateReducer = (_: UserState, type: AuthEvent): UserState => {
   if (eventStateMap.isChecking.includes(type)) {
     return { isChecking: true, currentState: type, isAuth: false, isPending: false };
   }

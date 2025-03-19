@@ -20,6 +20,7 @@ export const API = {
 	MESSAGES: {
 		basename: "/messages",
 		path: "/chat/messages",
+		socket: "/chat/messages",
 	},
 } as const;
 

@@ -1,7 +1,6 @@
 import React, { FC } from 'react'
 import { ChatUser } from '@Types/common'
 import { ChatBubble } from '@Component/features/chat'
-import { Strings } from '@Lib/constants';
 
 interface MarkdownPreviewProps {
     message: string,
@@ -12,7 +11,7 @@ const MarkdownPreview: FC<MarkdownPreviewProps> = React.memo(({ message, user })
     <ChatBubble
         message={{
             _id: '0',
-            message: message?.trim() !== '' ? message : Strings.Placeholder.MESSAGE_PREVIEW,
+            message: message?.trim() !== '' ? message : "> Please start writing a message", 
             timestamp: '0',
             user
         }}

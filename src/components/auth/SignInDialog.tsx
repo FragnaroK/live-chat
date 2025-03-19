@@ -1,7 +1,6 @@
 import { FC, useCallback, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import classNames from "classnames";
-import Logger from "node-logger-web";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { ChatUserCredentials } from "@Types/common";
@@ -20,19 +19,17 @@ interface SignInDialogProps {
 const getButtonText = (stateType: AuthEvent) => {
   switch (stateType) {
     case 'CHECKING_EXISTENCE':
-      return Strings.SignupModal.CHECKING_USER;
+      return "Checking user";
     case 'USER_CREATION_PENDING':
-      return Strings.SignupModal.CREATE_IN_PROGRESS;
+      return "Creating user";
     case 'USER_CREATION_FAILED':
-      return Strings.SignupModal.CREATE_FAILED;
+      return "User creation failed!";
     case 'USER_CREATION_SUCCESS':
-      return Strings.SignupModal.CREATE_SUCCESS;
+      return "User created!";
     default:
-      return Strings.SignupModal.BUTTON;
+      return "Let's go!";
   }
 }
-
-const logger = new Logger("Component<SignInDialog>", import.meta.env.VITE_LOGGING === "true");
 
 type UsernameCheckerState = boolean | 'unchecked' | 'checking';
 
@@ -89,7 +86,7 @@ const SignInDialog: FC<SignInDialogProps> = ({ signIn, isPending, state }) => {
 
     if (username.trim() === "" || password.trim() === "") {
       throw new AppError('MISSING_VALUE', 'Username or password missing', {
-        cb: () => { toast.error(Strings.SignupModal.ON_MISSING_VALUE_TOAST) }
+        cb: () => { toast.error('Username or password missing') }
       })
     }
 
@@ -102,7 +99,7 @@ const SignInDialog: FC<SignInDialogProps> = ({ signIn, isPending, state }) => {
   return (
     <>
       <div className="flex flex-col gap-4 p-4">
-        <p>{Strings.SignupModal.INSTRUCTIONS}</p>
+        <p>Create an account to start chatting!</p>
         <section className={classNames("flex w-full", { hidden: usernameExist === 'unchecked', 'text-error': usernameExist === true, 'text-success': !usernameExist })}>
           {usernameExist === 'checking' && <Loader label="Checking username" absolute={false} className="flex justify-center align-middle items-center" />}
           {typeof usernameExist === 'boolean' ? <p><FontAwesomeIcon className="pr-2" icon={usernameExist ? faXmark : faCheck} /> {!usernameExist ? 'Username available' : 'Username already exists'}</p> : null}
@@ -114,7 +111,7 @@ const SignInDialog: FC<SignInDialogProps> = ({ signIn, isPending, state }) => {
               type="text"
               className="input validator w-full"
               title="Username"
-              placeholder={Strings.SignupModal.INPUT_PLACEHOLDER}
+              placeholder="Username"
               ref={inputRef.username}
               pattern={Values.Username.PATTERN}
               minLength={Values.Username.MIN_LENGTH}
@@ -131,7 +128,7 @@ const SignInDialog: FC<SignInDialogProps> = ({ signIn, isPending, state }) => {
               type="password"
               className="input validator w-full"
               title="Password"
-              placeholder={Strings.SignupModal.INPUT_PWD_PLACEHOLDER}
+              placeholder="Password"
               ref={inputRef.password}
               minLength={Values.Password.MIN_LENGTH}
               autoComplete="new-password"

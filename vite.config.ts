@@ -7,6 +7,9 @@ export default defineConfig({
 	server: {
 		// port: 5000 // Just needed if CORS needs to be tested
 	},
+	preview: {
+		port: 5173
+	},
 	assetsInclude: [
 		"**/*.md"
 	]

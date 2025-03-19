@@ -1,8 +1,10 @@
-const Key = {
-    ENTER: "Enter",
-    SHIFT: "Shift"
-} as const
+export default class Keyboard {
+    static readonly Key = {
+        ENTER: "Enter",
+        SHIFT: "Shift"
+    } as const;
 
-export default {
-    Key
+    static getKeys() {
+        return Object.values(Keyboard.Key);
+    }
 }

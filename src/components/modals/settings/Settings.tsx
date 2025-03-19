@@ -33,11 +33,11 @@ const Settings: FC<DefaultProps> = ({ user }) => {
     return (
         <>
             <Button
-                className="fixed top-2.5 right-5 z-50 rotate-icn-on-hover"
+                className="fixed top-2.5 right-5 z-50 rotate-icn-on-hover btn-user"
                 style={{ backgroundColor: user.color }}
                 onClick={() => modalRef.current?.showModal()}
             >
-                <FontAwesomeIcon icon={faGear} /> {Strings.SettingsModal.BTN_TRIGGER}
+                <FontAwesomeIcon icon={faGear} /> Settings
             </Button>
             <SettingsDialog
                 ref={modalRef}

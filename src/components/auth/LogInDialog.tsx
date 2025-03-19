@@ -1,12 +1,10 @@
 import { FC, useRef } from "react";
 import toast from "react-hot-toast";
 import DelayedWarningAlert from '@Component/common/DelayedWarningAlert';
-import Strings from "@Lib/constants/strings";
 import AppError from "@Class/Error";
-import Values from "@Lib/constants/values";
+import { Values, Strings } from "@Lib/constants";
 import { ChatUserCredentials } from "@Types/common";
 import { AuthEvent } from "@Types/auth";
-import Logger from "node-logger-web";
 
 interface LogInDialogProps {
   logIn: (user: ChatUserCredentials) => void;
@@ -17,21 +15,19 @@ interface LogInDialogProps {
 const getButtonText = (stateType: AuthEvent) => {
   switch (stateType) {
     case 'CHECKING_EXISTENCE':
-      return Strings.LoginModal.CHECKING_USER;
+      return "Checking user";
     case 'USER_LOGIN_PENDING':
-      return Strings.LoginModal.LOGIN_IN_PROGRESS;
+      return "Logging in...";
     case 'USER_LOGIN_FAILED':
-      return Strings.LoginModal.LOGIN_FAILED;
+      return "User login failed!";
     case 'USER_LOGIN_SUCCESS':
-      return Strings.LoginModal.LOGIN_SUCCESS;
+      return "Logged In!";
     case 'USER_UNAUTHORIZED':
-      return Strings.AuthStateLabel.USER_UNAUTHORIZED;
+      return "Wrong credentials!";
     default:
-      return Strings.LoginModal.BUTTON;
+      return "Let's go!";
   }
 }
-
-const logger = new Logger("Component<LogInDialog>", import.meta.env.VITE_LOGGING === "true");
 
 const LogInDialog: FC<LogInDialogProps> = ({ logIn, isPending, state }) => {
   const inputRef = {
@@ -49,8 +45,8 @@ const LogInDialog: FC<LogInDialogProps> = ({ logIn, isPending, state }) => {
     const password = inputRef.password.current.value;
 
     if (username.trim() === "" || password.trim() === "") {
-      throw new AppError('MISSING_VALUE', Strings.LoginModal.MISSING_USERNAME, {
-        cb: () => { toast.error(Strings.LoginModal.MISSING_USERNAME) }
+      throw new AppError('MISSING_VALUE', "Username or password missing!", {
+        cb: () => { toast.error("Username or password missing!") }
       })
     }
 
@@ -63,7 +59,7 @@ const LogInDialog: FC<LogInDialogProps> = ({ logIn, isPending, state }) => {
   return (
     <>
       <div className="flex flex-col gap-4 p-4">
-        <p>{Strings.LoginModal.INSTRUCTIONS}</p>
+        <p>Log In to start chatting!</p>
         <form className="flex flex-col gap-2">
           <section>
             <input
@@ -71,7 +67,7 @@ const LogInDialog: FC<LogInDialogProps> = ({ logIn, isPending, state }) => {
               type="text"
               className="input validator w-full"
               title="Username"
-              placeholder={Strings.LoginModal.INPUT_PLACEHOLDER}
+              placeholder="Username"
               ref={inputRef.username}
               pattern={Values.Username.PATTERN}
               minLength={Values.Username.MIN_LENGTH}
@@ -87,7 +83,7 @@ const LogInDialog: FC<LogInDialogProps> = ({ logIn, isPending, state }) => {
               type="password"
               className="input validator w-full"
               title="Password"
-              placeholder={Strings.LoginModal.INPUT_PWD_PLACEHOLDER}
+              placeholder="Password"
               ref={inputRef.password}
               minLength={Values.Password.MIN_LENGTH}
               autoComplete="current-password"

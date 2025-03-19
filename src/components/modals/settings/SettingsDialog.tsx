@@ -1,7 +1,6 @@
 import { forwardRef, useCallback, useEffect, useState } from "react";
 import Logger from "node-logger-web";
 import "@Style/components/common/SettingsDialog.css";
-import { Strings } from '@Lib/constants';
 import { ISettings } from "@Store/settings";
 
 interface SettingsModalProps {
@@ -34,7 +33,7 @@ export const SettingsDialog = forwardRef<HTMLDialogElement, SettingsModalProps>(
     return (
         <dialog id="settings_modal" className="modal" ref={ref}>
             <div className="modal-box">
-                <h2 className="font-bold">{Strings.SettingsModal.TITLE}</h2>
+                <h2 className="font-bold">Chat Settings</h2>
 
                 {/* Settings List */}
                 <section className="w-full flex flex-col">
@@ -49,7 +48,8 @@ export const SettingsDialog = forwardRef<HTMLDialogElement, SettingsModalProps>(
                                 <input
                                     type="text"
                                     className="grow"
-                                    placeholder={Strings.Placeholder.SETTING_TEXT_INPUT}
+                                    name={key}
+                                    placeholder="Enter value"
                                     value={value}
                                     onChange={(e) => handleSave(key, e.target.value)}
                                 />
@@ -58,6 +58,7 @@ export const SettingsDialog = forwardRef<HTMLDialogElement, SettingsModalProps>(
                             <label className="label cursor-pointer" key={key}>
                                 <input
                                     type="checkbox"
+                                    name={key}
                                     checked={value}
                                     className="checkbox checkbox-sm"
                                     onChange={(e) => handleSave(key, e.target.checked)}
@@ -72,13 +73,13 @@ export const SettingsDialog = forwardRef<HTMLDialogElement, SettingsModalProps>(
                 <div className="flex justify-between">
                     <div className="modal-action justify-start">
                         <button className="btn btn-ghost" onClick={handleLogOut}>
-                            {Strings.SettingsModal.BTN_LOGOUT}
+                            Log Out
                         </button>
                     </div>
                     <div className="modal-action">
                         <form method="dialog">
                             <button className="btn btn-error">
-                                {Strings.SettingsModal.BTN_CLOSE}
+                                Close
                             </button>
                         </form>
                     </div>

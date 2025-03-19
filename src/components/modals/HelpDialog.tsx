@@ -28,7 +28,8 @@ const HelpDialog: FC<DefaultProps> = ({ user }) => {
     return (
         <>
             <Button
-                className="btn-circle fixed top-2.5 left-5 z-50"
+                tooltip="Help"
+                className="btn-circle fixed top-2.5 left-5 z-50 btn-user"
                 style={{ backgroundColor: user.color }}
                 onClick={() => modalRef.current?.showModal()}
             >
@@ -36,16 +37,16 @@ const HelpDialog: FC<DefaultProps> = ({ user }) => {
             </Button>
             <dialog id="help_modal" className="modal overflow-hidden" ref={modalRef}>
                 <div className="modal-box max-w-11/12 max-h-3/4">
-                    <h2 className="font-bold">{Strings.HelpModal.TITLE}</h2>
+                    <h2 className="font-bold">
+                        Chat Usage Guide
+                    </h2>
 
                     <Markdown components={MarkdownComponents} remarkPlugins={markdownPlugins}>{helpContent}</Markdown>
 
                     <div className="flex justify-between">
                         <div className="modal-action">
                             <form method="dialog">
-                                <button className="btn btn-error">
-                                    {Strings.HelpModal.BTN_CLOSE}
-                                </button>
+                                <button className="btn btn-error">Close</button>
                             </form>
                         </div>
                     </div>

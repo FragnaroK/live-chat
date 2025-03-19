@@ -1,158 +1,189 @@
-# Live Chat Application
+<p align="center">
+    <img src="public/logo.svg" alt="Live Chat Logo" />
+</p>
 
-This is a personal portfolio project showcasing a live chat application built with modern web technologies. The application allows users to join a chat room in which they can send messages, and manage user settings. It is designed to demonstrate my skills in frontend development, state management, and API integration.
+# Live Chat - Frontend Application 
 
-## Features
+A real-time chat application built with React, TypeScript, and Socket.IO that allows users to communicate with Markdown formatting support. This is the frontend side of a MERN full stack application.
 
-- **User Authentication**: Users can create accounts and log in to the chat application.
-- **Real-time Messaging**: Send and receive messages in real-time.
-- **User Settings**: Manage user settings and preferences.
-- **Responsive Design**: Optimized for both desktop and mobile devices.
-- **Error Handling**: Comprehensive error handling and logging.
+[Live Chat Repository](https://github.com/FragnaroK/live-chat)
 
-## Technologies Used
+## 📚 Table of Contents
 
-- **React**
-- **TypeScript**
-- **Tailwind CSS**
-- **Vite**
-- **React Hot Toast**
-- **Node Logger Web**
-- **ESLint**
+- [Live Chat - Frontend Application](#live-chat---frontend-application)
+  - [📚 Table of Contents](#-table-of-contents)
+  - [🌟 Overview](#-overview)
+  - [✨ Features](#-features)
+  - [🛠️ Tech Stack](#️-tech-stack)
+  - [📁 Project Structure](#-project-structure)
+  - [🚀 Getting Started](#-getting-started)
+    - [Prerequisites](#prerequisites)
+    - [Installation](#installation)
+  - [💻 Development](#-development)
+  - [📝 TODOs \& Future Implementation](#-todos--future-implementation)
+    - [High Priority](#high-priority)
+    - [Medium Priority](#medium-priority)
+    - [Low Priority](#low-priority)
+  - [🏆 Milestones](#-milestones)
+    - [Version 1.0 - MVP (Current)](#version-10---mvp-current)
+    - [Version 1.1 - Enhanced UX](#version-11---enhanced-ux)
+    - [Version 1.2 - Rich Media](#version-12---rich-media)
+    - [Version 2.0 - Advanced Features](#version-20---advanced-features)
+  - [📄 License](#-license)
+  - [📢 Disclaimer](#-disclaimer)
 
-## Project Structure
+## 🌟 Overview
 
-```text
-.
-├── eslint.config.js
-├── index.html
-├── package.json
-├── pnpm-lock.yaml
-├── postcss.config.ts
-├── public
-│   └── vite.svg
-├── README.md
-├── src
-│   ├── App.css
-│   ├── App.tsx
-│   ├── assets
-│   │   └── react.svg
-│   ├── chat
-│   │   ├── Bubble.tsx
-│   │   ├── History.tsx
-│   │   ├── Input.tsx
-│   │   └── Room.tsx
-│   ├── classes
-│   │   └── error.ts
-│   ├── components
-│   │   ├── common
-│   │   │   ├── ChatSkeleton.tsx
-│   │   │   ├── DelayedWarningAlert.tsx
-│   │   │   └── Loader.tsx
-│   │   ├── fallbacks
-│   │   │   ├── ErrorDialog.tsx
-│   │   │   └── SignInDialog.tsx
-│   │   └── providers
-│   │       └── SettingsDialog.tsx
-│   ├── constants
-│   │   ├── const.ts
-│   │   ├── keyboard.ts
-│   │   ├── localStorage.ts
-│   │   ├── settings.ts
-│   │   ├── strings.ts
-│   │   ├── toast.ts
-│   │   └── user.ts
-│   ├── contexts
-│   │   ├── SettingsProvider.tsx
-│   │   └── UserProvider.tsx
-│   ├── hooks
-│   │   ├── useChatService.ts
-│   │   ├── useDelay.ts
-│   │   ├── useKeyboard.ts
-│   │   ├── useScroll.ts
-│   │   ├── useSettingsProvider.ts
-│   │   └── useUserProvider.ts
-│   ├── index.css
-│   ├── main.tsx
-│   ├── services
-│   │   ├── ChatApi.ts
-│   │   └── LocalStorageManager.ts
-│   ├── styles
-│   │   ├── chat
-│   │   │   ├── ChatBubble.css
-│   │   │   ├── ChatHistory.css
-│   │   │   └── ChatInput.css
-│   │   └── common
-│   │       └── SettingsDialog.css
-│   ├── types
-│   │   ├── common.ts
-│   │   ├── hooks.ts
-│   │   └── providers.ts
-│   ├── utils
-│   │   ├── formatDate.ts
-│   │   ├── isEqual.ts
-│   │   ├── is.ts
-│   │   └── wait.ts
-│   └── vite-env.d.ts
-├── tailwind.config.js
-├── tree.txt
-├── tsconfig.app.json
-├── tsconfig.json
-├── tsconfig.node.json
-└── vite.config.ts
+Live Chat is a modern real-time messaging application with rich text formatting capabilities, user authentication, and a clean, responsive UI. The application supports markdown formatting, real-time message delivery, and persistent chat history.
+
+## ✨ Features
+
+- **Real-time Messaging**: Instant message delivery via Socket.IO
+- **User Authentication**: Secure login and signup functionality
+- **Rich Text Formatting**: Full Markdown support in messages
+- **Message Preview**: Preview your formatted message before sending
+- **User Settings**: Customize your chat experience
+- **Responsive Design**: Works on desktop and mobile devices
+- **Theme Support**: Light and dark mode
+- **Persistent Storage**: Message history is preserved
+
+## 🛠️ Tech Stack
+
+- **Framework**: React 18+ with TypeScript
+- **Build Tool**: Vite
+- **Styling**: TailwindCSS with custom CSS
+- **State Management**: Custom hooks and stores
+- **API Communication**: Custom ApiClient with service-based architecture
+- **Real-time Communication**: Socket.IO
+- **Data Fetching**: TanStack Query (React Query)
+- **UI Components**:
+  - DaisyUI components
+  - FontAwesome icons
+  - React Hot Toast for notifications
+- **Markdown**: React Markdown with remark-gfm
+- **Error Handling**: Custom AppError implementation
+- **Logging**: node-logger-web
+
+## 📁 Project Structure
+
+```
+src/
+├── App.tsx               # Main application component
+├── assets/               # Static assets (images, markdown files)
+├── classes/              # Core classes (Error handling)
+├── components/           # UI components
+│   ├── auth/             # Authentication components
+│   ├── common/           # Reusable UI components
+│   ├── features/         # Feature-specific components
+│   │   ├── chat/         # Chat-related components
+│   │   └── markdown/     # Markdown processing components
+│   └── modals/           # Modal dialogs
+├── hooks/                # Custom React hooks
+├── lib/                  # Utility libraries
+│   ├── api/              # API clients and services
+│   └── constants/        # Application constants
+├── stores/               # State management
+├── styles/               # Global and component styles
+└── types/                # TypeScript type definitions
 ```
 
-
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
 
-- Node.js (v14 or higher)
-- pnpm (v6 or higher)
+- Node.js (v16+)
+- PNPM
 
 ### Installation
 
-1. Clone the repository:
+```bash
+# Clone the repository
+git clone https://gitlab.com/franco-live-chat/frontend.git
 
-```sh
-git clone https://github.com/your-username/live-chat.git
-cd live-chat
-```
+# Navigate to the frontend directory
+cd live-chat/frontend
 
-2. Install the dependencies:
-
-```sh
+# Install dependencies
 pnpm install
-```
 
-### Running the Application
+# Create environment files (copy from example)
+cp .env.example .env
+cp .env.example .env.development
 
-1. Start the development server:
-
-```sh
+# Start the development server
 pnpm dev
 ```
 
-The application will be available at [http://localhost:5173](http://localhost:5173).
+## 💻 Development
 
-### Building for Production
+```bash
+# Run development server
+pnpm dev
 
-```sh
+# Build for production
 pnpm build
+
+# Preview production build
+pnpm preview
+
+# Run linting
+pnpm lint
 ```
 
-The production build will be available in the `dist` directory.
+## 📝 TODOs & Future Implementation
 
-## Usage
+### High Priority
 
-### User Authentication
+- [ ] Implement proper token refresh mechanism
+- [ ] Add user typing indicators
+- [ ] Optimize socket connection management
+- [ ] Add offline support with message queuing
 
-The application uses a context provider to manage user authentication. The `UserProvider` component in `UserProvider.tsx` handles user creation, fetching, and state management. The user state is stored in the browser's local storage for persistence. But if the users local storage is cleared, the user will be logged out and will have to sign in again with new credentials. This is not a secure way to store user data nor is the best way to handle user authentication, but it is simple enough for this project.
+### Medium Priority
 
-### Real-time Messaging
+- [ ] Add image upload support in messages
+- [ ] Implement message reactions
+- [ ] Add message threading/replies
+- [ ] Create user profiles with avatars
+- [ ] Implement read receipts
 
-The chat functionality is implemented in the `chat` directory. The `ChatRoom` component in `Room.tsx` is the main entry point for the chat interface.
+### Low Priority
 
-### User Settings
+- [ ] Add message search functionality
+- [ ] Add chat rooms/channels
 
-The user settings are managed by the `SettingsProvider` component in `SettingsProvider.tsx`. The settings are stored in the browser's local storage for persistence.
+## 🏆 Milestones
+
+### Version 1.0 - MVP (Current)
+- [x] Basic chat functionality
+- [x] User authentication
+- [x] Markdown support
+- [x] Real-time messaging
+
+### Version 1.1 - Enhanced UX
+- [ ] Improved mobile experience
+- [ ] User status indicators (online/offline)
+- [ ] Message delivery confirmations
+- [ ] Optimized socket connection management
+- [ ] Performance improvements
+
+### Version 1.2 - Rich Media
+- [ ] Media sharing (images, files)
+- [ ] Emoji picker
+- [ ] Message reactions
+
+### Version 2.0 - Advanced Features
+- [ ] Multiple chat rooms
+- [ ] User profiles
+- [ ] Read receipts
+
+## 📄 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## 📢 Disclaimer
+
+This project is for educational purposes only. It is not intended for production use. The project is provided as-is without any warranty or support. Use at your own risk.
+
+This README was generated with GitHub Copilot and manually modified.
+

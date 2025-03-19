@@ -1,5 +1,5 @@
-import { Toaster } from "react-hot-toast";
-import { Strings, toastConfig } from "@Lib/constants";
+ 
+import { Strings} from "@Lib/constants";
 import useAuthProvider, { eventStateMap } from "@Hook/useAuthProvider";
 import useUserStore from '@Store/user';
 import AppError from "@Class/Error";
@@ -8,6 +8,7 @@ import { ChatHistory, ChatInput } from "@Component/features/chat";
 import { HelpDialog, Settings } from "@App/components/modals";
 import { Auth } from "@Component/auth";
 import Logger from "node-logger-web";
+import { ExtendedCSSProperties } from "@App/types/common";
 
 const logger = new Logger("Component<ChatRoom>", import.meta.env.VITE_LOGGING === "true");
 
@@ -16,7 +17,7 @@ const ChatRoom = () => {
 	const { state, signUp, logIn } = useAuthProvider();
 
 	if (!state.currentState || eventStateMap.isChecking.includes(state.currentState)) {
-		return <Loader warning={Strings.Warnings.SERVER_DELAY} label={Strings.AuthStateLabel.CHECKING_EXISTENCE} />
+		return <Loader warning={Strings.Warnings.SERVER_DELAY} label="Checking user" />
 	}
 
 	if (eventStateMap.isNotAuth.includes(state.currentState) || eventStateMap.isPending.includes(state.currentState)) {
@@ -28,10 +29,9 @@ const ChatRoom = () => {
 			<>
 				<Settings user={user} />
 				<HelpDialog user={user} />
-				<main className="size-full overflow-hidden">
+				<main className="size-full overflow-hidden" style={{ '--user-color': user.color } as ExtendedCSSProperties}>
 					<ChatHistory user={user} />
 					<ChatInput user={user} />
-					<Toaster toastOptions={toastConfig.options} containerStyle={toastConfig.containerStyle} />
 				</main>
 			</>
 		)

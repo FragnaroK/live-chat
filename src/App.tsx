@@ -3,6 +3,8 @@ import '@Style/App.css'
 import ChatRoom from '@App/components/features/chat/Room'
 import useSettingsStore from '@App/stores/settings';
 import useKeyboard from './hooks/useKeyboard';
+import { Toaster } from 'react-hot-toast';
+import { Const } from './lib/constants';
 
 function App() {
   const { settings: { disableAnimations } } = useSettingsStore();
@@ -21,6 +23,7 @@ function App() {
       }
       id="App">
       <ChatRoom />
+      <Toaster toastOptions={Const.toast.options} containerStyle={Const.toast.containerStyle} />
     </article>
   )
 }

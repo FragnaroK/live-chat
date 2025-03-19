@@ -7,6 +7,9 @@
 
 @layer base {
 	:root {
+		--user-color: var(--color-accent);
+		--user-color-text: var(--color-accent-content);
+
 		--input-size: 90px;
 		--input-margin-bottom: 15px;
 		--on-kbd-open-transition: 0.1s linear;

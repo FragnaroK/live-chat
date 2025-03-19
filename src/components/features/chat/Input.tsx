@@ -4,15 +4,15 @@ import classNames from 'classnames';
 import toast from 'react-hot-toast';
 import Logger from 'node-logger-web';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
+import { faEye, faEyeSlash, faPaperPlane } from '@fortawesome/free-solid-svg-icons';
 import { DefaultProps, ExtendedCSSProperties } from '@Types/common'
 import AppError from '@Class/Error';
-import { Strings } from '@Lib/constants';
 import { wait } from '@Lib/utils';
 import useSettingsStore from '@Store/settings';
 import { useMessageService, useKeyboard } from '@Hooks'
 import { MarkdownPreview } from '@Component/features/markdown';
 import { Button } from '@Component/common';
+import { Swap } from '../../common/Swap';
 
 const log = new Logger('Component<ChatInput>', import.meta.env.VITE_LOGGING === 'true')
 
@@ -41,7 +41,7 @@ const ChatInput: FC<DefaultProps> = React.memo(({ user }) => {
                 inputRef.current.value = '';
                 throw new AppError('MISSING_VALUE', "Message field is empty", {
                     logger: log, cb: () => {
-                        toast.error(Strings.Errors.MESSAGE_MISSING)
+                        toast.error("Please, write a message.")
                     }
                 });
             };
@@ -70,41 +70,48 @@ const ChatInput: FC<DefaultProps> = React.memo(({ user }) => {
     );
 
     return (
-        <section className='chat-input w-full' style={{ "--user-color": user.color } as ExtendedCSSProperties}>
+        <section className='chat-input w-full'>
             <section className={classNames('chat-input-preview', { 'hide': !showMessagePreview.value })}>
                 <MarkdownPreview message={inputText} user={user} />
             </section>
             <section className='input-container lg:w-10/12 w-9/12'>
                 <textarea
                     ref={inputRef}
+                    name='message-input'
                     className='textarea size-full'
-                    placeholder={Strings.Placeholder.MESSAGE_INPUT}
+                    placeholder={"Type your message here..."}
                     onKeyUp={onKeyUp}
                     onKeyDown={onKeyDown}
                     onChange={onInputChange}
                 />
                 <section className='input-tools'>
                     <Button
-                        className='btn-ghost btn-circle btn-xs'
+                        name='message-preview-trigger'
+                        className='btn-ghost btn-circle btn-xs '
                         tooltipPos='left'
                         tooltip={`${showMessagePreview.value ? "Hide" : "Show"} message preview`}
                         onClick={() => { toggleSetting("showMessagePreview") }}>
-                        <FontAwesomeIcon icon={showMessagePreview.value ? faEyeSlash : faEye} />
+                        <Swap
+                            swap={Boolean(showMessagePreview.value)}
+                            from={<FontAwesomeIcon icon={faEye} />}
+                            to={<FontAwesomeIcon icon={faEyeSlash} />}
+                        />
                     </Button>
                 </section>
             </section>
 
             <Button
-                className='size-full submit-btn'
+                name='send-message'
+                className='size-full submit-btn btn-user'
                 disabled={isLoading}
                 tooltipClassName='h-full lg:w-1/12 w-2/12'
                 tooltip='Send message'
                 onClick={onSend}>
-                <label className="swap swap-rotate">
-                    <input type="checkbox" disabled checked={!isLoading} />
-                    <span className="swap-off loading loading-spinner loading-sm" />
-                    <span className="swap-on fa-regular fa-paper-plane" />
-                </label>
+                <Swap
+                    swap={isLoading}
+                    from={<FontAwesomeIcon icon={faPaperPlane} />}
+                    to={<span className='loading loading-spinner loading-sm' />}
+                />
             </Button>
         </section>
     )

@@ -27,11 +27,14 @@ const Auth: AuthComponent = ({ signUp, logIn, isPending, state }) => {
             <div className="z-20 absolute size-full top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
                 <dialog id="authModal" className="modal" open>
                     <div className="modal-box">
-                        <h2>{Strings.AuthModal.TITLE}</h2>
+                        <h2>Welcome!</h2>
                         {
                             (!authType && !isPending) && (
                                 <>
-                                    <p className="pb-5">{Strings.AuthModal.INSTRUCTIONS}</p>
+                                    <p className="pb-5">
+                                        If you already have an account, click on 'Log In'. 
+                                        If not, create a new account by clicking on 'Sign Up'.
+                                    </p>
                                     <section className="w-full flex flex-col gap-2.5">
                                         <Button onClick={() => setAuthType('login')}>
                                             Log In
@@ -62,7 +65,12 @@ const Auth: AuthComponent = ({ signUp, logIn, isPending, state }) => {
                         {
                             (!authType && isPending) && (
                                 <section className="flex justify-center align-middle items-center">
-                                    <Loader absolute={false} className="flex flex-col gap-5 justify-center align-middle items-center" label="Existing user found, trying to log in" />
+                                    <Loader
+                                        absolute={false}
+                                        className="flex flex-col gap-5 justify-center align-middle items-center"
+                                        label="Existing user found, trying to log in"
+                                        warning={Strings.Warnings.SERVER_DELAY}
+                                    />
                                 </section>
                             )
                         }

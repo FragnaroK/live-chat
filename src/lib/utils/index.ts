@@ -11,5 +11,5 @@ export {
     is,
     isEqual,
     isNewDay,
-    wait
+    wait,
 };

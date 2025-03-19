@@ -136,6 +136,13 @@ input {
 	animation: none !important;
 }
 
+.btn.btn-user {
+	background-color: var(--user-color);
+	& * {
+		color: var(--color-base-300);
+	}
+}
+
 .modal {
 	z-index: var(--top-layer);
 
