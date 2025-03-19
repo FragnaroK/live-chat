@@ -1,7 +1,6 @@
 import { useState, FC, useEffect, useRef } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faQuestionCircle } from "@fortawesome/free-solid-svg-icons";
-import { Strings } from '@Lib/constants';
 import Markdown from 'react-markdown';
 import { MarkdownComponents } from "@Component/features/markdown";
 import remarkGfm from "remark-gfm";

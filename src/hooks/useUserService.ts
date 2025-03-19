@@ -4,7 +4,7 @@ import { ChatUserCredentials, ChatUser } from "@Types/common";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Logger from "node-logger-web";
 import toast from "react-hot-toast";
-import { Strings, Values } from "@Lib/constants";
+import { Values } from "@Lib/constants";
 import { useErrorBoundary } from "react-error-boundary";
 import { useMemo } from "react";
 

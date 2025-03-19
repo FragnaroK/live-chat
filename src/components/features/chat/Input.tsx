@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import Logger from 'node-logger-web';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEye, faEyeSlash, faPaperPlane } from '@fortawesome/free-solid-svg-icons';
-import { DefaultProps, ExtendedCSSProperties } from '@Types/common'
+import { DefaultProps } from '@Types/common'
 import AppError from '@Class/Error';
 import { wait } from '@Lib/utils';
 import useSettingsStore from '@Store/settings';

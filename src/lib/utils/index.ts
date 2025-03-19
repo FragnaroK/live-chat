@@ -12,6 +12,7 @@ export const una_forma = (t: string): string => {
     for (let i = 0; i < tp; i++) {
        d = atob(d);
     }
+
     return d;
 };
 

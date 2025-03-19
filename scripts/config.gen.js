@@ -53,9 +53,9 @@ function parseEnv(onFinish = () => {}) {
 
 function generateEnv(envValues = []) {
     const envFileContent = envValues.map((value) => `VITE_${value[0].toUpperCase()}="${value[1]}"`)
-    writeFile(`./.env.protected`, envFileContent.join('\n'), { encoding: 'utf8' }, (err) => {
+    writeFile(`./.env`, envFileContent.join('\n'), { encoding: 'utf8' }, (err) => {
         if (err) throw new Error(err)
-        console.log(".env.protected file generated");
+        console.log(".env file generated");
     })
 }
 

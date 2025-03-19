@@ -2,7 +2,6 @@ import { FC, useRef } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGear } from "@fortawesome/free-solid-svg-icons";
 import Logger from "node-logger-web";
-import { Strings } from '@Lib/constants';
 import useSettingsStore, { ISettings } from "@Store/settings";
 import useUserStore from "@Store/user";
 import { Button } from '@Component/common';

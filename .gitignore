@@ -40,3 +40,7 @@ env.json
 *.njsproj
 *.sln
 *.sw?
+
+
+# Firebase
+.firebase/

@@ -4,9 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host",
-    "build": "tsc -b && vite build",
+    "dev": "pnpm preany && vite --host",
+    "build": "pnpm preany && tsc -b && vite build",
     "lint": "eslint .",
+    "preany": "node ./scripts/config.gen.js",
     "preview": "pnpm build && vite preview --host"
   },
   "dependencies": {
