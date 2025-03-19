@@ -44,7 +44,7 @@ const SignInDialog: FC<SignInDialogProps> = ({ signIn, isPending, state }) => {
 
 
   const onUsernameChange: React.ChangeEventHandler<HTMLInputElement> = useCallback(async (e) => {
-    if (!userService.isValidUsername(e.target.value, Values.Username.MIN_LENGTH, Values.Username.MAX_LENGTH)) {
+    if (!userService.isValidUsername(e.target.value)) {
       setUsernameExist('unchecked');
       if (debounceTimeout.current) {
         clearTimeout(debounceTimeout.current);
