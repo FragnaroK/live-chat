@@ -24,6 +24,10 @@ lerna-debug.log*
 .env.production
 .env.production.local
 
+# Protected env files
+env.json
+.env.protected
+
 # System files
 .DS_Store
 
