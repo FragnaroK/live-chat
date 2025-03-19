@@ -2,7 +2,7 @@
     <img src="public/logo.svg" alt="Live Chat Logo" />
 </p>
 
-# Live Chat - Frontend Application 
+# Live Chat - Frontend SPA
 
 A real-time chat application built with React, TypeScript, and Socket.IO that allows users to communicate with Markdown formatting support. This is the frontend side of a MERN full stack application.
 
@@ -10,14 +10,13 @@ A real-time chat application built with React, TypeScript, and Socket.IO that al
 
 ## 📚 Table of Contents
 
-- [Live Chat - Frontend Application](#live-chat---frontend-application)
+- [Live Chat - Frontend SPA](#live-chat---frontend-spa)
   - [📚 Table of Contents](#-table-of-contents)
   - [🌟 Overview](#-overview)
   - [✨ Features](#-features)
   - [🛠️ Tech Stack](#️-tech-stack)
   - [📁 Project Structure](#-project-structure)
   - [🚀 Getting Started](#-getting-started)
-    - [Prerequisites](#prerequisites)
     - [Installation](#installation)
   - [💻 Development](#-development)
   - [📝 TODOs \& Future Implementation](#-todos--future-implementation)
@@ -66,7 +65,7 @@ Live Chat is a modern real-time messaging application with rich text formatting 
 
 ## 📁 Project Structure
 
-```
+```text
 src/
 ├── App.tsx               # Main application component
 ├── assets/               # Static assets (images, markdown files)
@@ -88,11 +87,6 @@ src/
 ```
 
 ## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js (v16+)
-- PNPM
 
 ### Installation
 
@@ -155,12 +149,15 @@ pnpm lint
 ## 🏆 Milestones
 
 ### Version 1.0 - MVP (Current)
+
 - [x] Basic chat functionality
-- [x] User authentication
+- [x] Basic User authentication
 - [x] Markdown support
 - [x] Real-time messaging
 
 ### Version 1.1 - Enhanced UX
+
+- [ ] Auth0 integration using [PKCE flow](https://auth0.com/docs/get-started/authentication-and-authorization-flow/authorization-code-flow-with-pkce)
 - [ ] Improved mobile experience
 - [ ] User status indicators (online/offline)
 - [ ] Message delivery confirmations
@@ -168,11 +165,13 @@ pnpm lint
 - [ ] Performance improvements
 
 ### Version 1.2 - Rich Media
+
 - [ ] Media sharing (images, files)
 - [ ] Emoji picker
 - [ ] Message reactions
 
 ### Version 2.0 - Advanced Features
+
 - [ ] Multiple chat rooms
 - [ ] User profiles
 - [ ] Read receipts
@@ -185,5 +184,4 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 This project is for educational purposes only. It is not intended for production use. The project is provided as-is without any warranty or support. Use at your own risk.
 
-This README was generated with GitHub Copilot and manually modified.
-
+This README is auto-generated (AI) and will be updated with future changes.
