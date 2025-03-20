@@ -21,12 +21,6 @@ A robust, scalable real-time chat application backend built with Express, TypeSc
     - [Test Structure](#test-structure)
   - [🔒 Security Features](#-security-features)
   - [📦 Deployment](#-deployment)
-  - [🏆 Milestones \& Versions](#-milestones--versions)
-    - [Version 1.0.0 - Initial Release](#version-100---initial-release)
-    - [Version 1.1.0 - Security Enhancement](#version-110---security-enhancement)
-    - [Version 1.2.0 - Current Stable](#version-120---current-stable)
-    - [Version 1.3.0 - Planned](#version-130---planned)
-    - [Version 2.0.0 - Future](#version-200---future)
   - [📄 License](#-license)
   - [📢 Disclaimer](#-disclaimer)
 
@@ -122,7 +116,7 @@ src/
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/live-chat.git
+git clone https://gitlab.com/franco-live-chat/backend.git
 cd live-chat/backend
 
 # Install dependencies
@@ -219,34 +213,6 @@ The application is ready for deployment on platforms like:
 - Heroku
 - AWS
 - DigitalOcean
-
-## 🏆 Milestones & Versions
-
-### Version 1.0.0 - Initial Release
-- [x] User authentication system
-- [x] Basic message functionality
-- [x] Real-time updates with Socket.IO
-- [x] MongoDB integration
-
-### Version 1.1.0 - Security Enhancement
-- [x] Improved password handling with bcrypt worker threads
-- [x] Message sanitization
-- [x] Rate limiting implementation
-- [x] Extensive test coverage
-
-### Version 1.2.0 - Current Stable
-- [x] Advanced error handling
-- [x] Optimized database queries
-- [x] Enhanced logging
-- [x] API documentation with Swagger
-
-### Version 1.3.0 - Planned
-- [ ] Multiple chat rooms
-- [ ] User presence indicators
-
-### Version 2.0.0 - Future
-- [ ] Message reactions
-- [ ] Admin dashboard
 
 ## 📄 License
 
