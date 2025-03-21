@@ -2,7 +2,7 @@ import DefaultConfig from '@Server/config';
 import Values from '@Server/constants/values';
 import { ErrorCodeKeys, ErrorTypeKeys } from '@Server/interfaces/error';
 import { StatusKeys } from '@Server/interfaces/response';
-import { ObjectAny } from '@Server/interfaces/utils';
+import { Object } from '@Interface/common';
 import { Log, isLog } from '@Util/logger';
 
 export interface ExtendedErrorOptions {
@@ -30,7 +30,7 @@ export default class AppError extends Error implements ExtendedError {
 
     constructor(
         public code: ErrorCodeKeys = Values.Error.Code.APP_ERROR,
-        public status: StatusKeys = "INTERNAL_ERROR",
+        public status: StatusKeys = 'INTERNAL_ERROR',
         public message: string = 'Something went wrong',
         public options?: Partial<ExtendedErrorOptions>,
     ) {
@@ -48,12 +48,11 @@ export default class AppError extends Error implements ExtendedError {
             options.data = { from_error: prevError };
         }
 
-
         if (!options?.logger) {
             options = {
                 ...options,
-                logger: DefaultConfig.Logger.CHAT_SERVER
-            }
+                logger: DefaultConfig.Logger.CHAT_SERVER,
+            };
         }
 
         super(message);
@@ -61,7 +60,10 @@ export default class AppError extends Error implements ExtendedError {
         const errorObj = options?.data ? { details: options.data } : '';
 
         if (options?.logger) {
-            (options.logger as ObjectAny)[isLog(options.logger) ? 'e' : 'error'](`[${code}] ${AppError.getMessage(message)}`, errorObj);
+            (options.logger as Object<any>)[isLog(options.logger) ? 'e' : 'error'](
+                `[${code}] ${AppError.getMessage(message)}`,
+                errorObj,
+            );
         }
 
         options?.cb?.();
@@ -74,5 +76,4 @@ export default class AppError extends Error implements ExtendedError {
     static getMessage(message: string): string {
         return String(message).replace(AppError.errorCodeRegExp, '').trim();
     }
-
 }

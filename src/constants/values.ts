@@ -1,7 +1,7 @@
 import { StatusKeys } from "@Interface/response";
 
 export default class Values {
-    static readonly HttpStatus: Record<string, number> = {
+    static readonly HttpStatus = {
         OK: 200,
         CREATED: 201,
         ACCEPTED: 202,
