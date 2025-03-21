@@ -13,14 +13,13 @@ import deepMerge from '@Util/deepMerge';
 import { API } from '@Server/constants';
 import DefaultConfig from '@Server/config';
 
-
 /**
  * Port, mongodb and cors origin are set using env variables by default.
  * For more info, see src/config/server.config.ts
  */
 export class ChatServer {
-    private readonly mongoInstance: MongoConnection;
     private readonly middlewares;
+    private readonly mongoInstance: MongoConnection;
 
     private readonly log = DefaultConfig.Logger.CHAT_SERVER;
     private readonly loggerMiddleware = DefaultConfig.Logger.MIDDLEWARE;
@@ -51,8 +50,10 @@ export class ChatServer {
         if (this.isActive) return this;
 
         await this.mongoInstance.connect(() => {
-            this.initServer();
-            this.isActive = true;
+            if (!this.isActive) { // Prevents multiple server instances and server restart on mongo connection error
+                this.initServer();
+                this.isActive = true;
+            }
         });
 
         return this;
@@ -100,7 +101,6 @@ export class ChatServer {
         // Setup routes
         this.app.use(API.DOCS.path, swaggerUi.serve, swaggerUi.setup(swaggerDocument));
         this.app.use(API.ROOT.path, router(this.CONFIG, this.socketInstance));
-
 
         // TODO: Add feature to check server health
         this.app.get(API.HEALTH.path, (req, res) => {
