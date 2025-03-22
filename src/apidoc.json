@@ -3,7 +3,7 @@
     "info": {
       "title": "Live Chat API",
       "description": "Real-time chat application API with user authentication and messaging capabilities",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "contact": {
         "email": "fcanalejo2000@outlook.com"
       }
