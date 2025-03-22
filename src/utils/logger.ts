@@ -17,7 +17,6 @@ const loggerCache = new Map<string, Log>();
 function commonPinoOptions(name: string): pino_pretty.PrettyOptions {
     return {
         ignore: 'pid,hostname',
-        customColors: 'info:blue',
         // @ts-ignore
         customPrettifiers: {
             time: (timestamp) => {
@@ -34,7 +33,7 @@ function commonPinoOptions(name: string): pino_pretty.PrettyOptions {
             },
             level: (logLevel, key, log, { label, labelColorized, colors }) => {
                 const customName = name !== '' ? colors.gray(`[${name}]`) : '';
-                const customLabel = getColorizedMethod(label, (log as any)?.req?.method, colors) ?? labelColorized;
+                const customLabel = labelColorized;
                 return `${customName}[${customLabel}]`.trim();
             },
         },
@@ -71,9 +70,10 @@ function createLogger(type: LoggerType, name: string = '', debug: boolean = fals
         return loggerCache.get(key)!;
     }
 
-    if (debug) console.debug(`⚙️ [${name}][DEBUG] Logger debug enabled (first init)`);
-
     const logger = pino(
+        {
+            level: debug ? 'debug' : 'info',
+        },
         pino_pretty({
             hideObject: !debug,
             ...commonPinoOptions(name ?? ''),
@@ -81,15 +81,19 @@ function createLogger(type: LoggerType, name: string = '', debug: boolean = fals
         }),
     );
 
-    (logger as Log).i = logger.info;
-    (logger as Log).e = logger.error;
-    (logger as Log).d = logger.debug;
-    (logger as Log).w = logger.warn;
+    const loggerExtended = logger as Log;
 
-    // Cache the logger
-    loggerCache.set(key, logger as Log);
+    loggerExtended.i = logger.info;
+    loggerExtended.e = logger.error;
+    loggerExtended.d = logger.debug;
+    loggerExtended.w = logger.warn;
 
-    return logger as Log;
+    loggerCache.set(key, loggerExtended);
+
+    if (debug && type === 'internal') loggerExtended.d('Logger created with debug enabled');
+    // console.log(logger, loggerExtended, loggerCache);
+
+    return loggerExtended;
 }
 
 const isLog = (f: any): f is Log => {

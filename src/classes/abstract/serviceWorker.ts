@@ -1,19 +1,11 @@
 import { Worker } from 'worker_threads';
 import AppError from '../error';
-import getEnv from '@Util/getEnv';
 import path from 'path';
 import { ServiceWorkerBasePayload } from '@Interface/workers';
 import rootPath from 'get-root-path';
+import Base from './base';
 
-export default abstract class WorkerServiceBase {
-    protected static get isTest(): boolean {
-        return getEnv('NODE_ENV', process.env.NODE_ENV) === 'test';
-    }
-
-    protected static get isProd(): boolean {
-        return getEnv('NODE_ENV', process.env.NODE_ENV) === 'production';
-    }
-
+export default abstract class WorkerServiceBase extends Base {
     protected static createRunner<D = unknown, O = string>(workerName: string) {
         return {
             run: <ReturnData = D>(payload: ServiceWorkerBasePayload<D, O>): Promise<ReturnData> => {

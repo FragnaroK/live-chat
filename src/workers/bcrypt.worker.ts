@@ -5,7 +5,7 @@ import WorkerOperationBase from '@Class/abstract/workerOperation';
 
 class BcryptWorker extends WorkerOperationBase<BcryptPayload, BcryptOperation> {
     constructor(data: any, port: MessagePort | null) {
-        super(data, port);
+        super(__filename, data, port);
     }
 
     private hash() {

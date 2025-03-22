@@ -1,4 +1,4 @@
-import DefaultConfig from '@Server/config';
+// import DefaultConfig from '@Server/config';
 import Values from '@Server/constants/values';
 import { ErrorCodeKeys, ErrorTypeKeys } from '@Interface/error';
 import { StatusKeys } from '@Interface/response';
@@ -51,7 +51,8 @@ export default class AppError extends Error implements ExtendedError {
         if (!options?.logger) {
             options = {
                 ...options,
-                logger: DefaultConfig.Logger.CHAT_SERVER,
+                // logger: DefaultConfig.Logger.CHAT_SERVER,
+                logger: console,
             };
         }
 

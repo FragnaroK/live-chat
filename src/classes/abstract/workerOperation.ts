@@ -1,12 +1,18 @@
 import { ServiceWorkerBasePayload } from '@Interface/workers';
-import AppError from '../error';
+import AppError from '@Class/error';
+import Base from '@Class/abstract/base';
+import path from 'path';
 
 // Base class for worker operation files located in the backend/src/workers directory
-export default abstract class WorkerOperationBase<Data = unknown, Operation = string> {
+export default abstract class WorkerOperationBase<Data = unknown, Operation = string> extends Base {
     constructor(
+        name: string,
         private readonly data: ServiceWorkerBasePayload<Data, Operation>,
         private readonly port: MessagePort | null,
-    ) {}
+    ) {
+        const cleanFilename = path.basename(name).replace('.worker.js', '').toLocaleUpperCase();
+        super(`WORKER::${cleanFilename}::${data.operation}`);
+    }
 
     protected get payload(): Data {
         return this.data.payload;
@@ -27,7 +33,7 @@ export default abstract class WorkerOperationBase<Data = unknown, Operation = st
             operation: this.operation,
             payload: this.payload,
             status: 'error',
-            error: new AppError('APP_ERROR', 'INTERNAL_ERROR', error.message, { data: error }),
+            error: new AppError('APP_ERROR', 'INTERNAL_ERROR', error.message, { data: error, logger: this.logger }),
         });
     }
 
