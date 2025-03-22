@@ -24,7 +24,7 @@ export default class ApiClient {
 	}
 
 	url(path: string): string {
-		return getApiPath(path);
+		return `${this.baseUrl}${getApiPath(path)}`;
 	}
 
 	private getHeaderAuth(user?: ChatUser | ChatUserCredentials): QueryHeader | {} {
@@ -38,7 +38,7 @@ export default class ApiClient {
 
 	private async request<T>(method: string, path: string, user?: ChatUser | ChatUserCredentials, options?: RequestOptions): Promise<T> {
 		try {
-			const response = await fetch(`${this.baseUrl}${this.url(path)}`, {
+			const response = await fetch(this.url(path), {
 				method,
 				...options,
 				headers: {
