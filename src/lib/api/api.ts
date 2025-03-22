@@ -1,6 +1,7 @@
 import AppError from "@App/classes/Error";
 import { ChatUser, ChatUserCredentials } from "@App/types/common";
 import { getEnv } from "@Lib/utils";
+import { getApiPath } from "./endpoints";
 
 export type QueryReasonHeader = "NEW" | "QUERY";
 export type QueryHeader = {
@@ -37,7 +38,7 @@ export default class ApiClient {
 
 	private async request<T>(method: string, path: string, user?: ChatUser | ChatUserCredentials, options?: RequestOptions): Promise<T> {
 		try {
-			const response = await fetch(`${this.baseUrl}${path}`, {
+			const response = await fetch(`${this.baseUrl}${getApiPath(path)}`, {
 				method,
 				...options,
 				headers: {

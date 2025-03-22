@@ -1,6 +1,13 @@
-export const API = {
-	path: "/chat",
-	basename: "/chat",
+const API = {
+	VERSION: "/v1",
+	HEALTH: {
+		path: "/healthz",
+		basename: "/healthz",
+	},
+	DOCS: {
+		path: "/chat/docs",
+		basename: "/docs",
+	},
 	USERS: {
 		path: "/chat/users",
 		basename: "/users",
@@ -22,6 +29,10 @@ export const API = {
 		path: "/chat/messages",
 		socket: "/chat/messages",
 	},
-} as const;
+};
+
+export function getApiPath(path: string): string {
+	return `${API.VERSION}${path}`;
+}
 
 export default API;
