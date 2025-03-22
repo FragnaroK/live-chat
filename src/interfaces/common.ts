@@ -1,1 +1,1 @@
-export type Object<Data = any> = { [key: string]: Data }
+export type Object<Data = any> = { [key: string]: Data };

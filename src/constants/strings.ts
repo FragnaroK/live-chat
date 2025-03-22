@@ -1,6 +1,1 @@
-export default class Strings {
-
-    static readonly Error = {
-        
-    } as const
-}
+export default class Strings {}

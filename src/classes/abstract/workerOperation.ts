@@ -1,4 +1,4 @@
-import { ServiceWorkerBasePayload } from '@Server/interfaces/workers';
+import { ServiceWorkerBasePayload } from '@Interface/workers';
 import AppError from '../error';
 
 // Base class for worker operation files located in the backend/src/workers directory

@@ -66,11 +66,7 @@ class ChatUserUtil {
     static readonly isTokenOwner = (user: Partial<ChatUserSchema>, tokenPayload: unknown): boolean => {
         if (!ChatUserUtil.isUser(tokenPayload)) return false;
         const userFromToken: CleanChatUserSchema = tokenPayload;
-        return (
-            user.username === userFromToken.username &&
-            user.userId === userFromToken.userId &&
-            user.color === userFromToken.color
-        );
+        return user.username === userFromToken.username && user.userId === userFromToken.userId && user.color === userFromToken.color;
     };
 
     static readonly isUser = (value: unknown): value is ChatUserSchema => {
@@ -88,7 +84,7 @@ class ChatUserUtil {
     static readonly hashPassword = async (password: string): Promise<string> => {
         return await BcryptService.hashPassword(password);
     };
-    
+
     static readonly comparePasswords = async (password: string, hashedPassword: string): Promise<boolean> => {
         return await BcryptService.comparePasswords(password, hashedPassword);
     };
@@ -105,11 +101,7 @@ class ChatMessageUtil {
         return !sanitized.trim() ? 'User message deleted due to forbidden content' : sanitized;
     };
 
-    static readonly create = async (
-        user: CleanChatUserSchema,
-        message: string,
-        maxLength = DefaultConfig.Limiter.maxMessageLength,
-    ) => {
+    static readonly create = async (user: CleanChatUserSchema, message: string, maxLength = DefaultConfig.Limiter.maxMessageLength) => {
         const sanitizedMessage = this.sanitize(message, maxLength);
 
         const msg = new ChatMessage({

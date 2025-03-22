@@ -1,6 +1,6 @@
 import { Worker } from 'worker_threads';
 import AppError from '../error';
-import getEnv from '@Server/utils/getEnv';
+import getEnv from '@Util/getEnv';
 import path from 'path';
 import { ServiceWorkerBasePayload } from '@Interface/workers';
 import rootPath from 'get-root-path';

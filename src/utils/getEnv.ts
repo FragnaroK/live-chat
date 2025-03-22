@@ -9,7 +9,7 @@ export default function getEnv<T = string>(name: string, value?: string, fallbac
             throw new Error(`getEnv: Cannot parse value: "${value}"`);
         }
     }
-    
+
     if (fallback !== undefined) {
         return fallback;
     }

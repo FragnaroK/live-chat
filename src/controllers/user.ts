@@ -61,15 +61,8 @@ const loginUser: AsyncControllerFunction<unknown, ChatUserRequestData> = async (
                 return res.error(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Missing or invalid auth token'));
             }
 
-            // Validate that the token belongs to the user
             if (!ChatUtil.user.isTokenOwner(user, tokenPayload)) {
-                return res.error(
-                    new AppError(
-                        'NOT_AUTHORIZED',
-                        'UNAUTHORIZED',
-                        'This is not your token, this request has been reported.',
-                    ),
-                );
+                return res.error(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'This is not your token, this request has been reported.'));
             }
 
             const cleanUser = ChatUtil.user.cleanUser({

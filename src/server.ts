@@ -1,17 +1,14 @@
 import type { IServerConfig } from '@Interface/config';
-import swaggerUi from 'swagger-ui-express';
-import swaggerDocument from './apidoc.json';
 import express from 'express';
 import { Server as HttpServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
 import router from '@Routes';
 import MongoConnection from '@Server/db/mongo/connection';
 import cors from 'cors';
-import auth from '@Middleware/http/auth';
 import responseHelpers from '@Middleware/http/response';
 import deepMerge from '@Util/deepMerge';
-import { API } from '@Server/constants';
 import DefaultConfig from '@Server/config';
+import { API } from './constants';
 
 /**
  * Port, mongodb and cors origin are set using env variables by default.
@@ -42,7 +39,7 @@ export class ChatServer {
             express.urlencoded({ extended: true }),
             express.json(),
             responseHelpers(this.log),
-            auth(this.log),
+            // auth(this.log),
         ];
     }
 
@@ -50,7 +47,8 @@ export class ChatServer {
         if (this.isActive) return this;
 
         await this.mongoInstance.connect(() => {
-            if (!this.isActive) { // Prevents multiple server instances and server restart on mongo connection error
+            if (!this.isActive) {
+                // Prevents multiple server instances and server restart on mongo connection error
                 this.initServer();
                 this.isActive = true;
             }
@@ -99,12 +97,9 @@ export class ChatServer {
         });
 
         // Setup routes
-        this.app.use(API.DOCS.path, swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-        this.app.use(API.ROOT.path, router(this.CONFIG, this.socketInstance));
-
-        // TODO: Add feature to check server health
+        this.app.use(API.VERSION, router(this.CONFIG, this.socketInstance));
         this.app.get(API.HEALTH.path, (req, res) => {
-            res.status(200).send('OK');
+            res.ok('OK', { status: 'Noice!' });
         });
 
         // Server error listener

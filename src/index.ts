@@ -14,3 +14,5 @@ const server = new ChatServer({
 });
 
 export default server.start();
+
+// TODO: Check loggers reinitialization on each request

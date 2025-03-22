@@ -1,7 +1,7 @@
-import getEnv from '@Server/utils/getEnv';
+import getEnv from '@Util/getEnv';
 import AppError from './error';
-import { ChatUserSchema, CleanChatUserSchema } from '@Server/interfaces/schemas';
-import jwt, { JwtPayload } from 'jsonwebtoken';
+import { ChatUserSchema } from '@Interface/schemas';
+import jwt from 'jsonwebtoken';
 import _ from 'lodash';
 
 type JwtErrorCode = 'TokenExpiredError' | 'JsonWebTokenError' | 'NotBeforeError';

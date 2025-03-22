@@ -1,7 +1,7 @@
 import { parentPort, workerData } from 'worker_threads';
 import bcrypt from 'bcrypt';
 import { BcryptOperation, BcryptPayload } from '@Interface/workers';
-import WorkerOperationBase from '@Server/classes/abstract/workerOperation';
+import WorkerOperationBase from '@Class/abstract/workerOperation';
 
 class BcryptWorker extends WorkerOperationBase<BcryptPayload, BcryptOperation> {
     constructor(data: any, port: MessagePort | null) {

@@ -12,6 +12,8 @@ interface Log extends Logger<never, boolean> {
     [key: string]: any;
 }
 
+const loggerCache = new Map<string, Log>();
+
 function commonPinoOptions(name: string): pino_pretty.PrettyOptions {
     return {
         ignore: 'pid,hostname',
@@ -23,11 +25,10 @@ function commonPinoOptions(name: string): pino_pretty.PrettyOptions {
                 const brisbaneTime = new Intl.DateTimeFormat('en-AU', {
                     timeZone: 'Australia/Brisbane',
                     hour: 'numeric',
-                    hour12: false, // Ensure 24-hour format
+                    hour12: false,
                 }).formatToParts(now);
 
                 const hour = parseInt(brisbaneTime.find((part) => part.type === 'hour')?.value!, 10);
-
                 const icon = hour > 5 && hour < 20 ? '🔆' : '🌙';
                 return `${icon}`;
             },
@@ -45,9 +46,7 @@ const middlewarePinoOptions: pino_pretty.PrettyOptions = {
         const req = {
             method: log?.req?.method ?? '',
             url: log?.req?.url ?? '',
-            headers: {
-                origin: log?.req?.headers?.origin ?? '',
-            },
+            headers: { origin: log?.req?.headers?.origin ?? '' },
             remoteAddress: log?.req?.remoteAddress ?? '',
         };
 
@@ -65,16 +64,20 @@ const middlewarePinoOptions: pino_pretty.PrettyOptions = {
     },
 };
 
-const internalPinoOptions: pino_pretty.PrettyOptions = {};
+function createLogger(type: LoggerType, name: string = '', debug: boolean = false): Log {
+    const key = `${type}-${name}-${debug}`;
 
-const pretty_logger = (type: LoggerType, name: string = '', debug: boolean = false): Log => {
-    if (debug) console.debug(`⚙️ [${name}][DEBUG] Logger debug enabled`);
+    if (loggerCache.has(key)) {
+        return loggerCache.get(key)!;
+    }
+
+    if (debug) console.debug(`⚙️ [${name}][DEBUG] Logger debug enabled (first init)`);
 
     const logger = pino(
         pino_pretty({
             hideObject: !debug,
             ...commonPinoOptions(name ?? ''),
-            ...(type === 'middleware' ? middlewarePinoOptions : internalPinoOptions),
+            ...(type === 'middleware' ? middlewarePinoOptions : {}),
         }),
     );
 
@@ -83,22 +86,17 @@ const pretty_logger = (type: LoggerType, name: string = '', debug: boolean = fal
     (logger as Log).d = logger.debug;
     (logger as Log).w = logger.warn;
 
+    // Cache the logger
+    loggerCache.set(key, logger as Log);
+
     return logger as Log;
-};
+}
 
 const isLog = (f: any): f is Log => {
     if (!isObject(f)) return false;
-
-    const keys = Object.keys(f)
-
-    return (
-        keys.includes("e")
-        && keys.includes("i")
-        && keys.includes("error")
-        && keys.includes("info")
-    )
-}
+    const keys = Object.keys(f);
+    return keys.includes('e') && keys.includes('i') && keys.includes('error') && keys.includes('info');
+};
 
 export { Log, isLog };
-
-export default pretty_logger;
+export default createLogger;

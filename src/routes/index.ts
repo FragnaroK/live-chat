@@ -3,17 +3,21 @@ import message from '@Route/message';
 import user from '@Route/user';
 import type { IServerConfig } from '@Interface/config';
 import { Server as SocketIOServer } from 'socket.io';
-import Routes from '@Server/constants/api';
+import swaggerUi from 'swagger-ui-express';
+import swaggerDocument from '../apidoc.json';
+import { API } from '@Server/constants';
+import auth from '@Server/middlewares/http/auth';
+
+const router = express.Router();
 
 export default function rootRoute(config: IServerConfig, io: SocketIOServer) {
-    const router = express.Router();
-
     router.get('/', (req, res) => {
-        res.ok('OK', { status: 'Noice!' })
+        res.ok('OK', { status: 'Noice!' });
     });
 
-    router.use(Routes.ROOT.MESSAGES.basename, message(config, io.of(Routes.ROOT.MESSAGES.path)));
-    router.use(Routes.ROOT.USERS.basename, user(config));
+    router.use(API.ROOT.USERS.path, user(config));
+    router.use(API.ROOT.MESSAGES.path, auth(), message(config, io.of(`${API.VERSION}${API.ROOT.MESSAGES.path}`)));
+    router.use(API.ROOT.DOCS.path, swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
     return router;
 }

@@ -1,15 +1,27 @@
-import Log from '@Util/logger';
+import createLogger from '@Util/logger';
 import pinoHttp from 'pino-http';
 import getEnv from '@Util/getEnv';
 
-const debugMode = getEnv<boolean>('DEBUG', process.env.DEBUG, false),
-logMode = getEnv<boolean>('LOGGING', process.env.LOGGING, false);
+const debugMode = getEnv<boolean>('DEBUG', process.env.DEBUG, false);
+const logMode = getEnv<boolean>('LOGGING', process.env.LOGGING, false);
 
+// Create loggers once during module initialization
+const MIDDLEWARE_LOGGER = logMode
+    ? pinoHttp({
+          logger: createLogger('middleware', 'API', debugMode),
+      })
+    : undefined;
+
+const CHAT_SERVER_LOGGER = logMode ? createLogger('internal', 'CHAT_SERVER', debugMode) : undefined;
+const CHAT_STREAM_LOGGER = logMode ? createLogger('internal', 'CHAT_STREAM', debugMode) : undefined;
+const MONGO_DB_LOGGER = logMode ? createLogger('internal', 'MONGO_DB', debugMode) : undefined;
+
+// Export frozen object to prevent modification
 const Logger = {
-    MIDDLEWARE: logMode ? pinoHttp({ logger: Log('middleware', 'API', debugMode) }) : undefined,
-    CHAT_SERVER: logMode ? Log('internal', 'CHAT_SERVER', debugMode) : undefined,
-    CHAT_STREAM: logMode ? Log('internal', 'CHAT_STREAM', debugMode) : undefined,
-    MONGO_DB: logMode ? Log('internal', 'MONGO_DB', debugMode) : undefined,
+    MIDDLEWARE: MIDDLEWARE_LOGGER,
+    CHAT_SERVER: CHAT_SERVER_LOGGER,
+    CHAT_STREAM: CHAT_STREAM_LOGGER,
+    MONGO_DB: MONGO_DB_LOGGER,
 } as const;
 
 export default Logger;

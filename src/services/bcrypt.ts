@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
-import WorkerServiceBase from '@Server/classes/abstract/serviceWorker';
+import WorkerServiceBase from '@Class/abstract/serviceWorker';
 import { BcryptPayload, BcryptOperation } from '@Interface/workers';
-import AppError from '@Server/classes/error';
+import AppError from '@Class/error';
 
 class BcryptService extends WorkerServiceBase {
     private static saltRounds = this.isProd ? 12 : 10;

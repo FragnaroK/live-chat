@@ -71,7 +71,7 @@ describe('MESSAGES - Concurrent Requests', () => {
     afterAll(async () => {
         await ChatUser.deleteMany({});
         await ChatMessage.deleteMany({});
-        
+
         if (serverInstance) {
             await serverInstance.stop();
         }
@@ -85,11 +85,7 @@ describe('MESSAGES - Concurrent Requests', () => {
         }));
 
         const postPromises = messages.map((msg) =>
-            request(serverInstance.app)
-                .post(API.ROOT.MESSAGES.path)
-                .send(msg)
-                .set(headers)
-                .expect(Values.HttpStatus.CREATED),
+            request(serverInstance.app).post(API.ROOT.MESSAGES.path).send(msg).set(headers).expect(Values.HttpStatus.CREATED),
         );
 
         const postResponses = await Promise.all(postPromises);
@@ -98,10 +94,7 @@ describe('MESSAGES - Concurrent Requests', () => {
             expect(response.body).toMatchObject(messages[index]);
         });
 
-        const getResponse = await request(serverInstance.app)
-            .get(API.ROOT.MESSAGES.path)
-            .set(headers)
-            .expect(Values.HttpStatus.OK);
+        const getResponse = await request(serverInstance.app).get(API.ROOT.MESSAGES.path).set(headers).expect(Values.HttpStatus.OK);
 
         const fetchedMessages = getResponse.body;
 

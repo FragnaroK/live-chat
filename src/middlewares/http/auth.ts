@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import ChatUser from '@Model/user';
 import { Log } from '@Util/logger';
 import { IServerRequest, QueryReasonHeader } from '@Interface/request';
@@ -6,11 +7,14 @@ import AppError from '@Server/classes/error';
 import JWT from '@Server/classes/jwt';
 import { API } from '@Server/constants';
 import ChatUtil from '@Server/classes/chatUtil';
+import DefaultConfig from '@Server/config';
 
 const allowedPostPaths = [API.ROOT.USERS.SIGNUP.path, API.ROOT.USERS.LOGIN.path];
-const allowedGetPaths = [API.ROOT.USERS.USER_EXIST.path, API.HEALTH.path];
+const allowedGetPaths = [API.ROOT.USERS.USER_EXIST.path, API.HEALTH.path, API.ROOT.DOCS.path];
 
-export default function auth(logger?: Log): MiddlewareFunction<IServerRequest> {
+export default function auth(): MiddlewareFunction<IServerRequest> {
+    const logger = DefaultConfig.Logger.CHAT_SERVER
+    
     return async (req, res, next) => {
         try {
             if (process.env.AUTH_BYPASS === 'true') {
@@ -20,25 +24,25 @@ export default function auth(logger?: Log): MiddlewareFunction<IServerRequest> {
 
             const methods = [req.method, req.headers['access-control-request-method']];
             const reason = req.headers['x-query-reason'] as QueryReasonHeader;
-            const url = req.path;
+            const url = req.path.replace(API.VERSION, '');
 
-            if (API.HEALTH.path === url) {
-                logger?.info('Health check requested, Skipping auth...');
-                next();
-                return;
-            }
+            // if (API.HEALTH.path === url) {
+            //     logger?.info('Health check requested, Skipping auth...');
+            //     next();
+            //     return;
+            // }
 
-            if (allowedPostPaths.includes(url) && methods.includes('POST') && reason === 'NEW') {
-                logger?.warn('User creation or login requested, Skipping auth...');
-                next();
-                return;
-            }
+            // if (allowedPostPaths.includes(url) && methods.includes('POST') && reason === 'NEW') {
+            //     logger?.warn('User creation or login requested, Skipping auth...');
+            //     next();
+            //     return;
+            // }
 
-            if (allowedGetPaths.includes(url) && methods.includes('GET') && reason === 'QUERY') {
-                logger?.warn(`Accessed to whitelisted path without auth ${url}`);
-                next();
-                return;
-            }
+            // if (allowedGetPaths.includes(url) && methods.includes('GET')) {
+            //     logger?.warn(`Accessed to whitelisted path without auth ${url}`);
+            //     next();
+            //     return;
+            // }
 
             const userId = req.headers['x-user-id'];
             const token = JWT.verify(req.headers.authorization);

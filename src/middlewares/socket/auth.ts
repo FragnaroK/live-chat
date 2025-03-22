@@ -17,7 +17,7 @@ export default function auth(logger?: Log): SocketMiddlewareFunction {
             // Extract userId and token from the handshake query
             const userId = socket.handshake.query?.userId;
             const tokenString = socket.handshake.query?.token;
-            
+
             if (!userId) {
                 return next(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Missing userId', { logger }));
             }
@@ -25,9 +25,9 @@ export default function auth(logger?: Log): SocketMiddlewareFunction {
             logger?.w(`New socket connection attempt (userId: ${userId})`);
 
             if (!tokenString || typeof tokenString !== 'string') {
-                return next(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Missing or invalid token', { logger }))
+                return next(new AppError('NOT_AUTHORIZED', 'UNAUTHORIZED', 'Missing or invalid token', { logger }));
             }
-            
+
             const token = JWT.verify(tokenString);
 
             // Check token expiration and validity
@@ -57,7 +57,7 @@ export default function auth(logger?: Log): SocketMiddlewareFunction {
                         'NOT_AUTHORIZED',
                         'UNAUTHORIZED',
                         'This is not your token, this connection has been reported.',
-                        { logger }
+                        { logger },
                     ),
                 );
             }

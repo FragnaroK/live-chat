@@ -1,7 +1,7 @@
 import DefaultConfig from '@Server/config';
 import Values from '@Server/constants/values';
-import { ErrorCodeKeys, ErrorTypeKeys } from '@Server/interfaces/error';
-import { StatusKeys } from '@Server/interfaces/response';
+import { ErrorCodeKeys, ErrorTypeKeys } from '@Interface/error';
+import { StatusKeys } from '@Interface/response';
 import { Object } from '@Interface/common';
 import { Log, isLog } from '@Util/logger';
 
@@ -60,10 +60,7 @@ export default class AppError extends Error implements ExtendedError {
         const errorObj = options?.data ? { details: options.data } : '';
 
         if (options?.logger) {
-            (options.logger as Object<any>)[isLog(options.logger) ? 'e' : 'error'](
-                `[${code}] ${AppError.getMessage(message)}`,
-                errorObj,
-            );
+            (options.logger as Object<any>)[isLog(options.logger) ? 'e' : 'error'](`[${code}] ${AppError.getMessage(message)}`, errorObj);
         }
 
         options?.cb?.();

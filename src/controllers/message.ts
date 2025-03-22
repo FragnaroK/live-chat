@@ -38,8 +38,7 @@ const postMessage: WrappedAsyncControllerFunction<any, ChatMessageRequestData> =
 
             const { user, message } = req.body;
 
-            if (!user || !message)
-                return res.error(new AppError('MISSING_VALUE', 'BAD_REQUEST', 'User or message missing!'));
+            if (!user || !message) return res.error(new AppError('MISSING_VALUE', 'BAD_REQUEST', 'User or message missing!'));
 
             const chatMessage = await ChatUtil.message.create(user, message, maxMessageLength);
 

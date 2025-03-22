@@ -28,7 +28,7 @@ describe('Users API', () => {
 
     afterAll(async () => {
         await ChatUser.deleteMany({});
-        
+
         if (serverInstance) {
             await serverInstance.stop();
         }

@@ -1,4 +1,4 @@
-import { ILimiterConfig } from "@Server/interfaces/config";
+import { ILimiterConfig } from '@Server/interfaces/config';
 
 const Limiter: ILimiterConfig = {
     waitTime: 1000,

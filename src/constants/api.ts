@@ -1,8 +1,5 @@
 const API = {
-    DOCS: {
-        path: '/api-docs',
-        basename: '/api-docs',
-    },
+    VERSION: '/v1',
     HEALTH: {
         path: '/healthz',
         basename: '/healthz',
@@ -10,6 +7,10 @@ const API = {
     ROOT: {
         path: '/chat',
         basename: '/chat',
+        DOCS: {
+            path: '/chat/docs',
+            basename: '/docs',
+        },
         USERS: {
             path: '/chat/users',
             basename: '/users',
@@ -30,8 +31,7 @@ const API = {
             basename: '/messages',
             path: '/chat/messages',
         },
-    }
+    },
 };
-
 
 export default API;

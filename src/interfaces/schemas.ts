@@ -9,7 +9,7 @@ export interface ChatUserSchema {
 export interface CleanChatUserSchema extends Omit<ChatUserSchema, 'password'> {}
 
 export interface ChatMessageSchema {
-    user: Omit<CleanChatUserSchema, "token">;
+    user: Omit<CleanChatUserSchema, 'token'>;
     message: string;
     timestamp: string;
 }

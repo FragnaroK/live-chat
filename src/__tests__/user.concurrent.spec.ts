@@ -28,7 +28,7 @@ describe('USER ~ Concurrent Requests', () => {
 
     afterAll(async () => {
         await ChatUser.deleteMany({});
-        
+
         if (serverInstance) {
             await serverInstance.stop();
         }
@@ -43,11 +43,7 @@ describe('USER ~ Concurrent Requests', () => {
 
         // Send all POST requests concurrently
         const postPromises = users.map((credentials) =>
-            request(serverInstance.app)
-                .post(API.ROOT.USERS.SIGNUP.path)
-                .send(credentials)
-                .set(headers)
-                .expect(Values.HttpStatus.CREATED),
+            request(serverInstance.app).post(API.ROOT.USERS.SIGNUP.path).send(credentials).set(headers).expect(Values.HttpStatus.CREATED),
         );
 
         const postResponses = await Promise.all(postPromises);
