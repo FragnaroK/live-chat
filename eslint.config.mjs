@@ -57,7 +57,7 @@ export default [{
 
             "prettier/prettier": ["error", {
                 "semi": true,
-                "printWidth": 150,
+                "printWidth": 115,
                 "tabWidth": 4,
                 "singleQuote": true,
                 "bracketSpacing": true,

@@ -7,6 +7,8 @@ import { API, Values } from '@Server/constants';
 import AppError from '@Server/classes/error';
 
 describe('Users API', () => {
+    const signupendpoint = `${API.VERSION}${API.ROOT.USERS.SIGNUP.path}`;
+    const loginendpoint = `${API.VERSION}${API.ROOT.USERS.LOGIN.path}`;
     let serverInstance: ChatServer;
     const headers = {
         Accept: 'application/json',
@@ -41,7 +43,10 @@ describe('Users API', () => {
 
     describe(`POST ~ ${API.ROOT.USERS.SIGNUP.path}`, () => {
         test('should create a user', async () => {
-            const response = await request(serverInstance.app).post(API.ROOT.USERS.SIGNUP.path).send(user).expect(201);
+            const response = await request(serverInstance.app)
+                .post(signupendpoint)
+                .send(user)
+                .expect(Values.HttpStatus.CREATED);
 
             const createdUser = response.body;
 
@@ -54,7 +59,7 @@ describe('Users API', () => {
             const invalidPayload = { username: 'TestUserNoPassword' }; // Missing `username`
 
             const response = await request(serverInstance.app)
-                .post(API.ROOT.USERS.SIGNUP.path)
+                .post(signupendpoint)
                 .send(invalidPayload)
                 .expect(Values.HttpStatus.BAD_REQUEST);
 
@@ -65,12 +70,16 @@ describe('Users API', () => {
 
     describe(`GET ~ ${API.ROOT.USERS.LOGIN.path}`, () => {
         test('should fetch an existing user', async () => {
-            await request(serverInstance.app).post(API.ROOT.USERS.LOGIN.path).send(user).set(headers).expect(200);
+            await request(serverInstance.app)
+                .post(loginendpoint)
+                .send(user)
+                .set(headers)
+                .expect(Values.HttpStatus.OK);
         });
 
         test('should return 404 for non-existent user', async () => {
             const response = await request(serverInstance.app)
-                .post(API.ROOT.USERS.LOGIN.path)
+                .post(loginendpoint)
                 .send({
                     username: 'unknownUser',
                     password: 'unknownPassword',

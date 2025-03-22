@@ -1,10 +1,11 @@
 import request from 'supertest';
 import server from '@Server/index';
 import type { ChatServer } from '@Server';
+import { API, Values } from '@Server/constants';
 
 describe('Server', () => {
     let app: ChatServer;
-    const endpoint = '/chat';
+    const endpoint = API.HEALTH.path;
 
     beforeAll(async () => {
         app = await server;
@@ -23,8 +24,12 @@ describe('Server', () => {
 
     describe(`GET ~ ${endpoint}`, () => {
         test('should check server connection', async () => {
-            const response = await request(app.app).get(endpoint).expect(200);
+            const response = await request(app.app).get(endpoint).expect(Values.HttpStatus.OK);
             expect(response.body.status).toEqual('Noice!');
+        });
+
+        test('should return 404 for unknown endpoint', async () => {
+            const response = await request(app.app).get('/unknown-endpoint').expect(Values.HttpStatus.NOT_FOUND);
         });
     });
 

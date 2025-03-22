@@ -43,7 +43,11 @@ describe('USER ~ Concurrent Requests', () => {
 
         // Send all POST requests concurrently
         const postPromises = users.map((credentials) =>
-            request(serverInstance.app).post(API.ROOT.USERS.SIGNUP.path).send(credentials).set(headers).expect(Values.HttpStatus.CREATED),
+            request(serverInstance.app)
+                .post(`${API.VERSION}${API.ROOT.USERS.SIGNUP.path}`)
+                .send(credentials)
+                .set(headers)
+                .expect(Values.HttpStatus.CREATED),
         );
 
         const postResponses = await Promise.all(postPromises);
@@ -61,7 +65,7 @@ describe('USER ~ Concurrent Requests', () => {
         // Perform a Login request to get the token for each user
         const loginPromises = postResponses.map((response) =>
             request(serverInstance.app)
-                .post(API.ROOT.USERS.LOGIN.path)
+                .post(`${API.VERSION}${API.ROOT.USERS.LOGIN.path}`)
                 .send({
                     username: response.body.username,
                     password: 'password',

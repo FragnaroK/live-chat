@@ -10,15 +10,20 @@ class BcryptWorker extends WorkerOperationBase<BcryptPayload, BcryptOperation> {
 
     private hash() {
         const { password, rounds } = this.payload;
+        this.logger.d({ password, rounds }, 'Hashing password');
 
         bcrypt
             .hash(password, rounds || 14)
-            .then((result) => this.send<string>({ operation: 'hash', payload: result, status: 'success' }))
+            .then((result) => {
+                this.logger.d({ password, rounds, result }, 'Hashed password');
+                this.send<string>({ operation: 'hash', payload: result, status: 'success' });
+            })
             .catch((error) => this.handleError(error));
     }
 
     private compare() {
         const { password, hash } = this.payload;
+        this.logger.d({ password, hash }, 'Comparing passwords');
 
         if (!hash) {
             this.handleError(new Error('Hash is required for comparison'));
@@ -27,12 +32,17 @@ class BcryptWorker extends WorkerOperationBase<BcryptPayload, BcryptOperation> {
 
         bcrypt
             .compare(password, hash)
-            .then((result) => this.send<boolean>({ operation: 'compare', payload: result, status: 'success' }))
+            .then((result) => {
+                this.logger.d({ password, hash, result }, 'Compared passwords');
+                this.send<boolean>({ operation: 'compare', payload: result, status: 'success' });
+            })
             .catch((error) => this.handleError(error));
     }
 
     start() {
         const operation = this.operation;
+
+        this.logger.d({ operation }, 'Starting operation');
 
         if (operation === 'hash') this.hash();
         else if (operation === 'compare') this.compare();

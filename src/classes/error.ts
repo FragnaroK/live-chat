@@ -61,7 +61,7 @@ export default class AppError extends Error implements ExtendedError {
         const errorObj = options?.data ? { details: options.data } : '';
 
         if (options?.logger) {
-            (options.logger as Object<any>)[isLog(options.logger) ? 'e' : 'error'](`[${code}] ${AppError.getMessage(message)}`, errorObj);
+            (options.logger as Object<any>)[isLog(options.logger) ? 'e' : 'error'](errorObj, `[${code}] ${AppError.getMessage(message)}`);
         }
 
         options?.cb?.();

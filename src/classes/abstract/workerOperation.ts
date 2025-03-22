@@ -2,16 +2,20 @@ import { ServiceWorkerBasePayload } from '@Interface/workers';
 import AppError from '@Class/error';
 import Base from '@Class/abstract/base';
 import path from 'path';
+import createLogger, { Log } from '@Server/utils/logger';
 
 // Base class for worker operation files located in the backend/src/workers directory
 export default abstract class WorkerOperationBase<Data = unknown, Operation = string> extends Base {
+    protected logger: Log;
+
     constructor(
         name: string,
         private readonly data: ServiceWorkerBasePayload<Data, Operation>,
         private readonly port: MessagePort | null,
     ) {
+        super();
         const cleanFilename = path.basename(name).replace('.worker.js', '').toLocaleUpperCase();
-        super(`WORKER::${cleanFilename}::${data.operation}`);
+        this.logger = createLogger('internal', `WORKER::${cleanFilename}::${data.operation}`, this.isDebug);
     }
 
     protected get payload(): Data {

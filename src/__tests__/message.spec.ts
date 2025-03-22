@@ -8,6 +8,7 @@ import ChatUser from '@Server/models/user';
 import { API, Values } from '@Server/constants';
 
 describe('Messages API', () => {
+    const endpoint = `${API.VERSION}${API.ROOT.MESSAGES.path}`;
     let headers: any = {
         Accept: 'application/json',
         'Content-Type': 'application/json',
@@ -22,7 +23,7 @@ describe('Messages API', () => {
         await ChatUser.deleteMany({});
 
         const createUser = await request(serverInstance.app)
-            .post(API.ROOT.USERS.SIGNUP.path)
+            .post(`${API.VERSION}${API.ROOT.USERS.SIGNUP.path}`)
             .send({
                 username: 'TestUser',
                 password: 'testpassword',
@@ -79,10 +80,10 @@ describe('Messages API', () => {
         }
     });
 
-    describe(`GET ${API.ROOT.MESSAGES.path}`, () => {
+    describe(`GET ${endpoint}`, () => {
         test('should GET all the messages', async () => {
             const response = await request(serverInstance.app)
-                .get(API.ROOT.MESSAGES.path)
+                .get(endpoint)
                 .set(headers)
                 .set('x-query-reason', 'QUERY')
                 .expect(Values.HttpStatus.OK);
@@ -93,7 +94,7 @@ describe('Messages API', () => {
         });
     });
 
-    describe(`POST ${API.ROOT.MESSAGES.path}`, () => {
+    describe(`POST ${endpoint}`, () => {
         test('should POST a message', async () => {
             const payload: Partial<ChatMessageSchema> = {
                 message: 'This is a test message',
@@ -101,7 +102,7 @@ describe('Messages API', () => {
             };
 
             const response = await request(serverInstance.app)
-                .post(API.ROOT.MESSAGES.path)
+                .post(endpoint)
                 .send(payload)
                 .set(headers)
                 .set('x-query-reason', 'QUERY')
@@ -116,7 +117,7 @@ describe('Messages API', () => {
             const invalidPayload = { message: 'This is a message' }; // Missing `username`
 
             const response = await request(serverInstance.app)
-                .post(API.ROOT.MESSAGES.path)
+                .post(endpoint)
                 .send(invalidPayload)
                 .set(headers)
                 .set('x-query-reason', 'QUERY')
@@ -133,7 +134,7 @@ describe('Messages API', () => {
             };
 
             const response = await request(serverInstance.app)
-                .post(API.ROOT.MESSAGES.path)
+                .post(endpoint)
                 .send(forbiddenPayload)
                 .set(headers)
                 .set('x-query-reason', 'QUERY')

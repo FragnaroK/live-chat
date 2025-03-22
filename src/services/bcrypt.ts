@@ -2,14 +2,18 @@ import bcrypt from 'bcrypt';
 import WorkerServiceBase from '@Class/abstract/serviceWorker';
 import { BcryptPayload, BcryptOperation } from '@Interface/workers';
 import AppError from '@Class/error';
+import createLogger from '@Server/utils/logger';
 
 class BcryptService extends WorkerServiceBase {
+    protected static logger = createLogger('internal', 'SERVICE::bcrypt', this.isDebug);
+    private static worker = this.createRunner<BcryptPayload, BcryptOperation>('bcrypt');
     private static saltRounds = this.isProd ? 12 : 10;
 
-    private static worker = this.createRunner<BcryptPayload, BcryptOperation>('bcrypt');
-
     static async hashPassword(password: string, rounds = this.saltRounds): Promise<string> {
-        if (this.isTest) return bcrypt.hash(password, 8);
+        if (this.isTest) {
+            this.logger.d({ password, rounds }, '(test) Hashing password without worker');
+            return bcrypt.hash(password, 8);
+        }
 
         try {
             const result = await this.worker.run<string>({
@@ -20,6 +24,7 @@ class BcryptService extends WorkerServiceBase {
                 },
             });
 
+            this.logger.d({ password, rounds, result }, 'Hashed password');
             return result;
         } catch (error) {
             if (AppError.isError(error)) throw error;
@@ -28,7 +33,10 @@ class BcryptService extends WorkerServiceBase {
     }
 
     static async comparePasswords(password: string, hashedPassword: string): Promise<boolean> {
-        if (this.isTest) return bcrypt.compare(password, hashedPassword);
+        if (this.isTest) {
+            this.logger.d({ password, hashedPassword }, '(test) Comparing passwords without worker');
+            return bcrypt.compare(password, hashedPassword);
+        }
 
         try {
             const result = await this.worker.run<boolean>({
@@ -39,6 +47,7 @@ class BcryptService extends WorkerServiceBase {
                 },
             });
 
+            this.logger.d({ password, hashedPassword, result }, 'Compared passwords');
             return result;
         } catch (error) {
             if (AppError.isError(error)) throw error;
