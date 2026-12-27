@@ -1,0 +1,13 @@
+#settings_modal {
+
+    label.label.cursor-pointer {
+        padding: 10px 10px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+
+        &:hover {
+            /* border-color: oklch(var(--s)); */
+            background-color: oklch(var(--b2));
+        }
+    }
+}

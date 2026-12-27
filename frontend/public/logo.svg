@@ -1,0 +1,24 @@
+<svg width="150" height="150" viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg">
+  <!-- Speech Bubble Outline -->
+  <path d="
+    M30,30 
+    Q30,15 45,15 
+    H105 
+    Q120,15 120,30 
+    V90 
+    Q120,105 105,105 
+    H45 
+    Q30,105 30,90 
+    Z" 
+    fill="none" 
+    stroke="#007BFF" 
+    stroke-width="4" />
+    
+  <!-- Bubble Tail -->
+  <polygon points="45,105 55,105 45,115" fill="#007BFF"/>
+  
+  <!-- Conversation Dots inside the bubble -->
+  <circle cx="60" cy="55" r="3" fill="#007BFF"/>
+  <circle cx="75" cy="55" r="3" fill="#007BFF"/>
+  <circle cx="90" cy="55" r="3" fill="#007BFF"/>
+</svg>

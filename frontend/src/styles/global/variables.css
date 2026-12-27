@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+	themes: business --default, dark --prefersDark;
+	root: ":root";
+	logs: true;
+}
+
+@layer base {
+	:root {
+		--user-color: var(--color-accent);
+		--user-color-text: var(--color-accent-content);
+
+		--input-size: 90px;
+		--input-margin-bottom: 15px;
+		--on-kbd-open-transition: 0.1s linear;
+
+		/* if virtual keyboard is open, this will be -1 and the transformation will begin  */
+		--is-kbd-open: 0;
+		/* predefined z-index levels */
+		--top-layer: 100;
+		--under-top-layer: 99;
+
+		--mid-layer: 50;
+		--under-mid-layer: 49;
+
+		--low-layer: 5;
+		--under-low-layer: 4;
+
+		--main-layer: 1;
+		--alt-layer: 2;
+	}
+}
