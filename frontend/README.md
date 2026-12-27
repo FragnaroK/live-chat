@@ -29,6 +29,10 @@ Start the development server:
 pnpm dev
 ```
 
+## Deployment
+
+The frontend is hosted on Firebase Hosting.
+
 ## Checks
 
 ```bash

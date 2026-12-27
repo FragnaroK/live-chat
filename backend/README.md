@@ -32,6 +32,10 @@ mongoimport --uri="mongodb://localhost:27017/live-chat" --collection=chatmessage
 
 All sample accounts use `password`. These credentials are for local development only.
 
+## Deployment
+
+The backend runs in my homelab on a Debian VM hosted by Proxmox VE, is deployed with Coolify, and is exposed through Cloudflare Tunnel.
+
 ## Checks
 
 ```bash
