@@ -36,6 +36,8 @@ All sample accounts use `password`. These credentials are for local development 
 
 The backend runs in my homelab on a Debian VM hosted by Proxmox VE, is deployed with Coolify, and is exposed through Cloudflare Tunnel.
 
+In Coolify, use `pnpm build:deploy` as the build command and `pnpm start` as the start command. The regular `pnpm build` runs database-backed tests that clear chat collections, so never make production `MONGO_URI` available during builds. Provide it at runtime only.
+
 ## Checks
 
 ```bash
