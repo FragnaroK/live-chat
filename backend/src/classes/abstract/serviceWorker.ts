@@ -1,0 +1,50 @@
+import { Worker } from 'worker_threads';
+import AppError from '../error';
+import path from 'path';
+import { ServiceWorkerBasePayload } from '@Interface/workers';
+import rootPath from 'get-root-path';
+import Base from './base';
+import { Log } from '@Util/logger';
+
+export default abstract class WorkerServiceBase extends Base {
+    protected static logger: Log;
+
+    protected static createRunner<D = unknown, O = string>(workerName: string) {
+        return {
+            run: <ReturnData = D>(payload: ServiceWorkerBasePayload<D, O>): Promise<ReturnData> => {
+                return new Promise((resolve, reject) => {
+                    // Path needs to be the build output folder
+
+                    this.logger.d(payload, 'Running worker with payload');
+                    const worker = new Worker(
+                        path.join(rootPath, 'build/src/workers', `${workerName}.worker.js`),
+                        {
+                            workerData: payload,
+                        },
+                    );
+
+                    worker.on('message', (response: ServiceWorkerBasePayload<ReturnData, O>) => {
+                        this.logger.d(response, 'Worker response');
+                        if (response.status === 'success') {
+                            resolve(response.payload);
+                        } else {
+                            reject(response.error);
+                        }
+                    });
+
+                    worker.on('error', (err) => {
+                        this.logger.e(err, 'Worker error');
+                        reject(new AppError('APP_ERROR', 'INTERNAL_ERROR', `Worker error: ${err.message}`));
+                    });
+
+                    worker.on('exit', (code) => {
+                        if (code !== 0) {
+                            this.logger.e(code, 'Worker exited with code');
+                            reject(new AppError('APP_ERROR', 'INTERNAL_ERROR', `Worker exited with code ${code}`));
+                        }
+                    });
+                });
+            },
+        };
+    }
+}

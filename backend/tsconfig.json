@@ -1,0 +1,42 @@
+{
+    "compilerOptions": {
+        "target": "es6",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "resolveJsonModule": true,
+        "baseUrl": ".",
+        "outDir": "build",
+        "sourceMap": true,
+        "noImplicitAny": true,
+        "strict": true,
+        "esModuleInterop": true,
+        "types": ["node", "jest"],
+        "plugins": [
+            {
+                "transform": "typescript-transform-paths"
+            },
+            {
+                "transform": "typescript-transform-paths",
+                "afterDeclarations": true
+            }
+        ],
+        "paths": {
+            "@Server": ["src/server.ts"],
+            "@Server/*": ["src/*"],
+            "@Model/*": ["src/models/*"],
+            "@Controller/*": ["src/controllers/*"],
+            "@Routes": ["src/routes/index.ts"],
+            "@Route/*": ["src/routes/*"],
+            "@Types/*": ["src/types/*"],
+            "@Util/*": ["src/utils/*"],
+            "@Interface/*": ["src/interfaces/*"],
+            "@Service/*": ["src/services/*"],
+            "@Class/*": ["src/classes/*"],
+            "@Middleware/*": ["src/middlewares/*"],
+            "@Config/*": ["src/config/*"]
+        }
+    },
+
+    "include": ["process.env.d.ts", "./**/*.ts"],
+    "exclude": ["node_modules"]
+}
