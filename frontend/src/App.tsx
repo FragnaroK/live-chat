@@ -56,14 +56,14 @@ function App() {
       />
     </article>
   ) : (
-    <div className="size-full flex flex-col justify-center items-center gap-[50px]">
-      <p>The server is waking up after a period of inactivity. Please wait while it comes back online.</p>
+    <div className="h-full w-[90%] m-auto flex flex-col justify-center items-center gap-[50px]">
+      <p className="text-center">The server is waking up after a period of inactivity.<br />Please wait while it comes back online.</p>
       <Loader
         label={`Connecting to server (attempt ${healthCheckCount}/5)`}
         warning="The server is currently unavailable. Please try again later."
         warningDelay={45000}
         absolute={false}
-        className="flex flex-col justify-center items-center gap-[20px]"
+        className="flex flex-col justify-center items-center gap-[20px] text-center"
       ></Loader>
     </div>
   );
