@@ -7,7 +7,7 @@ import { Toaster } from "react-hot-toast";
 import { Const } from "./lib/constants";
 import { useState } from "react";
 import useInterval from "./hooks/useInterval";
-import { API, ApiClient } from "./lib/api";
+import { ApiClient } from "./lib/api";
 import Loader from "./components/common/Loader";
 
 function App() {
