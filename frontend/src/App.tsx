@@ -24,13 +24,18 @@ function App() {
       if (isServerUp) {
         clearInterval(intervalId);
         return;
-      };
+      }
 
       setHealthCheckCount(healthCheckCount + 1);
 
-      api.health().then((resp) => {
-        setIsServerUp(resp.status === "Noice!");
-      }).catch(() => { setIsServerUp(false) });
+      api
+        .health()
+        .then((resp) => {
+          setIsServerUp(resp.status === "Noice!");
+        })
+        .catch(() => {
+          setIsServerUp(false);
+        });
     },
     10000,
     5,
@@ -50,10 +55,18 @@ function App() {
         containerStyle={Const.toast.containerStyle}
       />
     </article>
-  ) : <div className="size-full flex flex-col justify-center items-center gap-[50px]">
-    <p >This project's server shutsdown on inactivity, please wait until it's live again.</p>
-    <Loader label={`Connecting to server (attempt ${healthCheckCount}/5)`} absolute={false} className="flex flex-col justify-center items-center gap-[20px]"></Loader>
-  </div>;
+  ) : (
+    <div className="size-full flex flex-col justify-center items-center gap-[50px]">
+      <p>The server is waking up after a period of inactivity. Please wait while it comes back online.</p>
+      <Loader
+        label={`Connecting to server (attempt ${healthCheckCount}/5)`}
+        warning="The server is currently unavailable. Please try again later."
+        warningDelay={45000}
+        absolute={false}
+        className="flex flex-col justify-center items-center gap-[20px]"
+      ></Loader>
+    </div>
+  );
 }
 
 export default App;
