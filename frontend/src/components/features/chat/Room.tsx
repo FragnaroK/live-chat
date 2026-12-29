@@ -1,6 +1,6 @@
  
 import { Strings} from "@Lib/constants";
-import useAuthProvider, { eventStateMap } from "@Hook/useAuthProvider";
+import useAuthProvider, { eventStateMap as authStateMap } from "@Hook/useAuthProvider";
 import useUserStore from '@Store/user';
 import AppError from "@Class/Error";
 import { Loader } from "@Component/common";
@@ -16,15 +16,15 @@ const ChatRoom = () => {
 	const { user } = useUserStore();
 	const { state, signUp, logIn } = useAuthProvider();
 
-	if (!state.currentState || eventStateMap.isChecking.includes(state.currentState)) {
+	if (!state.currentState || authStateMap.isChecking.includes(state.currentState)) {
 		return <Loader warning={Strings.Warnings.SERVER_DELAY} label="Checking user" />
 	}
 
-	if (eventStateMap.isNotAuth.includes(state.currentState) || eventStateMap.isPending.includes(state.currentState)) {
+	if (authStateMap.isNotAuth.includes(state.currentState) || authStateMap.isPending.includes(state.currentState)) {
 		return <Auth logIn={logIn} signUp={signUp} isPending={state.isPending} state={state.currentState} />
 	}
 
-	if (eventStateMap.isAuth.includes(state.currentState) && user) {
+	if (authStateMap.isAuth.includes(state.currentState) && user) {
 		return (
 			<>
 				<Settings user={user} />

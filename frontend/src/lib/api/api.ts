@@ -1,7 +1,7 @@
 import AppError from "@App/classes/Error";
 import { ChatUser, ChatUserCredentials } from "@App/types/common";
 import { getEnv } from "@Lib/utils";
-import { getApiPath } from "./endpoints";
+import API, { getApiPath } from "./endpoints";
 
 export type QueryReasonHeader = "NEW" | "QUERY";
 export type QueryHeader = {
@@ -21,6 +21,24 @@ export default class ApiClient {
 
 	async post<T>(path: string, user?: ChatUser | ChatUserCredentials, options?: RequestOptions): Promise<T> {
 		return this.request<T>("POST", path, user, options);
+	}
+
+	async health(): Promise<{ status: string }> {
+		try {
+			const response = await fetch(`${this.baseUrl}/${API.HEALTH.path}`, {
+				method: 'GET',
+				headers: {
+					"Content-Type": "application/json",
+					Accept: "application/json",
+					"x-query-reason": "QUERY",
+				},
+			});
+
+			this.handleResponseError(response);
+			return response.json();
+		} catch (error) {
+			throw this.createErrorFromException(error);
+		}
 	}
 
 	url(path: string): string {
