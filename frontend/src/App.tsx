@@ -59,7 +59,7 @@ function App() {
     <div className="h-full w-[90%] m-auto flex flex-col justify-center items-center gap-[50px]">
       <p className="text-center">The server is waking up after a period of inactivity.<br />Please wait while it comes back online.</p>
       <Loader
-        label={`Connecting to server (attempt ${healthCheckCount}/5)`}
+        label={`Connecting to server ${healthCheckCount < 1 ? '' : `(attempt ${healthCheckCount}/5)`}`}
         warning="The server is currently unavailable. Please try again later."
         warningDelay={50000}
         absolute={false}
