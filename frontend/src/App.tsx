@@ -61,7 +61,7 @@ function App() {
       <Loader
         label={`Connecting to server (attempt ${healthCheckCount}/5)`}
         warning="The server is currently unavailable. Please try again later."
-        warningDelay={45000}
+        warningDelay={50000}
         absolute={false}
         className="flex flex-col justify-center items-center gap-[20px] text-center"
       ></Loader>
